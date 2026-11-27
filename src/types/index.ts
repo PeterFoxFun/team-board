@@ -146,6 +146,8 @@ export interface ResponsibilityAssignment {
   isAutoSuggested: boolean
   isSynthetic: boolean
   isArchived: boolean
+  /** Support duty only: explicit deputy (null/undefined = automatic predecessor rule) */
+  deputyMemberId?: string | null
 }
 
 // ─── Retrospectives ───────────────────────────────────────────────────────────

@@ -691,7 +691,15 @@
     "partiallyCreated_other": "{{count}} Zuweisungen wurden bereits angelegt",
     "planHintShort": "Alle Verantwortlichkeiten für einen Sprint auf einmal verteilen.",
     "planAssignmentsLabel": "Zuweisungen",
-    "planFairnessHint": "Die Vorschläge sind fair (wer am seltensten dran war), berücksichtigen Abwesenheiten aus der Kapazitätsplanung und vermeiden, dass jemand zwei Dienste gleichzeitig hat."
+    "planFairnessHint": "Die Vorschläge sind fair (wer am seltensten dran war), berücksichtigen Abwesenheiten aus der Kapazitätsplanung und vermeiden, dass jemand zwei Dienste gleichzeitig hat.",
+    "deputy": "Stellvertretung",
+    "deputyHint": "Springt ein, wenn der Dienst abwesend ist, und bekommt akute Fälle mit.",
+    "deputyAuto": "Automatisch: Vorgänger ({{name}})",
+    "deputyAutoNone": "Automatisch: Vorgänger (noch keiner)",
+    "deputyAbsent": "{{name}} ist in diesem Zeitraum überwiegend abwesend – wähle besser jemand anderen.",
+    "deputyLine": "Stellvertretung:",
+    "deputyAutoHint": "Automatisch: wer den Dienst zuletzt hatte",
+    "openCockpit": "Support-Cockpit öffnen"
   },
   "retro": {
     "title": "Retrospektiven",
@@ -1935,7 +1943,8 @@
       "retroItem": "Retro-Punkt",
       "pulseCheck": "Pulse Check",
       "software": "Software",
-      "ticket": "Ticket"
+      "ticket": "Ticket",
+      "supportCase": "Support-Fall"
     },
     "pages": "Seiten",
     "results": "Ergebnisse",
@@ -1966,7 +1975,8 @@
     "daysRemaining_one": "Noch {{count}} Tag",
     "daysRemaining_other": "Noch {{count}} Tage",
     "emptyHint": "Sobald Teams angelegt sind, erscheinen hier ihre Verantwortlichkeiten.",
-    "footer": "Aktualisiert sich automatisch alle 5 Minuten"
+    "footer": "Aktualisiert sich automatisch alle 5 Minuten",
+    "deputy": "Vertretung: {{name}}"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -2186,19 +2196,22 @@
       "dutyLinkHint": "Kopiert den Link zum öffentlichen Dashboard – dort sieht jeder, wer gerade Dienst hat.",
       "dutyLinkCopied": "Link zum öffentlichen Dashboard kopiert",
       "copyFailed": "Kopieren nicht möglich",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "refresh": "Aktualisieren",
+      "addCase": "Fall hinzufügen",
+      "syncedAt": "Stand {{ago}} · {{system}}",
+      "neverSynced": "Noch nicht synchronisiert"
     },
     "tabs": {
       "label": "Bereiche des Support-Cockpits",
       "overview": "Übersicht",
       "cases": "Fälle",
-      "meeting": "Meeting",
-      "handover": "Übergabe",
-      "releases": "Releases"
+      "handover": "Übergabe"
     },
     "banner": {
       "demo": "Demo-Modus – fiktive Tickets, keine Verbindung zu ServiceDesk Plus und keine echten Mails.",
-      "connectReal": "Verbindung einrichten"
+      "connectReal": "Verbindung einrichten",
+      "dryRun": "Testmodus – Schreibaktionen werden nur protokolliert."
     },
     "empty": {
       "overview": {
@@ -2209,17 +2222,9 @@
         "title": "Noch keine Fälle",
         "description": "Board und Liste füllen sich mit der ersten Synchronisation."
       },
-      "meeting": {
-        "title": "Support-Meeting",
-        "description": "Die Vorbereitung entsteht automatisch aus den Fällen seit dem letzten Meeting."
-      },
       "handover": {
         "title": "Übergabe",
         "description": "Die Übergabe entsteht live aus dem Stand im Board – sie muss nicht gepflegt werden."
-      },
-      "releases": {
-        "title": "Release-Kalender",
-        "description": "Hier pflegt ihr Versionen und Termine, auf die sich Zusagen beziehen."
       }
     },
     "setup": {
@@ -2261,16 +2266,76 @@
     },
     "playbook": {
       "inquiry": {
-        "title": "Erkundigung"
+        "title": "Erkundigung",
+        "steps": {
+          "read": "Frage und Verlauf lesen",
+          "prerequisites": "Voraussetzungen klären (Version, Konfiguration)",
+          "colleague": "Fachkollegen hinzuziehen",
+          "answer": "Supporter antworten (wie aus Outlook)",
+          "keep_owner": "Ticket bleibt beim Supporter – nicht zuweisen",
+          "take_over": "Fall übernehmen und Techniker informieren"
+        },
+        "hints": {
+          "prerequisites": "Nur falls nötig: fehlende Softwareversion oder Konfiguration beim Supporter erfragen.",
+          "colleague": "Nur falls nötig: passende Kolleginnen und Kollegen über die Kompetenzen finden.",
+          "take_over": "Nur wenn die Entwicklung den Fall übernimmt."
+        }
       },
       "bug": {
-        "title": "Bug"
+        "title": "Bug",
+        "steps": {
+          "read": "Nachrichtenverlauf im Ticket lesen",
+          "prerequisites": "Voraussetzungen prüfen",
+          "new_requirement": "Neuanforderung? An den Support zurück",
+          "reproduce": "Fehler selbst reproduzieren",
+          "viewer_consent": "Kundengenehmigung für den Viewer-Hersteller einholen",
+          "customer_document": "Kundendokumente nur nach interner Checkliste verwenden",
+          "azure_bug": "Bug in Azure DevOps anlegen",
+          "acute_escalation": "Akut: SM/PO informieren",
+          "sdp_status_waiting": "SDP-Status „Warten auf Entwicklung“ setzen",
+          "inform_support": "Support informieren (Bug, Version, Termin)",
+          "private_hotfix_ready": "Privater Hotfix bereit",
+          "monitor": "Bis zur Lösung überwachen",
+          "return": "Rückgabe an Erstaufnahme bzw. Release-Notes-Team"
+        },
+        "hints": {
+          "new_requirement": "Als DCM klassifizieren und an den Support zurückgeben.",
+          "reproduce": "Bei Bedarf remote beim Anforderer.",
+          "viewer_consent": "Bevor ein Dokument an den Drittanbieter geht.",
+          "customer_document": "Nur in Testumgebungen importieren – nie an Entwicklungs-Tickets hängen.",
+          "azure_bug": "Support-Nr. im Titel, Support-ID-Feld, Link zum Ticket – das Board erkennt den Bug danach automatisch.",
+          "acute_escalation": "Zur kurzfristigen Einplanung.",
+          "inform_support": "Per E-Mail: Bug, Version und Termin der voraussichtlichen Lösung.",
+          "private_hotfix_ready": "Der Entwickler meldet „Hotfix bereit“.",
+          "monitor": "Bug-Zustand und Release im Blick behalten.",
+          "return": "Mit der Version, in der der Fehler behoben ist."
+        },
+        "checks": {
+          "version_known": "Eingesetzte Softwareversion ist bekannt",
+          "current_version_tested": "Auf aktueller Version getestet",
+          "reproduced_by_support": "Vom Support reproduziert"
+        }
       },
       "feature": {
-        "title": "Feature-Überwachung"
+        "title": "Feature-Überwachung",
+        "steps": {
+          "read": "Verlauf und DCM-Entscheid lesen",
+          "azure_feature": "Verknüpftes Feature/Backlog-Item prüfen",
+          "monitor": "Umsetzung überwachen",
+          "return": "Nach Umsetzung zurückgeben (mit Version)"
+        },
+        "hints": {}
       },
       "other": {
-        "title": "Sonstiges"
+        "title": "Sonstiges",
+        "steps": {
+          "read": "Verlauf lesen",
+          "handle": "Bearbeiten",
+          "close": "Abschließen bzw. Support informieren"
+        },
+        "hints": {
+          "handle": "Nächsten Schritt im Stand festhalten."
+        }
       }
     },
     "settings": {
@@ -2388,9 +2453,366 @@
         "subjectPattern": "Betreff-Muster",
         "subjectPatternHint": "Platzhalter {id} und {subject}. Das Token muss zum Betreff der SDP-Mails passen.",
         "idPatterns": "Muster für Ticketnummern",
-        "idPatternsHint": "Ein regulärer Ausdruck pro Zeile; die Nummer steht in der ersten Gruppe.",
-        "releaseNotesPattern": "Muster für Release-Notes"
+        "idPatternsHint": "Ein regulärer Ausdruck pro Zeile; die Nummer steht in der ersten Gruppe."
       }
+    },
+    "system": {
+      "mock": "Demo-Daten",
+      "sdp": "ServiceDesk Plus"
+    },
+    "role": {
+      "support": "Support",
+      "customer": "Kunde",
+      "unknown": "Extern"
+    },
+    "typeShort": {
+      "inquiry": "Erkundigung",
+      "bug": "Bug",
+      "feature": "Feature",
+      "other": "Sonstiges"
+    },
+    "flagsShort": {
+      "isAcute": "Akut",
+      "isPrivateHotfix": "Priv. Hotfix",
+      "isViewerTopic": "Viewer",
+      "needsCustomerDocument": "Kundendokument"
+    },
+    "noDuty": "Für heute ist kein Support-Dienst eingeteilt.",
+    "planRotation": "Rotation planen",
+    "time": {
+      "justNow": "gerade eben",
+      "minutes_one": "{{count}} Min.",
+      "minutes_other": "{{count}} Min.",
+      "hours_one": "{{count}} Std.",
+      "hours_other": "{{count}} Std.",
+      "days_one": "{{count}} T",
+      "days_other": "{{count}} T",
+      "ago": "vor {{age}}",
+      "since": "seit {{age}}"
+    },
+    "sync": {
+      "done": "Aktualisiert",
+      "failed": "Aktualisieren fehlgeschlagen – angezeigt wird der letzte Stand.",
+      "throttled": "Gerade erst aktualisiert – in einer halben Minute wieder möglich.",
+      "error": "{{system}} nicht erreichbar seit {{time}} – angezeigt wird der letzte Stand.",
+      "retry": "Erneut versuchen"
+    },
+    "demo": {
+      "event": "Demo-Ereignis",
+      "eventHint": "Simuliert ein Ereignis im Support-System und synchronisiert sofort.",
+      "scenario": {
+        "new_queue_request": "Neuer Fall in der Team-Warteschlange",
+        "inbound_reply": "Antwort vom Support auf #{{arg}}",
+        "reassign_away": "#{{arg}} wird der Erstaufnahme zugewiesen",
+        "azure_create": "Bug für #{{arg}} in Azure DevOps anlegen",
+        "azure_resolved": "Bug {{arg}} wird gelöst",
+        "sync_error_on": "Verbindungsstörung starten",
+        "sync_error_off": "Verbindungsstörung beenden"
+      },
+      "custom": "Eigenes Szenario …",
+      "scenarioLabel": "Szenario",
+      "scenarioHint": "z. B. inquiry_mail:12428 oder status_change:12398:Open",
+      "run": "Ausführen",
+      "applied": "Demo-Ereignis angewendet",
+      "failed": "Das Demo-Ereignis konnte nicht angewendet werden.",
+      "reset": "Demo zurücksetzen",
+      "resetTitle": "Demo zurücksetzen?",
+      "resetMessage": "Alle Demo-Fälle, Notizen und Releases dieses Teams werden gelöscht und neu aus den Demo-Daten angelegt.",
+      "resetDone": "Demo zurückgesetzt"
+    },
+    "duty": {
+      "until": "Dienst bis {{date}}",
+      "nobody": "Heute kein Dienst eingeteilt",
+      "deputy": "Stellvertretung",
+      "deputyName": "Stellvertretung {{name}}",
+      "deputyActive": "Vertretung aktiv",
+      "mostlyAbsent": "überwiegend abwesend",
+      "yourDuty": "Dein Dienst",
+      "yourDeputy": "Deine Stellvertretung",
+      "dayOf": "Tag {{day}} von {{total}}",
+      "daysLeft_one": "noch {{count}} Arbeitstag",
+      "daysLeft_other": "noch {{count}} Arbeitstage",
+      "ackedAt": "Übergabe bestätigt am {{date}}",
+      "takeOver": "Dienst übernehmen",
+      "tookOver": "Dienst übernommen",
+      "next": "Nächster Dienst: {{name}} ab {{date}}"
+    },
+    "overview": {
+      "emptyTitle": "Keine offenen Fälle – der Support kann kommen.",
+      "emptyHint": "Neue Tickets aus der Team-Warteschlange erscheinen hier automatisch.",
+      "loadError": "Die Übersicht konnte nicht geladen werden.",
+      "oldest": "ältester {{age}}",
+      "returnNow": "jetzt zurückgeben",
+      "newForYou": "Neu für dich",
+      "newForYouHint": "Fälle mit Neuigkeiten seit deinem letzten Besuch",
+      "newForYouSubtitle": "seit deinem letzten Besuch",
+      "noneAcute": "keine akuten Fälle",
+      "commitmentsDue": "Zusagen fällig",
+      "overdueCount_one": "{{count}} überfällig",
+      "overdueCount_other": "{{count}} überfällig",
+      "noneOverdue": "keine überfällig",
+      "oldestUs": "Ältester Fall bei uns",
+      "noneUs": "kein Fall bei uns",
+      "actionNeeded": "Handlungsbedarf",
+      "actionNeededHint_one": "{{count}} Fall · Ball liegt bei uns",
+      "actionNeededHint_other": "{{count}} Fälle · Ball liegt bei uns",
+      "allInBoard": "Alle im Board",
+      "nothingToDo": "Gerade liegt kein Ball bei uns.",
+      "feedFilter": "Neuigkeiten filtern",
+      "feed": {
+        "all": "Alle",
+        "mails": "Mails",
+        "status": "Status",
+        "actions": "Aktionen"
+      },
+      "markAllRead": "Alles gelesen",
+      "allCaughtUp": "Du bist auf dem neuesten Stand",
+      "moreEvents_one": "+{{count}} weiteres Ereignis",
+      "moreEvents_other": "+{{count}} weitere Ereignisse",
+      "meeting": "Support-Meeting",
+      "noMeeting": "Kein Termin geplant",
+      "noMeetingHint": "Wochentage und Uhrzeit des Meetings stehen in den Einstellungen.",
+      "meetingWindow": "Zeitraum seit {{date}}",
+      "meetingLater": "Bald: den Stand unserer Fälle mit einem Klick fürs Meeting kopieren.",
+      "commitments": "Zusagen",
+      "noCommitments": "Keine offenen Zusagen."
+    },
+    "commitment": {
+      "state": {
+        "planned": "geplant",
+        "due": "fällig in den nächsten 7 Tagen",
+        "overdue": "überfällig"
+      },
+      "moved": "Termin verschoben",
+      "noDate": "ohne Datum",
+      "none": "Noch keine Zusage. Sie wird mit der Info an den Support gesetzt (Phase 2).",
+      "noneShort": "noch keine",
+      "communicated": "Mitgeteilt am {{date}} · {{name}}",
+      "notCommunicated": "Noch nicht an den Support mitgeteilt."
+    },
+    "cases": {
+      "searchPlaceholder": "Nummer, Betreff, Anforderer …",
+      "type": "Typ",
+      "flag": "Merkmal",
+      "flagFilter": {
+        "acute": "Akut",
+        "reply": "Neue Antwort",
+        "unread": "Neu für dich",
+        "due": "Zusage fällig",
+        "overdue": "Zusage überfällig",
+        "privateHotfix": "Priv. Hotfix"
+      },
+      "laneFilter": "Lane: {{lane}}",
+      "removeLane": "Lane-Filter entfernen",
+      "resetFilters": "Filter zurücksetzen",
+      "support": "Unterstützung",
+      "supportAll": "Unterstützung: alle",
+      "supportNone": "Ohne Unterstützung",
+      "doneRange": "Erledigte Fälle",
+      "done14": "Erledigte: letzte 14 Tage",
+      "done60": "Erledigte: letzte 60 Tage",
+      "doneAll": "Erledigte: alle",
+      "view": "Ansicht",
+      "board": "Board",
+      "list": "Liste",
+      "loadError": "Die Fälle konnten nicht geladen werden.",
+      "noMatch": "Keine Fälle in dieser Ansicht",
+      "noCases": "Keine Fälle",
+      "emptyLane": "Keine Fälle",
+      "expandDone": "Erledigt aufklappen",
+      "collapse": "Einklappen",
+      "moveTo": "Verschieben nach …",
+      "moved": "Verschoben nach „{{lane}}“",
+      "markRead": "Als gelesen markieren",
+      "released": "{{version}} veröffentlicht"
+    },
+    "list": {
+      "nr": "Nr",
+      "type": "Typ",
+      "subject": "Betreff",
+      "since": "Seit",
+      "sdpStatus": "SDP-Status",
+      "technician": "Techniker (SDP)",
+      "support": "Unterstützung",
+      "activity": "Letzte Aktivität"
+    },
+    "case": {
+      "title": "Support-Fall",
+      "unread": "Neu für dich",
+      "newReply": "Neue Antwort",
+      "ballAt": "Ball liegt bei",
+      "nextStep": "Nächster Schritt",
+      "nextStepEmpty": "Nächsten Schritt festhalten …",
+      "editNextStep": "Klicken zum Bearbeiten · Enter speichert, Esc verwirft",
+      "takeSuggestion": "Vorschlag übernehmen: {{step}}",
+      "commitment": "Zusage",
+      "type": "Typ",
+      "flags": "Merkmale",
+      "support": "Unterstützung",
+      "assignSupport": "Unterstützung zuordnen",
+      "sdpStatus": "SDP: {{status}}",
+      "moreActions": "Weitere Aktionen",
+      "markDone": "Als erledigt markieren",
+      "markedDone": "Fall ist erledigt",
+      "openInSdp": "In SDP öffnen",
+      "refresh": "Aktualisieren",
+      "refreshing": "Ticket wird neu geladen …",
+      "refreshFailed": "Das Ticket konnte nicht neu geladen werden.",
+      "leftTeam": "Nicht mehr bei uns (jetzt: {{now}})",
+      "leftTeamLong": "Nicht mehr bei uns (jetzt: {{now}}). Das Ticket wurde im Support-System weitergegeben – wenn nichts mehr zu tun ist, schließe den Fall ab.",
+      "notFound": "Diesen Fall gibt es nicht (mehr).",
+      "toBoard": "Zum Board",
+      "loadError": "Der Fall konnte nicht geladen werden."
+    },
+    "checklist": {
+      "title": "Checkliste · {{type}}",
+      "progress": "{{done}} von {{total}} erledigt",
+      "moreSteps_one": "{{count}} weiterer Schritt",
+      "moreSteps_other": "{{count}} weitere Schritte",
+      "hideFuture": "Weitere Schritte ausblenden",
+      "info": "Hinweis",
+      "done": "Erledigt",
+      "current": "Aktueller Schritt",
+      "tick": "„{{step}}“ abhaken",
+      "undo": "„{{step}}“ wieder öffnen",
+      "source": {
+        "auto": "automatisch erkannt",
+        "azure_linked": "automatisch erkannt: Work Item {{ref}}",
+        "azure_state": "Azure DevOps: {{ref}}",
+        "external_status": "SDP-Status „{{ref}}“",
+        "commitment_set": "Zusage {{ref}}",
+        "commitment_communicated": "Zusage {{ref}} mitgeteilt",
+        "lane": "Lane „{{ref}}“",
+        "mail_sent": "Mail gesendet",
+        "command": "Befehl ausgeführt",
+        "private_hotfix_ready": "Hotfix als bereit gemeldet"
+      }
+    },
+    "events": {
+      "inbound_mail": "Neue Antwort von {{from}} ({{role}})",
+      "case_created": {
+        "queue": "Neuer Fall aus der Team-Warteschlange",
+        "inquiry": "Neue Erkundigung erkannt",
+        "manual": "Fall manuell hinzugefügt"
+      },
+      "reopened": "Wieder geöffnet (war: {{from}})",
+      "lane_changed": "Lane {{from}} → {{to}}",
+      "external_status_changed": "SDP-Status {{from}} → {{to}}",
+      "external_assignee_changed": "Im Support-System zugewiesen an {{to}}",
+      "left_team_queue": "Nicht mehr bei uns (jetzt: {{now}})",
+      "azure_linked": "Work Item {{id}} verknüpft",
+      "azure_linked_auto": "Work Item {{id}} automatisch erkannt",
+      "azure_state_changed": "Work Item {{id}}: {{from}} → {{to}}",
+      "acute_set": "Als akut markiert",
+      "acute_set_priority": "Akut (Priorität {{priority}})",
+      "note_added": "Team-Notiz von {{name}}",
+      "checklist_done": "Schritt erledigt: {{step}}",
+      "checklist_undone": "Schritt wieder geöffnet: {{step}}",
+      "mail_sent": "Mail gesendet",
+      "command_executed": "Befehl ausgeführt",
+      "commitment_set": "Zusage gesetzt",
+      "commitment_communicated": "Zusage mitgeteilt",
+      "commitment_date_moved": "Zusage-Termin verschoben",
+      "commitment_due": "Zusage fällig",
+      "release_published": "Release veröffentlicht",
+      "private_hotfix_ready": "Privater Hotfix bereit",
+      "meeting_note": "Meeting-Notiz",
+      "sync_failed": "Synchronisation fehlgeschlagen"
+    },
+    "timeline": {
+      "title": "Verlauf",
+      "filter": "Verlauf filtern",
+      "all": "Alles",
+      "mails": "Mails",
+      "notes": "Notizen",
+      "activity": "Aktivität",
+      "notePlaceholder": "Team-Notiz schreiben … (nur im Board sichtbar, @Erwähnung möglich, Strg+Enter speichert)",
+      "saveNote": "Notiz speichern",
+      "conversationError": "Konversation konnte nicht geladen werden.",
+      "empty": "Noch keine Einträge.",
+      "new": "Neu",
+      "unknownSender": "Unbekannt",
+      "role": {
+        "team": "Team",
+        "support": "Support",
+        "customer": "Kunde",
+        "system": "System"
+      },
+      "actor": {
+        "user": "Benutzer",
+        "system": "System",
+        "external": "Support-System"
+      },
+      "to": "an {{to}}",
+      "showQuoted": "Zitierten Verlauf anzeigen",
+      "hideQuoted": "Zitierten Verlauf ausblenden",
+      "attachments": "Anhänge – bleiben im Support-System",
+      "viewInSdp": "In SDP ansehen",
+      "teamNote": "Team-Notiz",
+      "deleteNoteTitle": "Notiz löschen?",
+      "deleteNoteMessage": "Die Team-Notiz wird endgültig gelöscht."
+    },
+    "sdp": {
+      "status": "Status",
+      "group": "Gruppe",
+      "technician": "Techniker",
+      "firstLevel": "Erstaufnahme",
+      "requester": "Anforderer",
+      "account": "Firma",
+      "priority": "Priorität",
+      "softwareVersion": "Softwareversion",
+      "fixedIn": "Gefixt ab",
+      "created": "Erstellt",
+      "attachmentsStay": "Anhänge bleiben im Support-System"
+    },
+    "azure": {
+      "title": "Azure DevOps",
+      "createBug": "Bug anlegen",
+      "prefillError": "Der vorbefüllte Link konnte nicht erstellt werden. Prüfe die Azure-Einstellungen.",
+      "noneFound": "Noch kein Work Item mit Support-ID {{id}} gefunden.",
+      "notConnected": "Keine Azure-Verbindung – Work Items lassen sich per Nummer verknüpfen.",
+      "afterCreate": "Bug angelegt? Das Board sucht automatisch nach der Support-ID. Mit „Jetzt suchen“ geht es sofort.",
+      "searchNow": "Jetzt suchen",
+      "enterId": "ID eingeben",
+      "idLabel": "Nummer des Work Items",
+      "link": "Verknüpfen",
+      "linked": "Work Item {{id}} verknüpft",
+      "unlink": "Verknüpfung mit {{id}} lösen",
+      "detected_one": "{{count}} Work Item verknüpft",
+      "detected_other": "{{count}} Work Items verknüpft",
+      "nothingFound": "Kein passendes Work Item gefunden.",
+      "itemNotFound": "Work Item {{id}} gibt es nicht.",
+      "error": "Azure DevOps ist gerade nicht erreichbar.",
+      "autoDetected": "automatisch erkannt",
+      "item": "Item"
+    },
+    "add": {
+      "title": "Fall hinzufügen",
+      "description": "Für Tickets, die das Board nicht von selbst findet.",
+      "inputLabel": "Ticketnummer, Mail-Betreff oder Mail-Text einfügen",
+      "placeholder": "12401  oder  AW: [Request ID :##12401##] : …",
+      "searching": "Suche im Support-System …",
+      "noId": "Noch keine Ticketnummer erkannt.",
+      "lookupError": "Das Support-System ist gerade nicht erreichbar.",
+      "detected": "Erkannt: #{{id}}",
+      "subject": "Betreff",
+      "notFound": "Dieses Ticket gibt es im Support-System nicht.",
+      "exists": "Bereits im Board.",
+      "typeHint": {
+        "ours": "Das Ticket liegt bei unserer Gruppe – daher Bug.",
+        "notOurs": "Das Ticket gehört nicht unserer Gruppe – daher Erkundigung."
+      },
+      "submit": "Hinzufügen",
+      "added": "Fall #{{id}} hinzugefügt",
+      "failed": "Der Fall konnte nicht hinzugefügt werden."
+    },
+    "dashboard": {
+      "open": "Öffnen",
+      "notSetUp": "Das Support-Cockpit ist für dieses Team noch nicht eingerichtet.",
+      "newForMe": "Neu für dich",
+      "us": "Bei uns",
+      "acute": "Akut",
+      "due": "Zusagen fällig"
     }
   }
 }

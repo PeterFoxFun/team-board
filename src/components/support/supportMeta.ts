@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import type { BadgeVariant } from '@/components/ui/Badge'
 import type { StatTone } from '@/components/ui/StatCard'
-import type { SupportCaseType, SupportFlag, SupportLane } from '@/types'
+import type { SupportCaseType, SupportFlag, SupportLane, SupportTeamSettings } from '@/types'
 
 export const LANE_ORDER: SupportLane[] = ['new', 'us', 'waiting_external', 'in_development', 'waiting_release', 'ready_to_return', 'done']
 /** Lanes shown in the overview strip (done is only on the board) */
@@ -57,4 +57,17 @@ export const FLAG_META: Record<SupportFlag, FlagMeta> = {
 /** Sort cases by lane order, then oldest "ball since" first */
 export function compareByLane(a: { lane: SupportLane; laneChangedAt: string }, b: { lane: SupportLane; laneChangedAt: string }): number {
   return LANE_META[a.lane].order - LANE_META[b.lane].order || a.laneChangedAt.localeCompare(b.laneChangedAt)
+}
+
+/** Demo tickets point to a domain that never resolves (same as the server's mock adapter) */
+const DEMO_SDP_URL = 'https://servicedesk.example.invalid'
+
+/** Link to a request in the support system – mirrors requestUrl() of the server adapters */
+export function sdpRequestUrl(cfg: SupportTeamSettings | undefined, externalId: string): string | undefined {
+  if (!cfg) return undefined
+  if (cfg.connection.kind === 'mock') return `${DEMO_SDP_URL}/WorkOrder.do?woMode=viewWO&woID=${encodeURIComponent(externalId)}`
+  if (!cfg.connection.baseUrl) return undefined
+  return cfg.connection.requestUrlPattern
+    .replace(/\{baseUrl\}/g, cfg.connection.baseUrl.replace(/\/+$/, ''))
+    .replace(/\{id\}/g, encodeURIComponent(externalId))
 }

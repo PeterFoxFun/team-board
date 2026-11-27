@@ -13,7 +13,7 @@ import { azureProviderFor, type AzureProvider, type AzureWorkItem } from './azur
 import { applyDemoSeed } from './demoSeed'
 import {
   acquireLease, countCases, findCaseByExternal, getCase, getSyncState, insertCase, insertEvents, linksForTeam,
-  listCases, listReleases, loadTeamSettings, markEventsInitial, maskedSecrets, readSecret, recordSignal, releaseLease,
+  listCases, loadTeamSettings, markEventsInitial, maskedSecrets, readSecret, recordSignal, releaseLease,
   setSyncState, teamsWithSettings, updateCase, upsertLink,
 } from './repo'
 import {
@@ -55,8 +55,6 @@ function safeMessage(err: unknown): string {
   return 'error: unexpected failure' // never log or store raw errors (they may contain request headers)
 }
 
-const releasedVersions = (teamId: string) =>
-  new Set(listReleases(teamId).filter((r) => r.status === 'released').map((r) => lower(r.version)))
 
 // ─── Conversations (R3) ───────────────────────────────────────────────────────
 
@@ -222,7 +220,7 @@ export function attachWorkItem(teamId: string, c: SupportCase, item: AzureWorkIt
       ? { ...opts.actor, kind: 'azure_linked', data: { id: item.id, title: item.title, auto: false } }
       : { kind: 'azure_linked', actorType: 'system', data: { id: item.id, title: item.title, auto: opts.auto } })
   }
-  const r5 = applyAzureState(c, { id: item.id, from: created ? undefined : before?.state, to: item.state }, opts.ctx, releasedVersions(teamId))
+  const r5 = applyAzureState(c, { id: item.id, from: created ? undefined : before?.state, to: item.state }, opts.ctx)
   return persist(teamId, c, { patch: r5.patch, events: [...events, ...r5.events] }, opts.ctx.now)
 }
 

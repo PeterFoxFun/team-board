@@ -7,7 +7,7 @@ import { dbRun } from '../../db'
 import { ensureSupportSchema } from '../schema'
 import { getMockState, resetMockState, simulate } from '../adapters/mock/mockAdapter'
 import {
-  findCaseByDisplayId, getSyncState, linksForTeam, listCaseEvents, listCases, listLinks, listReleases, markRead,
+  findCaseByDisplayId, getSyncState, linksForTeam, listCaseEvents, listCases, listLinks, markRead,
   saveTeamSettings, unreadByCase,
 } from '../repo'
 import { detectForCase, runTeam } from '../sync'
@@ -79,9 +79,9 @@ describe('sync – acceptance phase 1 (spec data set)', () => {
     assert.deepEqual([c.new, c.us, c.waiting_external, c.in_development, c.waiting_release, c.ready_to_return ?? 0], [2, 1, 1, 2, 1, 0])
   })
 
-  test('demo seed: releases, commitment date from the calendar, support member mapped by name', () => {
-    assert.deepEqual(listReleases(team.teamId).map((r) => r.version), ['12.2.5', '12.2.6', '12.3', '12.4'])
+  test('demo seed: commitment with version and date, support member mapped by name', () => {
     const c = findCaseByDisplayId(team.teamId, 'mock', '12345')!
+    assert.equal(c.commitment?.version, '12.3')
     assert.ok(c.commitment?.date)
     assert.deepEqual(c.supportMemberIds, [team.members['Max Berger']])
     assert.equal(c.checklist.azure_bug?.done, true)

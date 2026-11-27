@@ -35,33 +35,24 @@ function occurrences(around: Date, schedule: MeetingSchedule): Date[] {
 
 /**
  * - `current` = next scheduled meeting from `now − graceHours` on (a meeting counts as running
- *   until `graceHours` after its start). If that meeting was already closed, the one after it.
- * - `windowStart` = `lastClosedAt` when it lies after the previous scheduled meeting,
- *   otherwise the scheduled meeting before `current`.
+ *   until `graceHours` after its start).
+ * - `windowStart` = the scheduled meeting before `current`. Nobody closes a meeting: the team
+ *   only reports its status there, so "since the last meeting" is always the schedule.
  * Returns null when no weekday is configured.
  */
 export function computeMeetingWindow(
   now: Date,
   schedule: MeetingSchedule,
-  lastClosedAt?: string | Date | null,
   graceHours = 2,
 ): MeetingWindow | null {
   const list = occurrences(now, schedule)
   if (list.length === 0) return null
 
   const graceStart = now.getTime() - graceHours * HOUR
-  let i = list.findIndex((d) => d.getTime() >= graceStart)
+  const i = list.findIndex((d) => d.getTime() >= graceStart)
   if (i <= 0) return null // cannot happen with a ±4-week range and at least one weekday
 
-  const closed = lastClosedAt ? new Date(lastClosedAt) : null
-  const closedMs = closed && !Number.isNaN(closed.getTime()) ? closed.getTime() : null
-
-  // Closing a meeting (even shortly before it starts) means it took place → move on to the next one
-  if (closedMs !== null && closedMs >= list[i].getTime() - graceHours * HOUR && i + 1 < list.length) i++
-
   const current = list[i]
-  const previous = list[i - 1]
   const next = list[i + 1] ?? new Date(current.getTime() + 7 * 24 * HOUR)
-  const windowStart = closedMs !== null && closedMs > previous.getTime() ? new Date(closedMs) : previous
-  return { current, windowStart, next }
+  return { current, windowStart: list[i - 1], next }
 }

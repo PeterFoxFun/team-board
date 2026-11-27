@@ -134,7 +134,6 @@ describe('R9 – closed in the support system', () => {
 })
 
 describe('R5 – Azure state', () => {
-  const released = new Set(['12.2.5'])
   test('state mapping', () => {
     assert.equal(laneForAzureState('Active', cfg), 'in_development')
     assert.equal(laneForAzureState('resolved', cfg), 'waiting_release')
@@ -142,22 +141,22 @@ describe('R5 – Azure state', () => {
   })
 
   test('Resolved → waiting_release, with state-changed event', () => {
-    const res = applyAzureState({ lane: 'in_development' }, { id: '4711', from: 'Active', to: 'Resolved' }, ctx, released)
+    const res = applyAzureState({ lane: 'in_development' }, { id: '4711', from: 'Active', to: 'Resolved' }, ctx)
     assert.equal(res.patch?.lane, 'waiting_release')
     assert.deepEqual(res.events.map((e) => e.kind), ['azure_state_changed', 'lane_changed'])
   })
 
-  test('resolved and the committed version is already released → ready_to_return', () => {
-    const res = applyAzureState({ lane: 'in_development', commitment: { version: '12.2.5', dateMoved: false } }, { id: '1', to: 'Resolved' }, ctx, released)
-    assert.equal(res.patch?.lane, 'ready_to_return')
+  test('resolved with a commitment still waits for release (no release calendar)', () => {
+    const res = applyAzureState({ lane: 'in_development', commitment: { version: '12.2.5', dateMoved: false } }, { id: '1', to: 'Resolved' }, ctx)
+    assert.equal(res.patch?.lane, 'waiting_release')
   })
 
   test('done and ready_to_return are never moved back', () => {
-    assert.equal(applyAzureState({ lane: 'done' }, { id: '1', to: 'Active' }, ctx, released).patch, undefined)
-    assert.equal(applyAzureState({ lane: 'ready_to_return' }, { id: '1', to: 'Active' }, ctx, released).patch, undefined)
+    assert.equal(applyAzureState({ lane: 'done' }, { id: '1', to: 'Active' }, ctx).patch, undefined)
+    assert.equal(applyAzureState({ lane: 'ready_to_return' }, { id: '1', to: 'Active' }, ctx).patch, undefined)
   })
 
   test('linking an active bug to a new case → in_development', () => {
-    assert.equal(applyAzureState({ lane: 'new' }, { id: '1', to: 'New' }, ctx, released).patch?.lane, 'in_development')
+    assert.equal(applyAzureState({ lane: 'new' }, { id: '1', to: 'New' }, ctx).patch?.lane, 'in_development')
   })
 })

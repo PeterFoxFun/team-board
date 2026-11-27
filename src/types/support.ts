@@ -17,7 +17,6 @@ export interface SupportChecklistStepState {
 
 export interface SupportCommitment {
   version: string
-  releaseId?: string
   date?: string
   communicatedAt?: string
   communicatedBy?: string
@@ -83,10 +82,206 @@ export interface SupportCase {
   closedAt?: string
   createdAt: string
   updatedAt: string
-  unreadCount?: number
-  ownership?: 'team' | 'supporter'
+}
+
+/** Case as lists and boards get it (server: overview.ts decorateCases) */
+export interface SupportCaseListItem extends SupportCase {
+  unreadCount: number
+  /** Unread inbound mail ("new reply") */
+  newReply: boolean
+  ownership: 'team' | 'supporter'
+  /** Key of the current checklist step */
   nextStepSuggestion?: string
-  links?: SupportCaseLink[]
+  /** Bug/feature that is no longer assigned to the team (R8 hint) */
+  leftTeam: boolean
+  azure: Array<{ ref: string; state?: string; type?: string; title?: string }>
+}
+
+// ─── Events, notes, conversations ─────────────────────────────────────────────
+
+export type SupportActorType = 'user' | 'system' | 'external'
+
+export type SupportEventKind =
+  | 'case_created' | 'inbound_mail' | 'reopened' | 'lane_changed'
+  | 'external_status_changed' | 'external_assignee_changed' | 'left_team_queue'
+  | 'mail_sent' | 'command_executed'
+  | 'azure_linked' | 'azure_state_changed'
+  | 'commitment_set' | 'commitment_communicated' | 'commitment_date_moved' | 'commitment_due'
+  | 'release_published' | 'private_hotfix_ready' | 'acute_set'
+  | 'note_added' | 'checklist_step' | 'meeting_note' | 'sync_failed'
+
+export interface SupportEvent {
+  id: string
+  caseId: string | null
+  kind: SupportEventKind
+  actorType: SupportActorType
+  actorName?: string
+  userId?: string
+  /** Structured details – never mail contents */
+  data: Record<string, unknown>
+  createdAt: string
+}
+
+export interface SupportNote {
+  id: string
+  caseId: string
+  content: string
+  authorName: string
+  userId?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SupportExternalPerson { name: string; email?: string }
+
+/** Loaded live from the support system, never stored */
+export interface SupportConversation {
+  id: string
+  direction: 'in' | 'out' | 'system'
+  kind?: string
+  from?: SupportExternalPerson
+  to: SupportExternalPerson[]
+  cc: SupportExternalPerson[]
+  subject?: string
+  sentAt: string
+  bodyText?: string
+  quotedText?: string
+  hasAttachments: boolean
+  webUrl?: string
+}
+
+// ─── Checklist (evaluated playbook) ───────────────────────────────────────────
+
+export type SupportStepKind = 'manual' | 'auto' | 'info'
+
+export interface SupportEvaluatedStep {
+  key: string
+  kind: SupportStepKind
+  /** German fallback; the UI uses support.playbook.<type>.steps.<key> */
+  label: string
+  optional: boolean
+  /** command:<id> | compose:<templateKey> | azure_prefill | findSupport | markPrivateHotfixReady | openSdp */
+  action?: string
+  actionWhen?: 'checks_incomplete'
+  checks?: Array<{ key: string; label: string; done: boolean }>
+  done: boolean
+  auto: boolean
+  source?: { kind: string; ref?: string }
+  at?: string
+  by?: string
+  current: boolean
+}
+
+export interface SupportEvaluatedChecklist {
+  type: SupportCaseType
+  steps: SupportEvaluatedStep[]
+  progress: { done: number; total: number }
+  currentStepKey?: string
+  readyForDone: boolean
+}
+
+export interface SupportCaseDetail {
+  case: SupportCaseListItem
+  links: SupportCaseLink[]
+  notes: SupportNote[]
+  checklist: SupportEvaluatedChecklist
+  /** Before this visit – newer timeline entries are marked as new */
+  lastReadAt: string | null
+  sdpUrl?: string
+  azure: { connected: boolean; prefillAvailable: boolean }
+}
+
+// ─── Duty, summary, overview ──────────────────────────────────────────────────
+
+export interface SupportDutyPerson {
+  memberId: string
+  name: string
+  avatarColor: string
+  email?: string
+}
+
+export interface SupportDutyInfo {
+  typeName: string
+  current?: SupportDutyPerson & { assignmentId: string; startDate: string; endDate: string }
+  deputy?: SupportDutyPerson & { auto: boolean; mostlyAbsent: boolean }
+  next?: SupportDutyPerson & { startDate: string }
+  deputyActive: boolean
+  deputyActiveUntil?: string
+  handoverAckAt?: string
+  handoverAckBy?: string
+  handoverAcked: boolean
+}
+
+export interface SupportSyncInfo {
+  lastSuccessAt?: string
+  lastRunAt?: string
+  error?: string
+  errorSince?: string
+  running: boolean
+}
+
+export interface SupportSummary {
+  configured: true
+  system: 'mock' | 'sdp'
+  simulationAvailable: boolean
+  dutyTypeName: string
+  duty: SupportDutyInfo
+  counts: { open: number; newForMe: number; acute: number; us: number; readyToReturn: number; commitmentsDue: number; commitmentsOverdue: number }
+  sync: SupportSyncInfo
+}
+
+export type SupportSummaryResponse = SupportSummary | { configured: false }
+
+export type SupportCommitmentState = 'planned' | 'due' | 'overdue'
+
+export interface SupportOverview {
+  summary: SupportSummary
+  laneCounts: Record<SupportLane, { count: number; oldestSince?: string }>
+  actionNeeded: { items: SupportCaseListItem[]; total: number }
+  feed: Array<{
+    case: { id: string; displayId: string; subject: string; type: SupportCaseType; lane: SupportLane; isAcute: boolean }
+    events: SupportEvent[]
+  }>
+  meeting: { current: string; windowStart: string; next: string } | null
+  commitments: Array<{
+    version: string
+    date?: string
+    state: SupportCommitmentState | 'none'
+    cases: Array<{ id: string; displayId: string; subject: string; lane: SupportLane }>
+  }>
+  oldestUs: { id: string; displayId: string; subject: string; since: string; isViewerTopic: boolean } | null
+  acuteCases: Array<{ id: string; displayId: string; since: string }>
+}
+
+export interface SupportLookupResult {
+  displayId: string
+  existingCaseId: string | null
+  request: { displayId: string; subject: string; status?: string; technician?: string; groupName?: string } | null
+  suggestedType: SupportCaseType
+}
+
+export interface SupportSyncResult {
+  started: boolean
+  ok?: boolean
+  error?: string | null
+  lastSuccessAt: string | null
+  throttled?: boolean
+}
+
+/** Fields that PATCH /cases/:id accepts */
+export interface SupportCasePatch {
+  lane?: SupportLane
+  type?: SupportCaseType
+  nextStep?: string
+  isAcute?: boolean
+  isPrivateHotfix?: boolean
+  isViewerTopic?: boolean
+  needsCustomerDocument?: boolean
+  supportMemberIds?: string[]
+  returnTarget?: SupportReturnTarget
+  checklist?: { step: string; done?: boolean; checks?: Record<string, boolean> }
+  /** "Take" a new case without changing anything else */
+  triage?: boolean
 }
 
 // ─── Settings ─────────────────────────────────────────────────────────────────
@@ -127,7 +322,6 @@ export interface SupportTeamSettings {
     supportTeamAddress: string
     subjectPattern: string
     idPatterns: string[]
-    releaseNotesIdPattern: string
     internalDomains: string[]
     signature: string
     ccTechnicianOnOutlookReply: boolean
@@ -136,6 +330,9 @@ export interface SupportTeamSettings {
     useRankingConfig: boolean
     mock: boolean
     baseUrl: string
+    /** Own connection (when useRankingConfig = false) */
+    organization: string
+    project: string
     supportIdField: string
     supportIdFieldType: 'string' | 'integer'
     titleFallback: boolean
@@ -151,7 +348,6 @@ export interface SupportTeamSettings {
     weekdays: number[]
     time: string
     graceHours: number
-    report: { enabled: boolean; statuses: string[]; excludedGroups: string[]; excludedFieldValues: Array<{ field: string; value: string }> }
   }
   notifications: {
     enabled: boolean

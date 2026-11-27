@@ -3,7 +3,7 @@ import { Router, type Request } from 'express'
 import { getMockState, resetMockState, simulate } from './adapters/mock/mockAdapter'
 import { endOfLocalDay, getDutyInfo } from './dutyService'
 import { buildOverview, buildSummary, loadDecorated } from './overview'
-import { deleteTeamCases, deleteTeamReleases, getSyncState, listSyncStates, loadTeamSettings, maskedSecrets, setDutyState } from './repo'
+import { deleteTeamCases, getSyncState, listSyncStates, loadTeamSettings, maskedSecrets, setDutyState } from './repo'
 import { isConfigured } from './settings'
 import { runTeam, syncIfStale } from './sync'
 
@@ -100,7 +100,6 @@ router.post('/dev/reset-demo', async (req, res) => {
   const cfg = devAllowed(req)
   if (!cfg) return res.status(404).json({ error: 'Not available', code: 'not_available' })
   deleteTeamCases(req.teamId!, 'mock')
-  deleteTeamReleases(req.teamId!)
   resetMockState(req.teamId!)
   const sync = await runTeam(req.teamId!, { reason: 'reset-demo' })
   res.json({ sync })

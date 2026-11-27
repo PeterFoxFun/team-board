@@ -17,6 +17,7 @@ import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
 import Skeleton from '@/components/ui/Skeleton'
 import QuickAccessTiles from '@/components/dashboard/QuickAccessTiles'
+import SupportDashboardCard from '@/components/support/SupportDashboardCard'
 import SprintTimeProgress, { SprintDeadlineBadge, sprintDeadlineLabel } from '@/components/dashboard/SprintTimeProgress'
 import GoalMetSummary, { GoalMetBadge } from '@/components/dashboard/GoalMetSummary'
 import AvatarStack from '@/components/dashboard/AvatarStack'
@@ -369,6 +370,9 @@ export default function Dashboard() {
           </div>
 
           <div className="space-y-6">
+            {/* Support cockpit (only with the 'support' permission) */}
+            <SupportDashboardCard openLink={<CardLink to="/support">{t('support.dashboard.open')}</CardLink>} />
+
             {/* Current Responsibilities */}
             <Card
               title={t('dashboard.currentResponsibilities')}

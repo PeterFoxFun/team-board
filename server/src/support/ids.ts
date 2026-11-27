@@ -1,5 +1,5 @@
-// Ticket-ID detection, subject building and release-notes parsing (pure functions).
-// Patterns come from the team settings (mail.idPatterns, mail.releaseNotesIdPattern), so
+// Ticket-ID detection and subject building (pure functions).
+// Patterns come from the team settings (mail.idPatterns), so
 // a different support system only needs other patterns, not other code.
 
 /** Compiles a configured pattern; invalid patterns are skipped instead of crashing the request */
@@ -50,9 +50,4 @@ export function detectTicketId(input: string, patterns: string[]): string | null
 /** Fills `{id}` and `{subject}` in the configured subject pattern */
 export function buildSubject(pattern: string, ticket: { id: string; subject: string }): string {
   return pattern.replace(/\{id\}/g, ticket.id).replace(/\{subject\}/g, ticket.subject)
-}
-
-/** Support numbers mentioned in pasted release notes (R7) */
-export function parseReleaseNotes(text: string, pattern: string): string[] {
-  return extractTicketIds(text, [pattern])
 }

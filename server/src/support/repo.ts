@@ -8,7 +8,7 @@ import { mergeSettings } from './settings'
 import type { CaseDraft, NewEvent } from './rules'
 import {
   SECRET_KINDS, type MaskedSecret, type SecretKind, type SupportCase, type SupportCaseLink, type SupportEvent,
-  type SupportNote, type SupportRelease, type SupportTeamSettings, type SyncStateRow,
+  type SupportNote, type SupportTeamSettings, type SyncStateRow,
 } from './types'
 
 const uid = () => crypto.randomUUID()
@@ -152,7 +152,6 @@ export function toCase(r: Row): SupportCase {
     commitment: r.commitmentVersion
       ? {
           version: String(r.commitmentVersion),
-          releaseId: str(r.commitmentReleaseId),
           date: str(r.commitmentDate),
           communicatedAt: str(r.commitmentCommunicatedAt),
           communicatedBy: str(r.commitmentCommunicatedBy),
@@ -192,7 +191,7 @@ function toColumns(patch: Partial<SupportCase>): Array<[string, unknown]> {
   if ('commitment' in p) {
     const cm = patch.commitment
     out.push(
-      ['commitmentVersion', cm?.version ?? null], ['commitmentReleaseId', cm?.releaseId ?? null], ['commitmentDate', cm?.date ?? null],
+      ['commitmentVersion', cm?.version ?? null], ['commitmentDate', cm?.date ?? null],
       ['commitmentCommunicatedAt', cm?.communicatedAt ?? null], ['commitmentCommunicatedBy', cm?.communicatedBy ?? null],
       ['commitmentDateMoved', cm?.dateMoved ? 1 : 0],
     )
@@ -435,28 +434,6 @@ export function deleteLink(caseId: string, linkId: string): SupportCaseLink | un
   return toLink(r)
 }
 
-// ─── Releases ─────────────────────────────────────────────────────────────────
-
-function toRelease(r: Row): SupportRelease {
-  return {
-    id: String(r.id), version: String(r.version), kind: r.kind as SupportRelease['kind'], plannedDate: str(r.plannedDate),
-    status: r.status as SupportRelease['status'], releasedAt: str(r.releasedAt), notes: String(r.notes ?? ''),
-    createdAt: String(r.createdAt), updatedAt: String(r.updatedAt),
-  }
-}
-
-export function listReleases(teamId: string): SupportRelease[] {
-  return dbAll<Row>('SELECT * FROM support_releases WHERE teamId = ? ORDER BY plannedDate IS NULL, plannedDate ASC, version ASC', [teamId]).map(toRelease)
-}
-
-export function insertRelease(teamId: string, r: Omit<SupportRelease, 'id' | 'createdAt' | 'updatedAt'>, now: string): SupportRelease {
-  dbRun(
-    'INSERT OR IGNORE INTO support_releases (id, teamId, version, kind, plannedDate, status, releasedAt, notes, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [uid(), teamId, r.version, r.kind, r.plannedDate ?? null, r.status, r.releasedAt ?? null, r.notes, now, now],
-  )
-  return toRelease(dbGet<Row>('SELECT * FROM support_releases WHERE teamId = ? AND version = ?', [teamId, r.version])!)
-}
-
 // ─── Sync state, lease and signal de-duplication ─────────────────────────────
 
 export function getSyncState(teamId: string, source: string): SyncStateRow | undefined {
@@ -566,10 +543,6 @@ export function memberAbsence(teamId: string, memberId: string, today: string): 
   return { daysOff: Number(cap?.daysOff ?? 0), workingDays }
 }
 
-export function lastMeetingClosedAt(teamId: string): string | undefined {
-  return dbGet<{ heldAt: string }>('SELECT heldAt FROM support_meetings WHERE teamId = ? ORDER BY heldAt DESC LIMIT 1', [teamId])?.heldAt
-}
-
 /** Events of the given kinds for all cases of a team, grouped by case (checklist evaluation in lists) */
 export function teamEventsByKinds(teamId: string, kinds: string[]): Map<string, SupportEvent[]> {
   if (kinds.length === 0) return new Map()
@@ -595,8 +568,4 @@ export function deleteTeamCases(teamId: string, system: string): number {
   dbRun('DELETE FROM support_sync_state WHERE teamId = ?', [teamId])
   dbRun('DELETE FROM support_case_events WHERE teamId = ? AND caseId IS NULL', [teamId])
   return ids.length
-}
-
-export function deleteTeamReleases(teamId: string): void {
-  dbRun('DELETE FROM support_releases WHERE teamId = ?', [teamId])
 }

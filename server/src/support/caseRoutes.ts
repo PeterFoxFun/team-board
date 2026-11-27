@@ -11,7 +11,7 @@ import { decorateCases, loadDecorated, systemOf } from './overview'
 import { evaluateChecklist } from './playbooks'
 import {
   deleteLink, deleteNote, findCaseByDisplayId, getCase, getLastRead, getNote, insertCase, insertEvents, insertNote,
-  listCaseEvents, listLinks, listNotes, listTeamMembers, loadTeamSettings, markAllRead, markRead, readSecret, recordSignal, updateCase,
+  listCaseEvents, listLinks, listNotes, listTeamMembers, loadTeamSettings, markRead, readSecret, recordSignal, updateCase,
   updateNote, upsertLink,
 } from './repo'
 import { caseFromInquiry, caseFromQueueItem, isTeamOwned, laneChange, type NewEvent } from './rules'
@@ -205,19 +205,7 @@ router.patch('/:id', (req, res) => {
   res.json(decorateCases(req.teamId!, settings(req), userId(req), [updated])[0])
 })
 
-// ─── Read state ───────────────────────────────────────────────────────────────
-
-router.post('/read-all', (req, res) => {
-  markAllRead(req.teamId!, userId(req), now())
-  res.status(204).send()
-})
-
-router.post('/:id/read', (req, res) => {
-  const c = caseOr404(req, res)
-  if (!c) return
-  markRead(userId(req), c.id, now())
-  res.status(204).send()
-})
+// Read state (POST /read, /read-all) lives in readStateRoutes.ts – it needs read access only.
 
 // ─── Conversations (live, never stored) ──────────────────────────────────────
 

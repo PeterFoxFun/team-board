@@ -50,7 +50,6 @@ export function ensureSupportSchema(): void {
     supportMemberIds      TEXT NOT NULL DEFAULT '[]',
     skillIds              TEXT NOT NULL DEFAULT '[]',
     commitmentVersion     TEXT,
-    commitmentReleaseId   TEXT,
     commitmentDate        TEXT,
     commitmentCommunicatedAt TEXT,
     commitmentCommunicatedBy TEXT,
@@ -139,42 +138,6 @@ export function ensureSupportSchema(): void {
     executedAt  TEXT
   );
   CREATE INDEX IF NOT EXISTS idx_support_outbox_case ON support_outbox (caseId, createdAt);
-
-  CREATE TABLE IF NOT EXISTS support_releases (
-    id          TEXT PRIMARY KEY,
-    teamId      TEXT NOT NULL,
-    version     TEXT NOT NULL,
-    kind        TEXT NOT NULL DEFAULT 'regular',
-    plannedDate TEXT,
-    status      TEXT NOT NULL DEFAULT 'planned',
-    releasedAt  TEXT,
-    notes       TEXT NOT NULL DEFAULT '',
-    createdAt   TEXT NOT NULL,
-    updatedAt   TEXT NOT NULL,
-    UNIQUE (teamId, version)
-  );
-
-  CREATE TABLE IF NOT EXISTS support_meetings (
-    id           TEXT PRIMARY KEY,
-    teamId       TEXT NOT NULL,
-    heldAt       TEXT NOT NULL,
-    windowStart  TEXT NOT NULL,
-    windowEnd    TEXT NOT NULL,
-    notes        TEXT NOT NULL DEFAULT '',
-    attendeeIds  TEXT NOT NULL DEFAULT '[]',
-    closedBy     TEXT,
-    createdAt    TEXT NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS support_meeting_items (
-    id          TEXT PRIMARY KEY,
-    teamId      TEXT NOT NULL,
-    meetingId   TEXT,
-    caseId      TEXT,
-    externalId  TEXT,
-    discussed   INTEGER NOT NULL DEFAULT 0,
-    note        TEXT NOT NULL DEFAULT '',
-    updatedAt   TEXT NOT NULL
-  );
 
   CREATE TABLE IF NOT EXISTS support_duty_state (
     teamId               TEXT PRIMARY KEY,

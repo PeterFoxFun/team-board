@@ -4,6 +4,7 @@ import { Menu, Shield, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Sidebar from './Sidebar'
 import GlobalSearch from '@/components/GlobalSearch'
+import { useSupportBadge } from '@/hooks/useSupportBadge'
 
 const COLLAPSE_KEY = 'sidebar_collapsed'
 
@@ -16,6 +17,7 @@ export default function Layout() {
   })
   const location  = useLocation()
   const scrollRef = useRef<HTMLDivElement>(null)
+  useSupportBadge()
 
   // Close mobile sidebar and reset scroll position on route change
   useEffect(() => {

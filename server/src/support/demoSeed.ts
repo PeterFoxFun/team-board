@@ -1,16 +1,15 @@
-// Demo seed: board-local state that the fictional support system cannot deliver (release calendar,
-// commitments, next steps, supporting members, ticked checklist steps, some manual lanes).
+// Demo seed: board-local state that the fictional support system cannot deliver (commitments,
+// next steps, supporting members, ticked checklist steps, some manual lanes).
 // Applied once, right after the first sync of a team in demo mode.
 import boardSeed from './adapters/mock/fixtures/board-seed.json'
 import extraSeed from './adapters/mock/fixtures/board-seed.extra.json'
 import { getMockState } from './adapters/mock/mockAdapter'
-import { findCaseByDisplayId, insertRelease, listReleases, listTeamMembers, updateCase } from './repo'
+import { findCaseByDisplayId, listTeamMembers, updateCase } from './repo'
 import { localDateISO } from './time'
-import type { ChecklistState, Lane, ReleaseKind, ReleaseStatus, SupportCase, SupportTeamSettings } from './types'
+import type { ChecklistState, Lane, SupportCase, SupportTeamSettings } from './types'
 
-interface SeedRelease { version: string; kind: string; plannedOffsetDays: number; status: string; releasedOffsetDays?: number; notes: string }
 interface SeedCase {
-  commitment?: { version: string; communicatedOffsetMinutes: number }
+  commitment?: { version: string; dateOffsetDays: number; communicatedOffsetMinutes: number }
   nextStep?: string
   supportMembers?: string[]
   firstTechnician?: { name: string; email: string }
@@ -21,34 +20,18 @@ interface SeedCase {
   isPrivateHotfix?: boolean
   needsCustomerDocument?: boolean
 }
-interface SeedFile { releases: SeedRelease[]; cases: Record<string, SeedCase> }
+interface SeedFile { cases: Record<string, SeedCase> }
 
 const DAY = 86_400_000
 const MIN = 60_000
 
-export function applyDemoSeed(teamId: string, cfg: SupportTeamSettings, now: Date): { releases: number; cases: number } {
+export function applyDemoSeed(teamId: string, cfg: SupportTeamSettings, now: Date): { cases: number } {
   const state = getMockState(teamId, cfg.connection.mockDataset)
   // Same reference point as the shifted fixture times: anchor + (now − anchor at state creation)
   const base = Date.parse(boardSeed._meta.anchor) + state.offsetMs
   const files = [boardSeed as unknown as SeedFile, ...(cfg.connection.mockDataset === 'extended' ? [extraSeed as unknown as SeedFile] : [])]
   const nowIso = now.toISOString()
 
-  let releases = 0
-  for (const f of files) {
-    for (const r of f.releases) {
-      insertRelease(teamId, {
-        version: r.version,
-        kind: r.kind as ReleaseKind,
-        plannedDate: localDateISO(new Date(base + r.plannedOffsetDays * DAY)),
-        status: r.status as ReleaseStatus,
-        releasedAt: r.status === 'released' && r.releasedOffsetDays !== undefined ? new Date(base + r.releasedOffsetDays * DAY).toISOString() : undefined,
-        notes: r.notes,
-      }, nowIso)
-      releases++
-    }
-  }
-
-  const byVersion = new Map(listReleases(teamId).map((r) => [r.version, r]))
   const members = new Map(listTeamMembers(teamId).map((m) => [m.name, m.id]))
   let cases = 0
   for (const f of files) {
@@ -58,9 +41,8 @@ export function applyDemoSeed(teamId: string, cfg: SupportTeamSettings, now: Dat
       const patch: Partial<SupportCase> = {}
       const communicatedAt = s.commitment ? new Date(base + s.commitment.communicatedOffsetMinutes * MIN).toISOString() : undefined
       if (s.commitment) {
-        const rel = byVersion.get(s.commitment.version)
         patch.commitment = {
-          version: s.commitment.version, releaseId: rel?.id, date: rel?.plannedDate,
+          version: s.commitment.version, date: localDateISO(new Date(base + s.commitment.dateOffsetDays * DAY)),
           communicatedAt, communicatedBy: 'Demo', dateMoved: false,
         }
       }
@@ -85,5 +67,5 @@ export function applyDemoSeed(teamId: string, cfg: SupportTeamSettings, now: Dat
       cases++
     }
   }
-  return { releases, cases }
+  return { cases }
 }

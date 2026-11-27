@@ -24,7 +24,6 @@ export type ChecklistState = Record<string, ChecklistStepState>
 
 export interface Commitment {
   version: string
-  releaseId?: string
   date?: string            // yyyy-MM-dd
   communicatedAt?: string
   communicatedBy?: string
@@ -106,7 +105,7 @@ export type SupportEventKind =
   | 'azure_linked' | 'azure_state_changed'
   | 'commitment_set' | 'commitment_communicated' | 'commitment_date_moved' | 'commitment_due'
   | 'release_published' | 'private_hotfix_ready' | 'acute_set'
-  | 'note_added' | 'checklist_step' | 'meeting_note' | 'sync_failed'
+  | 'note_added' | 'checklist_step' | 'sync_failed'
 
 export interface SupportEvent {
   id: string
@@ -118,21 +117,6 @@ export interface SupportEvent {
   /** Structured details — never mail contents */
   data: Record<string, unknown>
   createdAt: string
-}
-
-export type ReleaseKind = 'regular' | 'hotfix' | 'private'
-export type ReleaseStatus = 'planned' | 'released' | 'cancelled'
-
-export interface SupportRelease {
-  id: string
-  version: string
-  kind: ReleaseKind
-  plannedDate?: string
-  status: ReleaseStatus
-  releasedAt?: string
-  notes: string
-  createdAt: string
-  updatedAt: string
 }
 
 // ─── Team settings (mirrors docs/support-cockpit/vorlagen/support-settings.example.json) ─
@@ -189,7 +173,6 @@ export interface SupportTeamSettings {
     supportTeamAddress: string
     subjectPattern: string
     idPatterns: string[]
-    releaseNotesIdPattern: string
     internalDomains: string[]
     signature: string
     ccTechnicianOnOutlookReply: boolean
@@ -216,12 +199,6 @@ export interface SupportTeamSettings {
     weekdays: number[]       // 0 = Sunday … 6 = Saturday (Date#getDay)
     time: string             // HH:mm
     graceHours: number
-    report: {
-      enabled: boolean
-      statuses: string[]
-      excludedGroups: string[]
-      excludedFieldValues: Array<{ field: string; value: string }>
-    }
   }
   notifications: {
     enabled: boolean

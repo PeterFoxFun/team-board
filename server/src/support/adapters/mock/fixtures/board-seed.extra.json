@@ -3,19 +3,11 @@
     "anchor": "2026-11-27T08:00:00+01:00",
     "note": "Board-local demo state for the additional requests (applied together with board-seed.json)."
   },
-  "releases": [
-    {
-      "version": "12.2.4-p1",
-      "kind": "private",
-      "plannedOffsetDays": 3,
-      "status": "planned",
-      "notes": "Privater Hotfix Frey Bau (Altdaten-Import)"
-    }
-  ],
   "cases": {
     "12233": {
       "commitment": {
         "version": "12.2.5",
+        "dateOffsetDays": -21,
         "communicatedOffsetMinutes": -36000
       },
       "nextStep": "An Erstaufnahme (Nina Weber) zurückgeben",
@@ -30,11 +22,14 @@
         "azure_bug",
         "sdp_status_waiting",
         "inform_support"
-      ]
+      ],
+      "lane": "ready_to_return",
+      "laneChangedOffsetMinutes": -2880
     },
     "12260": {
       "commitment": {
         "version": "12.3",
+        "dateOffsetDays": 18,
         "communicatedOffsetMinutes": -20160
       },
       "nextStep": "Bug 4702 ist gelöst – Release 12.3 abwarten",
@@ -51,6 +46,7 @@
       "isPrivateHotfix": true,
       "commitment": {
         "version": "12.2.4-p1",
+        "dateOffsetDays": 3,
         "communicatedOffsetMinutes": -8640
       },
       "nextStep": "Privaten Hotfix 12.2.4-p1 fertigstellen",
@@ -69,6 +65,7 @@
     "12333": {
       "commitment": {
         "version": "12.3",
+        "dateOffsetDays": 18,
         "communicatedOffsetMinutes": -10080
       },
       "nextStep": "Auf Release 12.3 warten, dann zurückgeben"

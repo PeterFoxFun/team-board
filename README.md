@@ -21,7 +21,7 @@ A Scrum team dashboard for team leads – manage members, competencies, sprints,
 | Area | What it offers |
 | --- | --- |
 | **Dashboard** | Customizable overview tiles – active sprint, open action items, team metrics, custom URLs |
-| **Support Cockpit** | Workspace for the rotating support duty: tickets from ServiceDesk Plus behind an exchangeable adapter (fictional demo data included), lanes "where is the ball?", checklists per case type, replies by e-mail, Azure DevOps bugs (read-only), meeting preparation and handover. Built in phases – currently available: setup assistant, connection and team settings, encrypted credentials, demo mode |
+| **Support Cockpit** | Workspace for the rotating support duty: tickets from ServiceDesk Plus behind an exchangeable adapter (fictional demo data included), lanes "where is the ball?", checklists per case type, replies by e-mail, Azure DevOps bugs (read-only), meeting preparation and handover. Built in phases – currently available: setup assistant, settings, encrypted credentials, demo mode with simulated events, automatic sync, overview ("what do I have to do now?"), board and list with filters, case detail with checklist, live conversations, team notes and Azure DevOps detection, deputy for the duty, sidebar badge and dashboard card |
 | **Team** | Member management with roles, avatar upload, and active/inactive status |
 | **Competencies** | Competency matrix and hierarchical skill catalogue (areas → categories → skills) with rating levels 0–5; separate read / write-own / write permissions for the matrix |
 | **Sprints** | Sprint planning with the next sprint prefilled from the previous one (name, period, capacity), one-click start/complete (incl. completing the still active sprint), progress and phase-aware detail view, velocity tracking; Azure DevOps-style capacity planning per member (working hours per day split into configurable activities such as development, reviews, team lead, PO or SM – only activities flagged as sprint capacity count as plannable hours; personal days off and team days off; copy from a previous sprint) plus a cross-sprint capacity overview |
@@ -242,6 +242,8 @@ Additional users can be created at `/admin` and configured with permission group
 | `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin |
 | `APP_BASE_PATH` | (empty) | IIS sub-path prefix, e.g. `/board` |
 | `SUPPORT_SECRET_KEY` | (empty) | Support cockpit: 32-byte key (base64) for encrypting the ServiceDesk Plus token and other credentials. Without it, credentials cannot be stored (demo mode still works). Generate: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
+| `SUPPORT_TICK_SECRET` | (empty) | Support cockpit: secret for the external clock `POST /api/public/support/tick` (IIS, see OPERATIONS.md) |
+| `SUPPORT_SYNC_ENABLED` | `true` | Support cockpit: `false` turns the built-in sync scheduler off |
 
 Copy `.env.example` to `server/.env` as a starting point.
 

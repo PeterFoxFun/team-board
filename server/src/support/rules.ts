@@ -245,7 +245,6 @@ export function applyAzureState(
   c: Pick<SupportCase, 'lane' | 'commitment'>,
   item: { id: string; from?: string; to: string },
   ctx: RuleContext,
-  releasedVersions: Set<string>,
 ): RuleResult {
   const events: NewEvent[] = []
   if (item.from !== undefined && lower(item.from) !== lower(item.to)) {
@@ -253,9 +252,8 @@ export function applyAzureState(
   }
   // Closed and ready-to-return cases are never moved back by Azure
   if (c.lane === 'done' || c.lane === 'ready_to_return') return { events }
-  let target = laneForAzureState(item.to, ctx.cfg)
+  const target = laneForAzureState(item.to, ctx.cfg)
   if (!target) return { events }
-  if (target === 'waiting_release' && c.commitment?.version && releasedVersions.has(lower(c.commitment.version))) target = 'ready_to_return'
   // Bug still in development: never pull a case back from waiting_release
   if (target === 'in_development' && c.lane === 'waiting_release') return { events }
   const change = laneChange(c, target, 'R5', ctx.now)

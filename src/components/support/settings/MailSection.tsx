@@ -73,10 +73,6 @@ export default function MailSection({ draft, update, disabled }: Props) {
               <textarea id="sm-ids" rows={3} className="form-textarea font-mono text-xs" disabled={disabled} value={m.idPatterns.join('\n')}
                 onChange={(e) => update((d) => { d.mail.idPatterns = e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) })} />
             </Field>
-            <Field label={t(`${k}.releaseNotesPattern`)} htmlFor="sm-rn">
-              <input id="sm-rn" className="form-input font-mono text-xs" disabled={disabled} value={m.releaseNotesIdPattern}
-                onChange={(e) => update((d) => { d.mail.releaseNotesIdPattern = e.target.value })} />
-            </Field>
           </div>
         )}
       </div>

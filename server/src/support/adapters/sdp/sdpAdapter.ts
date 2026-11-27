@@ -26,7 +26,6 @@ export class SdpAdapter implements SupportSystemAdapter {
   readonly system = 'sdp'
   readonly capabilities: AdapterCapabilities = {
     listQueue: true,
-    listCreatedBetween: false,       // Phase 3
     listUpdatedSince: false,         // Phase 2 (inquiry scan)
     conversations: true,             // TODO(verify): fields of /conversations in our build (A9)
     conversationRecipients: false,   // TODO(verify): does the list deliver to/cc? Enable after diagnosis (A9)

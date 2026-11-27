@@ -27,7 +27,7 @@ import roadmapRouter from './routes/roadmap'
 import uploadsRouter from './routes/uploads'
 import searchRouter from './routes/search'
 import publicDashboardRouter from './routes/publicDashboard'
-import { ensureSupportSchema, supportRouter, publicSupportRouter, startSupportScheduler } from './support'
+import { ensureSupportSchema, supportRouter, supportReadStateRouter, publicSupportRouter, startSupportScheduler } from './support'
 
 // Support cockpit tables (idempotent) – db.ts is already loaded through the imports above
 ensureSupportSchema()
@@ -105,6 +105,8 @@ app.use('/api/ticket-categories',    ...guard,      ticketCategoriesRouter)
 app.use('/api/dashboard',            ...guard,      dashboardRouter)
 app.use('/api/roadmap',              ...guard,      roadmapRouter)
 app.use('/api/search',               ...guard,      searchRouter)
+// Personal read state: read access is enough (before the support router, which treats POST as write)
+app.use('/api/support/cases',        requireAuth, requireTeam, supportReadStateRouter)
 app.use('/api/support',              ...teamGuard,  supportRouter)
 // Uploads: file serving is public (images in markdown need no auth header),
 // CRUD routes enforce auth internally via requireAuth middleware.

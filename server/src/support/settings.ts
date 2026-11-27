@@ -38,7 +38,6 @@ export const DEFAULT_SETTINGS: SupportTeamSettings = {
     // TODO(verify): token format of SDP notification subjects (08_KLAERUNGEN.md A8)
     subjectPattern: 'AW: [Request ID :##{id}##] : {subject}',
     idPatterns: ['##\\s*(\\d{3,})\\s*##', 'Request ID\\s*:?\\s*#*\\s*(\\d{3,})', '(?:SDP|Ticket|Request)[\\s#:-]*(\\d{4,})'],
-    releaseNotesIdPattern: '(?:SDP|Support|Ticket)[\\s#:-]*(\\d{4,})|#(\\d{4,})',
     internalDomains: [],
     signature: '',
     ccTechnicianOnOutlookReply: false,
@@ -65,7 +64,6 @@ export const DEFAULT_SETTINGS: SupportTeamSettings = {
     weekdays: [2, 4],
     time: '10:00',
     graceHours: 2,
-    report: { enabled: true, statuses: ['Open', 'In Bearbeitung'], excludedGroups: [], excludedFieldValues: [] },
   },
   notifications: {
     enabled: true,
@@ -130,10 +128,6 @@ export function mergeSettings(stored: unknown): SupportTeamSettings {
   return deepMerge(DEFAULT_SETTINGS, sanitizeSettings(stored))
 }
 
-// Item templates for arrays whose default is empty (the sanitizer needs to know the element shape)
-const EMPTY_ARRAY_ITEMS: Record<string, unknown> = {
-  'meeting.report.excludedFieldValues': { field: '', value: '' },
-}
 const ENUMS: Record<string, readonly string[]> = {
   language: ['de', 'en'],
   'connection.kind': ['servicedeskplus', 'mock'],
@@ -149,7 +143,7 @@ function sanitizeValue(def: unknown, input: unknown, path: string): unknown {
   if (input === undefined || input === null) return undefined
   if (Array.isArray(def)) {
     if (!Array.isArray(input)) return undefined
-    const itemDef = def.length > 0 ? def[0] : (EMPTY_ARRAY_ITEMS[path] ?? '')
+    const itemDef = def.length > 0 ? def[0] : ''
     return input
       .slice(0, MAX_ARRAY)
       .map((item) => (isPlainObject(itemDef) ? sanitizeObject(itemDef, item, `${path}[]`, true) : sanitizeValue(itemDef, item, `${path}[]`)))

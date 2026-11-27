@@ -1,5 +1,8 @@
 import { useState, useMemo, type FormEvent } from 'react'
 import { useStore } from '@/store'
+import { useSupportStore } from '@/store/support'
+import { useAuthStore } from '@/store/auth'
+import { useNavigate } from 'react-router-dom'
 import { toast, errorMessage } from '@/store/toast'
 import Page from '@/components/ui/Page'
 import PageHeader from '@/components/ui/PageHeader'
@@ -26,7 +29,7 @@ import { compareAssignments } from '@/components/rotation/rotationUi'
 import { usePagePermission } from '@/hooks/usePagePermission'
 import { formatDate, formatDateShort, todayISO } from '@/utils/date'
 import {
-  assignmentStatus as getStatus, nextFreePeriod, nextOpenSprint, rankCandidates, suggestedCandidate,
+  assignmentStatus as getStatus, deputyFor, nextFreePeriod, nextOpenSprint, rankCandidates, suggestedCandidate,
 } from '@/utils/rotation'
 import {
   Plus, RefreshCw, Pencil, Trash2, BarChart2, Settings2, Archive, ChevronDown, ChevronUp, List, Layers,
@@ -62,12 +65,23 @@ export default function RotationPage() {
   const sprints        = useStore((s) => s.sprints)
   const assignments    = useStore((s) => s.assignments)
   const responsibilityTypes = useStore((s) => s.responsibilityTypes)
+  const navigate       = useNavigate()
+  const supportAllowed = useAuthStore((s) => s.isAllowed('support'))
+  // Rotation type of the support duty (known once the cockpit is set up – summary is polled by the layout)
+  const dutyType       = useSupportStore((s) => (s.summary?.configured ? s.summary.dutyTypeName : undefined))
 
   const deleteAssignment         = useStore((s) => s.deleteAssignment)
   const addResponsibilityType    = useStore((s) => s.addResponsibilityType)
   const updateResponsibilityType = useStore((s) => s.updateResponsibilityType)
   const deleteResponsibilityType = useStore((s) => s.deleteResponsibilityType)
   const archiveOldAssignments    = useStore((s) => s.archiveOldAssignments)
+
+  /** Support duty card: deputy line + link to the cockpit */
+  function dutyProps(current?: (typeof assignments)[number]) {
+    const d = current && deputyFor(current, assignments, current.type, current.id)
+    const m = d && allMembers.find((x) => x.id === d.memberId)
+    return { deputy: m ? { ...m, auto: d.auto } : undefined, onOpenCockpit: () => navigate('/support') }
+  }
 
   const typeNames = responsibilityTypes.map((rt) => rt.name)
   const colorOf   = (typeName: string) =>
@@ -377,6 +391,7 @@ export default function RotationPage() {
                   onEdit={openEdit}
                   onPlanNext={() => openCreate(rt.name)}
                   onDocs={() => openDocs(rt)}
+                  {...(rt.name === dutyType && supportAllowed ? dutyProps(current) : {})}
                 />
               ))}
             </div>

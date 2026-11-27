@@ -14,6 +14,8 @@ import type {
   RoadmapFeature, RoadmapTicket, RoadmapStatus, RoadmapPriority, RoadmapTicketType, RoadmapTicketArea,
   RoadmapEndpoint, RoadmapScreen, HttpMethod, EndpointComplexity,
   SupportSettingsResponse, SupportTeamSettings, SupportSecretKind, SupportConnectionTestResult, DeepPartial,
+  SupportSummaryResponse, SupportOverview, SupportCaseListItem, SupportCaseDetail, SupportCasePatch, SupportEvent,
+  SupportConversation, SupportNote, SupportCaseLink, SupportLookupResult, SupportCaseType, SupportSyncResult,
 } from '@/types'
 import { getStoredToken, getStoredTeamId } from '@/store/auth'
 
@@ -82,6 +84,8 @@ export interface PublicDashboardResponsibility {
   typeName: string
   color:    string
   current:  { memberName: string; avatarColor: string; endDate: string } | null
+  /** Support duty only: name of the deputy (no case data on the public dashboard) */
+  deputy?:  { memberName: string }
 }
 export interface PublicDashboardTeam {
   teamId:           string
@@ -586,4 +590,35 @@ export const supportApi = {
   /** Tests the stored settings, or an unsaved draft (admins only for connection changes) */
   testConnection: (config?: DeepPartial<SupportTeamSettings>) =>
     post<SupportConnectionTestResult>('/support/settings/test', config ? { config } : {}),
+
+  // Cockpit
+  summary:       () => get<SupportSummaryResponse>('/support/summary'),
+  overview:      () => get<SupportOverview>('/support/overview'),
+  /** Runs a sync and waits for it (throttled to 30 s on the server) */
+  sync:          () => post<SupportSyncResult>('/support/sync', {}),
+  setDeputyActive: (active: boolean) => post<{ deputyActive: boolean; until: string | null }>('/support/duty/deputy-active', { active }),
+  ackHandover:   () => post<{ ackAt: string }>('/support/handover/ack', {}),
+
+  // Cases
+  cases:         (doneDays: number | 'all' = 14) => get<SupportCaseListItem[]>(`/support/cases?doneDays=${doneDays}`),
+  lookupCase:    (input: string) => post<SupportLookupResult>('/support/cases/lookup', { input }),
+  createCase:    (input: string, type?: SupportCaseType) => post<{ case: SupportCaseListItem }>('/support/cases', { input, type }),
+  caseDetail:    (id: string) => get<SupportCaseDetail>(`/support/cases/${id}`),
+  patchCase:     (id: string, data: SupportCasePatch) => patch<SupportCaseListItem>(`/support/cases/${id}`, data),
+  markRead:      (id: string) => post<void>(`/support/cases/${id}/read`, {}),
+  markAllRead:   () => post<void>('/support/cases/read-all', {}),
+  caseEvents:    (id: string) => get<SupportEvent[]>(`/support/cases/${id}/events`),
+  conversations: (id: string, fresh = false) => get<SupportConversation[]>(`/support/cases/${id}/conversations${fresh ? '?fresh=1' : ''}`),
+  refreshCase:   (id: string) => post<SupportCaseListItem>(`/support/cases/${id}/refresh`, {}),
+  addNote:       (id: string, content: string) => post<SupportNote>(`/support/cases/${id}/notes`, { content }),
+  updateNote:    (id: string, noteId: string, content: string) => patch<SupportNote>(`/support/cases/${id}/notes/${noteId}`, { content }),
+  deleteNote:    (id: string, noteId: string) => del(`/support/cases/${id}/notes/${noteId}`),
+  linkWorkItem:  (id: string, ref: string) => post<{ links: SupportCaseLink[] }>(`/support/cases/${id}/links`, { kind: 'azure_workitem', ref }),
+  unlink:        (id: string, linkId: string) => del(`/support/cases/${id}/links/${linkId}`),
+  detectAzure:   (id: string) => post<{ linked: number; links: SupportCaseLink[] }>(`/support/cases/${id}/azure/detect`, {}),
+  prefillUrl:    (id: string) => get<{ url: string; warnings: string[] }>(`/support/cases/${id}/azure/prefill-url`),
+
+  // Demo only (mock adapter, never in production)
+  simulate:      (scenario: string) => post<{ message: string }>('/support/dev/simulate', { scenario }),
+  resetDemo:     () => post<unknown>('/support/dev/reset-demo', {}),
 }

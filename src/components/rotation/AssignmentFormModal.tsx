@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '@/store'
+import { useSupportStore } from '@/store/support'
 import { toast, errorMessage } from '@/store/toast'
 import Modal from '@/components/ui/Modal'
 import Button from '@/components/ui/Button'
@@ -9,7 +10,7 @@ import Select from '@/components/ui/Select'
 import { formatDateShort } from '@/utils/date'
 import { localTodayISO, toISODate } from '@/utils/sprint'
 import {
-  assignmentsOverlapping, nextFreePeriod, nextOpenSprint, rankCandidates, suggestedCandidate, type Period,
+  assignmentsOverlapping, deputyFor, nextFreePeriod, nextOpenSprint, rankCandidates, suggestedCandidate, type Period,
 } from '@/utils/rotation'
 import { addDays, parseISO } from 'date-fns'
 import { AlertTriangle, CalendarCog, CalendarPlus, Check, Info, Trash2, Wand2 } from 'lucide-react'
@@ -22,6 +23,8 @@ interface AssignmentFormData {
   startDate: string
   endDate: string
   notes: string
+  /** Support duty only: '' = automatic (predecessor) */
+  deputyMemberId: string
 }
 
 type FormErrors = Partial<Record<'type' | 'memberId' | 'startDate' | 'endDate', string>>
@@ -54,6 +57,8 @@ export default function AssignmentFormModal({ isOpen, onClose, assignment, prese
   const assignments = useStore((s) => s.assignments)
   const addAssignment = useStore((s) => s.addAssignment)
   const updateAssignment = useStore((s) => s.updateAssignment)
+  // Rotation type of the support duty (only known when the cockpit is set up and visible to the user)
+  const dutyType = useSupportStore((s) => (s.summary?.configured ? s.summary.dutyTypeName : s.settings?.config.dutyResponsibilityTypeName))
 
   // Other assignments only – an edited assignment must not compete with itself.
   // Defined before the state below because initialForm() already needs it.
@@ -93,10 +98,11 @@ export default function AssignmentFormModal({ isOpen, onClose, assignment, prese
       return {
         type: assignment.type, memberId: assignment.memberId, sprintId: assignment.sprintId ?? '',
         startDate: assignment.startDate, endDate: assignment.endDate, notes: assignment.notes,
+        deputyMemberId: assignment.deputyMemberId ?? '',
       }
     }
     const type = presetType ?? types[0]?.name ?? ''
-    return { type, notes: '', ...planFor(type) }
+    return { type, notes: '', deputyMemberId: '', ...planFor(type) }
   }
 
   function selectType(type: string) {
@@ -147,6 +153,8 @@ export default function AssignmentFormModal({ isOpen, onClose, assignment, prese
       type: form.type, memberId: form.memberId, sprintId: form.sprintId || undefined,
       startDate: form.startDate, endDate: form.endDate, notes: form.notes,
       isAutoSuggested: form.memberId === suggestion?.member.id, isSynthetic: false, isArchived: false,
+      // Explicit deputy only for the duty type; null = automatic predecessor rule
+      ...(isDuty || assignment?.deputyMemberId ? { deputyMemberId: isDuty && form.deputyMemberId ? form.deputyMemberId : null } : {}),
     }
     try {
       if (assignment) await updateAssignment(assignment.id, { ...data, isAutoSuggested: assignment.isAutoSuggested && data.memberId === assignment.memberId })
@@ -170,6 +178,9 @@ export default function AssignmentFormModal({ isOpen, onClose, assignment, prese
   const selected = ranked.find((c) => c.member.id === form.memberId)
   const conflicts = period ? assignmentsOverlapping(others, period, { type: form.type }) : []
   const memberName = (id: string) => members.find((m) => m.id === id)?.name ?? '—'
+  const isDuty = !!dutyType && form.type === dutyType
+  const autoDeputy = isDuty && form.startDate ? deputyFor({ startDate: form.startDate, memberId: form.memberId }, others, form.type) : undefined
+  const autoDeputyAbsent = !!autoDeputy && !!ranked.find((c) => c.member.id === autoDeputy.memberId)?.mostlyAbsent
 
   // Member options in alphabetical order; an edited assignment may belong to an inactive member
   const memberOptions = [...ranked].sort((a, b) => a.member.name.localeCompare(b.member.name))
@@ -352,6 +363,26 @@ export default function AssignmentFormModal({ isOpen, onClose, assignment, prese
               <Hint>{t('rotation.otherDutiesHint', { name: selected.member.name, duties: selected.otherDuties.join(', ') })}</Hint>
             )}
           </div>
+        )}
+
+        {isDuty && (
+          <Field label={t('rotation.deputy')} htmlFor="assignment-deputy" hint={t('rotation.deputyHint')}>
+            <Select
+              id="assignment-deputy"
+              value={form.deputyMemberId}
+              onChange={(e) => setForm((f) => ({ ...f, deputyMemberId: e.target.value }))}
+            >
+              <option value="">
+                {autoDeputy ? t('rotation.deputyAuto', { name: memberName(autoDeputy.memberId) }) : t('rotation.deputyAutoNone')}
+              </option>
+              {[...members].filter((m) => m.isActive && m.id !== form.memberId).sort((a, b) => a.name.localeCompare(b.name)).map((m) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </Select>
+            {!form.deputyMemberId && autoDeputyAbsent && autoDeputy && (
+              <div className="mt-1.5"><Hint warning>{t('rotation.deputyAbsent', { name: memberName(autoDeputy.memberId) })}</Hint></div>
+            )}
+          </Field>
         )}
 
         <Field label={t('sprints.notesLabel')} htmlFor="assignment-notes" optional>

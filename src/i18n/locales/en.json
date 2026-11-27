@@ -691,7 +691,15 @@
     "partiallyCreated_other": "{{count}} assignments were already created",
     "planHintShort": "Distribute all responsibilities for a sprint at once.",
     "planAssignmentsLabel": "Assignments",
-    "planFairnessHint": "Suggestions are fair (whoever was on duty least often), take absences from capacity planning into account and avoid giving anyone two duties at the same time."
+    "planFairnessHint": "Suggestions are fair (whoever was on duty least often), take absences from capacity planning into account and avoid giving anyone two duties at the same time.",
+    "deputy": "Deputy",
+    "deputyHint": "Steps in when the person on duty is away and is told about acute cases.",
+    "deputyAuto": "Automatic: predecessor ({{name}})",
+    "deputyAutoNone": "Automatic: predecessor (none yet)",
+    "deputyAbsent": "{{name}} is mostly absent in this period – better pick someone else.",
+    "deputyLine": "Deputy:",
+    "deputyAutoHint": "Automatic: whoever had the duty last",
+    "openCockpit": "Open support cockpit"
   },
   "retro": {
     "title": "Retrospectives",
@@ -1935,7 +1943,8 @@
       "retroItem": "Retro Item",
       "pulseCheck": "Pulse Check",
       "software": "Software",
-      "ticket": "Ticket"
+      "ticket": "Ticket",
+      "supportCase": "Support case"
     },
     "pages": "Pages",
     "results": "Results",
@@ -1966,7 +1975,8 @@
     "daysRemaining_one": "{{count}} day left",
     "daysRemaining_other": "{{count}} days left",
     "emptyHint": "Once teams exist, their responsibilities will show up here.",
-    "footer": "Refreshes automatically every 5 minutes"
+    "footer": "Refreshes automatically every 5 minutes",
+    "deputy": "Deputy: {{name}}"
   },
   "notFound": {
     "title": "Page not found",
@@ -2186,19 +2196,22 @@
       "dutyLinkHint": "Copies the link to the public dashboard – everyone can see there who is on duty.",
       "dutyLinkCopied": "Link to the public dashboard copied",
       "copyFailed": "Copying is not possible",
-      "settings": "Settings"
+      "settings": "Settings",
+      "refresh": "Refresh",
+      "addCase": "Add case",
+      "syncedAt": "Updated {{ago}} · {{system}}",
+      "neverSynced": "Not synchronised yet"
     },
     "tabs": {
       "label": "Areas of the support cockpit",
       "overview": "Overview",
       "cases": "Cases",
-      "meeting": "Meeting",
-      "handover": "Handover",
-      "releases": "Releases"
+      "handover": "Handover"
     },
     "banner": {
       "demo": "Demo mode – fictional tickets, no connection to ServiceDesk Plus and no real mails.",
-      "connectReal": "Set up connection"
+      "connectReal": "Set up connection",
+      "dryRun": "Test mode – write actions are only logged."
     },
     "empty": {
       "overview": {
@@ -2209,17 +2222,9 @@
         "title": "No cases yet",
         "description": "Board and list fill up with the first synchronisation."
       },
-      "meeting": {
-        "title": "Support meeting",
-        "description": "The preparation is built automatically from the cases since the last meeting."
-      },
       "handover": {
         "title": "Handover",
         "description": "The handover is built live from the state of the board – nothing to maintain."
-      },
-      "releases": {
-        "title": "Release calendar",
-        "description": "Maintain versions and dates that commitments refer to."
       }
     },
     "setup": {
@@ -2261,16 +2266,76 @@
     },
     "playbook": {
       "inquiry": {
-        "title": "Inquiry"
+        "title": "Inquiry",
+        "steps": {
+          "read": "Read the question and history",
+          "prerequisites": "Clarify prerequisites (version, configuration)",
+          "colleague": "Involve a colleague",
+          "answer": "Answer the supporter (as from Outlook)",
+          "keep_owner": "Ticket stays with the supporter – do not assign",
+          "take_over": "Take over the case and inform the technician"
+        },
+        "hints": {
+          "prerequisites": "Only if needed: ask the supporter for the missing version or configuration.",
+          "colleague": "Only if needed: find the right colleagues via competencies.",
+          "take_over": "Only when development takes over the case."
+        }
       },
       "bug": {
-        "title": "Bug"
+        "title": "Bug",
+        "steps": {
+          "read": "Read the ticket history",
+          "prerequisites": "Check prerequisites",
+          "new_requirement": "New requirement? Back to support",
+          "reproduce": "Reproduce the error yourself",
+          "viewer_consent": "Get customer consent for the viewer vendor",
+          "customer_document": "Use customer documents only per internal checklist",
+          "azure_bug": "Create bug in Azure DevOps",
+          "acute_escalation": "Acute: inform SM/PO",
+          "sdp_status_waiting": "Set SDP status “Waiting for development”",
+          "inform_support": "Inform support (bug, version, date)",
+          "private_hotfix_ready": "Private hotfix ready",
+          "monitor": "Monitor until resolved",
+          "return": "Return to first level or release notes team"
+        },
+        "hints": {
+          "new_requirement": "Classify as DCM and return it to support.",
+          "reproduce": "Remotely at the requester if needed.",
+          "viewer_consent": "Before a document goes to the third-party vendor.",
+          "customer_document": "Import only into test environments – never attach to development tickets.",
+          "azure_bug": "Support no. in the title, support ID field, link to the ticket – the board then detects the bug automatically.",
+          "acute_escalation": "For short-term planning.",
+          "inform_support": "By e-mail: bug, version and expected date of the fix.",
+          "private_hotfix_ready": "The developer reports “hotfix ready”.",
+          "monitor": "Keep an eye on bug state and release.",
+          "return": "With the version that fixes the error."
+        },
+        "checks": {
+          "version_known": "Software version in use is known",
+          "current_version_tested": "Tested on the current version",
+          "reproduced_by_support": "Reproduced by support"
+        }
       },
       "feature": {
-        "title": "Feature monitoring"
+        "title": "Feature monitoring",
+        "steps": {
+          "read": "Read history and DCM decision",
+          "azure_feature": "Check the linked feature/backlog item",
+          "monitor": "Monitor implementation",
+          "return": "Return after implementation (with version)"
+        },
+        "hints": {}
       },
       "other": {
-        "title": "Other"
+        "title": "Other",
+        "steps": {
+          "read": "Read the history",
+          "handle": "Handle",
+          "close": "Close or inform support"
+        },
+        "hints": {
+          "handle": "Note the next step in the state card."
+        }
       }
     },
     "settings": {
@@ -2388,9 +2453,366 @@
         "subjectPattern": "Subject pattern",
         "subjectPatternHint": "Placeholders {id} and {subject}. The token must match the subject of the SDP mails.",
         "idPatterns": "Ticket number patterns",
-        "idPatternsHint": "One regular expression per line; the number is in the first group.",
-        "releaseNotesPattern": "Release notes pattern"
+        "idPatternsHint": "One regular expression per line; the number is in the first group."
       }
+    },
+    "system": {
+      "mock": "Demo data",
+      "sdp": "ServiceDesk Plus"
+    },
+    "role": {
+      "support": "Support",
+      "customer": "Customer",
+      "unknown": "External"
+    },
+    "typeShort": {
+      "inquiry": "Inquiry",
+      "bug": "Bug",
+      "feature": "Feature",
+      "other": "Other"
+    },
+    "flagsShort": {
+      "isAcute": "Acute",
+      "isPrivateHotfix": "Priv. hotfix",
+      "isViewerTopic": "Viewer",
+      "needsCustomerDocument": "Customer doc"
+    },
+    "noDuty": "Nobody is on support duty today.",
+    "planRotation": "Plan rotation",
+    "time": {
+      "justNow": "just now",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "hours_one": "{{count}} h",
+      "hours_other": "{{count}} h",
+      "days_one": "{{count}} d",
+      "days_other": "{{count}} d",
+      "ago": "{{age}} ago",
+      "since": "for {{age}}"
+    },
+    "sync": {
+      "done": "Updated",
+      "failed": "Refresh failed – showing the last known state.",
+      "throttled": "Just refreshed – possible again in half a minute.",
+      "error": "{{system}} unreachable since {{time}} – showing the last known state.",
+      "retry": "Try again"
+    },
+    "demo": {
+      "event": "Demo event",
+      "eventHint": "Simulates an event in the support system and syncs right away.",
+      "scenario": {
+        "new_queue_request": "New case in the team queue",
+        "inbound_reply": "Reply from support on #{{arg}}",
+        "reassign_away": "#{{arg}} is assigned to first level",
+        "azure_create": "Create bug for #{{arg}} in Azure DevOps",
+        "azure_resolved": "Bug {{arg}} gets resolved",
+        "sync_error_on": "Start connection failure",
+        "sync_error_off": "End connection failure"
+      },
+      "custom": "Custom scenario …",
+      "scenarioLabel": "Scenario",
+      "scenarioHint": "e.g. inquiry_mail:12428 or status_change:12398:Open",
+      "run": "Run",
+      "applied": "Demo event applied",
+      "failed": "The demo event could not be applied.",
+      "reset": "Reset demo",
+      "resetTitle": "Reset demo?",
+      "resetMessage": "All demo cases, notes and releases of this team are deleted and created again from the demo data.",
+      "resetDone": "Demo reset"
+    },
+    "duty": {
+      "until": "On duty until {{date}}",
+      "nobody": "Nobody on duty today",
+      "deputy": "Deputy",
+      "deputyName": "Deputy {{name}}",
+      "deputyActive": "Deputy active",
+      "mostlyAbsent": "mostly absent",
+      "yourDuty": "Your duty",
+      "yourDeputy": "You are the deputy",
+      "dayOf": "Day {{day}} of {{total}}",
+      "daysLeft_one": "{{count}} working day left",
+      "daysLeft_other": "{{count}} working days left",
+      "ackedAt": "Handover confirmed on {{date}}",
+      "takeOver": "Take over duty",
+      "tookOver": "Duty taken over",
+      "next": "Next duty: {{name}} from {{date}}"
+    },
+    "overview": {
+      "emptyTitle": "No open cases – support can come.",
+      "emptyHint": "New tickets from the team queue show up here automatically.",
+      "loadError": "The overview could not be loaded.",
+      "oldest": "oldest {{age}}",
+      "returnNow": "return now",
+      "newForYou": "New for you",
+      "newForYouHint": "Cases with news since your last visit",
+      "newForYouSubtitle": "since your last visit",
+      "noneAcute": "no acute cases",
+      "commitmentsDue": "Commitments due",
+      "overdueCount_one": "{{count}} overdue",
+      "overdueCount_other": "{{count}} overdue",
+      "noneOverdue": "none overdue",
+      "oldestUs": "Oldest case with us",
+      "noneUs": "no case with us",
+      "actionNeeded": "Action needed",
+      "actionNeededHint_one": "{{count}} case · ball is with us",
+      "actionNeededHint_other": "{{count}} cases · ball is with us",
+      "allInBoard": "All in board",
+      "nothingToDo": "The ball is not with us right now.",
+      "feedFilter": "Filter news",
+      "feed": {
+        "all": "All",
+        "mails": "Mails",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "markAllRead": "Mark all read",
+      "allCaughtUp": "You are all caught up",
+      "moreEvents_one": "+{{count}} more event",
+      "moreEvents_other": "+{{count}} more events",
+      "meeting": "Support meeting",
+      "noMeeting": "No meeting scheduled",
+      "noMeetingHint": "Weekdays and time of the meeting are set in the settings.",
+      "meetingWindow": "Period since {{date}}",
+      "meetingLater": "Coming soon: copy the status of our cases for the meeting in one click.",
+      "commitments": "Commitments",
+      "noCommitments": "No open commitments."
+    },
+    "commitment": {
+      "state": {
+        "planned": "planned",
+        "due": "due within 7 days",
+        "overdue": "overdue"
+      },
+      "moved": "Date moved",
+      "noDate": "no date",
+      "none": "No commitment yet. It is set when support is informed (phase 2).",
+      "noneShort": "none yet",
+      "communicated": "Communicated on {{date}} · {{name}}",
+      "notCommunicated": "Not communicated to support yet."
+    },
+    "cases": {
+      "searchPlaceholder": "Number, subject, requester …",
+      "type": "Type",
+      "flag": "Flag",
+      "flagFilter": {
+        "acute": "Acute",
+        "reply": "New reply",
+        "unread": "New for you",
+        "due": "Commitment due",
+        "overdue": "Commitment overdue",
+        "privateHotfix": "Priv. hotfix"
+      },
+      "laneFilter": "Lane: {{lane}}",
+      "removeLane": "Remove lane filter",
+      "resetFilters": "Reset filters",
+      "support": "Support",
+      "supportAll": "Support: all",
+      "supportNone": "Without support",
+      "doneRange": "Done cases",
+      "done14": "Done: last 14 days",
+      "done60": "Done: last 60 days",
+      "doneAll": "Done: all",
+      "view": "View",
+      "board": "Board",
+      "list": "List",
+      "loadError": "The cases could not be loaded.",
+      "noMatch": "No cases in this view",
+      "noCases": "No cases",
+      "emptyLane": "No cases",
+      "expandDone": "Expand done",
+      "collapse": "Collapse",
+      "moveTo": "Move to …",
+      "moved": "Moved to “{{lane}}”",
+      "markRead": "Mark as read",
+      "released": "{{version}} released"
+    },
+    "list": {
+      "nr": "No",
+      "type": "Type",
+      "subject": "Subject",
+      "since": "Since",
+      "sdpStatus": "SDP status",
+      "technician": "Technician (SDP)",
+      "support": "Support",
+      "activity": "Last activity"
+    },
+    "case": {
+      "title": "Support case",
+      "unread": "New for you",
+      "newReply": "New reply",
+      "ballAt": "Ball is with",
+      "nextStep": "Next step",
+      "nextStepEmpty": "Note the next step …",
+      "editNextStep": "Click to edit · Enter saves, Esc discards",
+      "takeSuggestion": "Use suggestion: {{step}}",
+      "commitment": "Commitment",
+      "type": "Type",
+      "flags": "Flags",
+      "support": "Support",
+      "assignSupport": "Assign support",
+      "sdpStatus": "SDP: {{status}}",
+      "moreActions": "More actions",
+      "markDone": "Mark as done",
+      "markedDone": "Case is done",
+      "openInSdp": "Open in SDP",
+      "refresh": "Refresh",
+      "refreshing": "Reloading ticket …",
+      "refreshFailed": "The ticket could not be reloaded.",
+      "leftTeam": "No longer with us (now: {{now}})",
+      "leftTeamLong": "No longer with us (now: {{now}}). The ticket was passed on in the support system – if nothing is left to do, close the case.",
+      "notFound": "This case does not exist (anymore).",
+      "toBoard": "To the board",
+      "loadError": "The case could not be loaded."
+    },
+    "checklist": {
+      "title": "Checklist · {{type}}",
+      "progress": "{{done}} of {{total}} done",
+      "moreSteps_one": "{{count}} more step",
+      "moreSteps_other": "{{count}} more steps",
+      "hideFuture": "Hide further steps",
+      "info": "Note",
+      "done": "Done",
+      "current": "Current step",
+      "tick": "Tick “{{step}}”",
+      "undo": "Reopen “{{step}}”",
+      "source": {
+        "auto": "detected automatically",
+        "azure_linked": "detected automatically: work item {{ref}}",
+        "azure_state": "Azure DevOps: {{ref}}",
+        "external_status": "SDP status “{{ref}}”",
+        "commitment_set": "Commitment {{ref}}",
+        "commitment_communicated": "Commitment {{ref}} communicated",
+        "lane": "Lane “{{ref}}”",
+        "mail_sent": "Mail sent",
+        "command": "Command executed",
+        "private_hotfix_ready": "Hotfix reported ready"
+      }
+    },
+    "events": {
+      "inbound_mail": "New reply from {{from}} ({{role}})",
+      "case_created": {
+        "queue": "New case from the team queue",
+        "inquiry": "New inquiry detected",
+        "manual": "Case added manually"
+      },
+      "reopened": "Reopened (was: {{from}})",
+      "lane_changed": "Lane {{from}} → {{to}}",
+      "external_status_changed": "SDP status {{from}} → {{to}}",
+      "external_assignee_changed": "Assigned in the support system to {{to}}",
+      "left_team_queue": "No longer with us (now: {{now}})",
+      "azure_linked": "Work item {{id}} linked",
+      "azure_linked_auto": "Work item {{id}} detected automatically",
+      "azure_state_changed": "Work item {{id}}: {{from}} → {{to}}",
+      "acute_set": "Marked as acute",
+      "acute_set_priority": "Acute (priority {{priority}})",
+      "note_added": "Team note by {{name}}",
+      "checklist_done": "Step done: {{step}}",
+      "checklist_undone": "Step reopened: {{step}}",
+      "mail_sent": "Mail sent",
+      "command_executed": "Command executed",
+      "commitment_set": "Commitment set",
+      "commitment_communicated": "Commitment communicated",
+      "commitment_date_moved": "Commitment date moved",
+      "commitment_due": "Commitment due",
+      "release_published": "Release published",
+      "private_hotfix_ready": "Private hotfix ready",
+      "meeting_note": "Meeting note",
+      "sync_failed": "Synchronisation failed"
+    },
+    "timeline": {
+      "title": "History",
+      "filter": "Filter history",
+      "all": "All",
+      "mails": "Mails",
+      "notes": "Notes",
+      "activity": "Activity",
+      "notePlaceholder": "Write a team note … (board only, @mentions possible, Ctrl+Enter saves)",
+      "saveNote": "Save note",
+      "conversationError": "The conversation could not be loaded.",
+      "empty": "No entries yet.",
+      "new": "New",
+      "unknownSender": "Unknown",
+      "role": {
+        "team": "Team",
+        "support": "Support",
+        "customer": "Customer",
+        "system": "System"
+      },
+      "actor": {
+        "user": "User",
+        "system": "System",
+        "external": "Support system"
+      },
+      "to": "to {{to}}",
+      "showQuoted": "Show quoted history",
+      "hideQuoted": "Hide quoted history",
+      "attachments": "Attachments – stay in the support system",
+      "viewInSdp": "View in SDP",
+      "teamNote": "Team note",
+      "deleteNoteTitle": "Delete note?",
+      "deleteNoteMessage": "The team note is deleted permanently."
+    },
+    "sdp": {
+      "status": "Status",
+      "group": "Group",
+      "technician": "Technician",
+      "firstLevel": "First level",
+      "requester": "Requester",
+      "account": "Company",
+      "priority": "Priority",
+      "softwareVersion": "Software version",
+      "fixedIn": "Fixed in",
+      "created": "Created",
+      "attachmentsStay": "Attachments stay in the support system"
+    },
+    "azure": {
+      "title": "Azure DevOps",
+      "createBug": "Create bug",
+      "prefillError": "The prefilled link could not be built. Check the Azure settings.",
+      "noneFound": "No work item with support ID {{id}} found yet.",
+      "notConnected": "No Azure connection – work items can be linked by number.",
+      "afterCreate": "Bug created? The board looks for the support ID automatically. “Search now” does it right away.",
+      "searchNow": "Search now",
+      "enterId": "Enter ID",
+      "idLabel": "Work item number",
+      "link": "Link",
+      "linked": "Work item {{id}} linked",
+      "unlink": "Unlink {{id}}",
+      "detected_one": "{{count}} work item linked",
+      "detected_other": "{{count}} work items linked",
+      "nothingFound": "No matching work item found.",
+      "itemNotFound": "Work item {{id}} does not exist.",
+      "error": "Azure DevOps is not reachable right now.",
+      "autoDetected": "detected automatically",
+      "item": "Item"
+    },
+    "add": {
+      "title": "Add case",
+      "description": "For tickets the board does not find by itself.",
+      "inputLabel": "Paste ticket number, mail subject or mail text",
+      "placeholder": "12401  or  RE: [Request ID :##12401##] : …",
+      "searching": "Searching the support system …",
+      "noId": "No ticket number detected yet.",
+      "lookupError": "The support system is not reachable right now.",
+      "detected": "Detected: #{{id}}",
+      "subject": "Subject",
+      "notFound": "This ticket does not exist in the support system.",
+      "exists": "Already in the board.",
+      "typeHint": {
+        "ours": "The ticket is with our group – hence bug.",
+        "notOurs": "The ticket does not belong to our group – hence inquiry."
+      },
+      "submit": "Add",
+      "added": "Case #{{id}} added",
+      "failed": "The case could not be added."
+    },
+    "dashboard": {
+      "open": "Open",
+      "notSetUp": "The support cockpit is not set up for this team yet.",
+      "newForMe": "New for you",
+      "us": "With us",
+      "acute": "Acute",
+      "due": "Due"
     }
   }
 }

@@ -27,9 +27,9 @@ describe('settings', () => {
     assert.deepEqual(s, { connection: { baseUrl: 'https://sdp' }, meeting: { weekdays: [2, 4] } })
   })
 
-  test('array items of empty-array defaults keep their shape', () => {
-    const s = sanitizeSettings({ meeting: { report: { excludedFieldValues: [{ field: 'udf_1', value: 'x', extra: 1 }, 'bad'] } } })
-    assert.deepEqual(s.meeting?.report?.excludedFieldValues, [{ field: 'udf_1', value: 'x' }])
+  test('the removed meeting report settings are dropped', () => {
+    const s = sanitizeSettings({ meeting: { time: '09:00', report: { enabled: true } } })
+    assert.deepEqual(s, { meeting: { time: '09:00' } })
   })
 
   test('templates: valid overrides pass, invalid keys are dropped', () => {

@@ -4,7 +4,7 @@
 // so "2 hours ago" looks realistic on any day.
 import {
   AdapterError, type AdapterCapabilities, type ConnectionTestResult, type ExternalConversation,
-  type ExternalRequestDetail, type ExternalRequestSummary, type QueueQuery, type ReportFilter, type SupportSystemAdapter,
+  type ExternalRequestDetail, type ExternalRequestSummary, type QueueQuery, type SupportSystemAdapter,
 } from '../adapter'
 import { normalizeConversation, normalizeRequest } from '../sdp/sdpNormalize'
 import type { MockDataset } from '../../types'
@@ -93,7 +93,6 @@ export class MockAdapter implements SupportSystemAdapter {
   readonly system = 'mock'
   readonly capabilities: AdapterCapabilities = {
     listQueue: true,
-    listCreatedBetween: true,
     listUpdatedSince: true,
     conversations: true,
     conversationRecipients: true,
@@ -153,20 +152,6 @@ export class MockAdapter implements SupportSystemAdapter {
       this.inQueue(r, q)
       && (since === undefined || !r.updatedAt || Date.parse(r.updatedAt) > since)
       && (q.includeClosed || !closed.has(lower(r.status))))
-  }
-
-  async listCreatedBetween(q: { from: string; to: string; filter: ReportFilter }): Promise<ExternalRequestSummary[]> {
-    this.guard()
-    const from = Date.parse(q.from), to = Date.parse(q.to)
-    const statuses = new Set(q.filter.statuses.map(lower))
-    const excluded = new Set(q.filter.excludedGroups.map(lower))
-    return this.all().filter((r) => {
-      const created = r.createdAt ? Date.parse(r.createdAt) : NaN
-      if (!(created >= from && created <= to)) return false
-      if (statuses.size > 0 && !statuses.has(lower(r.status))) return false
-      if (excluded.has(lower(r.groupName))) return false
-      return !q.filter.excludedFieldValues.some((f) => lower(r.fields[f.field]) === lower(f.value))
-    })
   }
 
   async listUpdatedSince(q: { since: string; limit: number; excludeGroups: string[]; openOnly: boolean; closedStatuses?: string[] }): Promise<ExternalRequestSummary[]> {

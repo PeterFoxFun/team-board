@@ -65,15 +65,6 @@ describe('mock adapter', () => {
     assert.equal(convs[1].bodyText, undefined)
   })
 
-  test('meeting report: created in the period, filtered by status and excluded groups', async () => {
-    const a = adapter('spec')
-    const filter = { statuses: ['Open', 'In Bearbeitung'], excludedGroups: [], excludedFieldValues: [] }
-    const ids = (await a.listCreatedBetween({ from: '2026-11-26T09:47:00.000Z', to: '2026-11-27T07:00:00.000Z', filter })).map((r) => r.displayId).sort()
-    assert.deepEqual(ids, ['12388', '12401', '12415', '12416'])
-    const noFirst = await a.listCreatedBetween({ from: '2026-11-26T09:47:00.000Z', to: '2026-11-27T07:00:00.000Z', filter: { ...filter, excludedGroups: ['1st Level Support'] } })
-    assert.deepEqual(noFirst.map((r) => r.displayId), ['12388'])
-  })
-
   test('a simulated outage makes every call fail like a network error', async () => {
     const team = 'fail'
     resetMockState(team)

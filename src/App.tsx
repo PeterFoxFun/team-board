@@ -27,6 +27,7 @@ import LoginPage from '@/pages/LoginPage'
 import PublicDashboardPage from '@/pages/PublicDashboardPage'
 import SupportPage from '@/pages/SupportPage'
 import SupportSettingsPage from '@/pages/SupportSettingsPage'
+import SupportCasePage from '@/pages/SupportCasePage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { useStore } from '@/store'
 import { useAuthStore } from '@/store/auth'
@@ -230,6 +231,7 @@ export default function App() {
         <Route path="dashboard"         element={<ProtectedRoute page="dashboard"><Dashboard /></ProtectedRoute>} />
         <Route path="support"           element={<ProtectedRoute page="support"><SupportPage /></ProtectedRoute>} />
         <Route path="support/settings"  element={<ProtectedRoute page="support"><SupportSettingsPage /></ProtectedRoute>} />
+        <Route path="support/cases/:caseId" element={<ProtectedRoute page="support"><SupportCasePage /></ProtectedRoute>} />
         <Route path="team"              element={<ProtectedRoute page="team"><TeamPage /></ProtectedRoute>} />
         <Route path="kompetenzen"       element={<ProtectedRoute page="kompetenzen"><CompetencyPage /></ProtectedRoute>} />
         <Route path="sprints"           element={<ProtectedRoute page="sprints"><SprintsPage /></ProtectedRoute>} />

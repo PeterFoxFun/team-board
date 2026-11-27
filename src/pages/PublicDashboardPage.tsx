@@ -61,6 +61,9 @@ function ResponsibilityCard({ r }: { r: PublicDashboardResponsibility }) {
             <CalendarDays className="h-3 w-3 shrink-0" />
             {t('dashboard.until', { date: formatDate(r.current.endDate) })}
           </p>
+          {r.deputy && (
+            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{t('publicDashboard.deputy', { name: r.deputy.memberName })}</p>
+          )}
         </div>
       </div>
     </div>

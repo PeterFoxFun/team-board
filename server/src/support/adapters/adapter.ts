@@ -3,8 +3,6 @@
 
 export interface AdapterCapabilities {
   listQueue: boolean
-  /** Meeting report: requests created in a period */
-  listCreatedBetween: boolean
   /** Inquiry scan: requests updated since a point in time */
   listUpdatedSince: boolean
   conversations: boolean
@@ -57,12 +55,6 @@ export interface ExternalConversation {
 
 export interface OutgoingMail { to: ExternalPerson[]; cc: ExternalPerson[]; subject: string; bodyText: string; bodyHtml?: string }
 
-export interface ReportFilter {
-  statuses: string[]
-  excludedGroups: string[]
-  excludedFieldValues: Array<{ field: string; value: string }>
-}
-
 export interface QueueQuery {
   updatedSince?: string
   groupNames: string[]
@@ -93,7 +85,6 @@ export interface SupportSystemAdapter {
   readonly capabilities: AdapterCapabilities
   testConnection(q: QueueQuery): Promise<ConnectionTestResult>
   listQueue(q: QueueQuery): Promise<ExternalRequestSummary[]>
-  listCreatedBetween?(q: { from: string; to: string; filter: ReportFilter }): Promise<ExternalRequestSummary[]>
   listUpdatedSince?(q: { since: string; limit: number; excludeGroups: string[]; openOnly: boolean; closedStatuses?: string[] }): Promise<ExternalRequestSummary[]>
   getRequest(externalId: string): Promise<ExternalRequestDetail>
   findByDisplayId(displayId: string): Promise<ExternalRequestSummary | null>

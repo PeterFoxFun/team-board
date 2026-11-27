@@ -1,9 +1,9 @@
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildSubject, detectTicketId, extractTicketIds, parseReleaseNotes } from '../ids'
+import { buildSubject, detectTicketId, extractTicketIds } from '../ids'
 import { DEFAULT_SETTINGS } from '../settings'
 
-const { idPatterns, releaseNotesIdPattern, subjectPattern } = DEFAULT_SETTINGS.mail
+const { idPatterns, subjectPattern } = DEFAULT_SETTINGS.mail
 
 describe('ids', () => {
   test('detects the ID in an SDP subject', () => {
@@ -30,14 +30,6 @@ describe('ids', () => {
 
   test('invalid configured patterns are skipped instead of throwing', () => {
     assert.deepEqual(extractTicketIds('##12345##', ['(unclosed', '##(\\d+)##']), ['12345'])
-  })
-
-  test('release notes: matches the acceptance example of phase 3', () => {
-    assert.deepEqual(parseReleaseNotes('Behoben: SDP 12345, #12177, Ticket 99999', releaseNotesIdPattern), ['12345', '12177', '99999'])
-  })
-
-  test('release notes: version numbers are not taken for ticket numbers', () => {
-    assert.deepEqual(parseReleaseNotes('Version 12.3 – behoben: Support #12290', releaseNotesIdPattern), ['12290'])
   })
 
   test('buildSubject fills the configured pattern', () => {

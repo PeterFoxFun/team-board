@@ -255,6 +255,9 @@ iisreset /noforce
 | `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin |
 | `APP_BASE_PATH` | (empty) | IIS sub-path prefix, e.g. `/board` |
 | `SUPPORT_SECRET_KEY` | (empty) | Support cockpit: 32-byte key (base64) for the AES-256-GCM encryption of integration credentials (ServiceDesk Plus token, Azure PAT). Required for a real connection, not for demo mode |
+| `SUPPORT_TICK_SECRET` | (empty) | Support cockpit: shared secret for `POST /api/public/support/tick` (external clock, see below). Without it the route answers 404 |
+| `SUPPORT_SYNC_ENABLED` | `true` | Support cockpit: `false` switches the built-in 60-s sync scheduler off (e.g. on a second instance) |
+| `TZ` | system | Time zone of the server process, e.g. `Europe/Zurich`. The support cockpit uses server-local time for "today", the duty period and the meeting time |
 
 Set via `web.config` `<appSettings>` (IIS) or a `server/.env` file (PM2 / standalone).
 
@@ -273,6 +276,29 @@ Set via `web.config` `<appSettings>` (IIS) or a `server/.env` file (PM2 / standa
 - **Demo mode:** an admin can choose "Demo data" in the setup assistant or under Support duty → Settings. It uses fictional tickets bundled with the server and never contacts ServiceDesk Plus.
 - **Connection settings** (system, base URL, token, write switches) can only be changed by admins, because the base URL decides where the token is sent.
 - **Tests:** `cd server && npm test` runs the support cockpit tests (no database, no network).
+- **Synchronisation:** the server syncs every configured team in a 60-second cycle (lease per team, so two processes never sync the same team at once). "Refresh" in the cockpit runs a sync at once (throttled to 30 s). Errors show a banner with the time of the first failure; the last state stays visible.
+- **Read state** (`POST /api/support/cases/:id/read`, `/read-all`) only needs read access – it is personal and changes nothing for others.
+
+#### Keep the server running (IIS)
+
+Under iisnode the Node process only starts with the first request and may be stopped when idle – then there is no sync and no notification. Set up **one** of these (B also works in addition to A):
+
+**A – IIS always running**
+
+1. Install the Windows feature "Application Initialization".
+2. Application pool → Advanced settings: *Start mode* = `AlwaysRunning`, *Idle time-out (minutes)* = `0`.
+3. Application `board` → Advanced settings: *Preload enabled* = `True`.
+
+**B – External clock via Windows Task Scheduler**
+
+Set `SUPPORT_TICK_SECRET` in `web.config` and create a task that runs every 5 minutes (e.g. Mon–Fri 06:30–19:30):
+
+```powershell
+$h = @{ 'X-Support-Tick' = $env:SUPPORT_TICK_SECRET }
+Invoke-RestMethod -Method Post -Uri 'https://intranet-server/board/api/public/support/tick' -Headers $h -UseBasicParsing
+```
+
+The call wakes the process and runs the syncs that are due. Answer `{ "teams": n }` = number of teams synchronised.
 
 ---
 
@@ -340,9 +366,6 @@ sqlite3 server/data/teamlead.db .schema
 | `support_case_notes` | Support cockpit: team-internal notes on a case |
 | `support_case_links` | Support cockpit: links to Azure DevOps work items, known errors, URLs |
 | `support_outbox` | Support cockpit: audit of sent mails and executed commands |
-| `support_releases` | Support cockpit: release calendar (version, type, planned date, status) |
-| `support_meetings` | Support cockpit: closed support meetings (period, notes, attendees) |
-| `support_meeting_items` | Support cockpit: notes and "discussed" flags of meeting items |
 | `support_duty_state` | Support cockpit: "deputy active" switch and handover acknowledgement per team |
 | `support_sync_state` | Support cockpit: synchronisation state, cursor, errors and lease per team and source |
 | `support_signals` | Support cockpit: de-duplication of incoming signals (e.g. conversation IDs) |

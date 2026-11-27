@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { BookOpen, Plus, UserRound, Wand2 } from 'lucide-react'
+import { BookOpen, Headset, Plus, UserRound, Wand2 } from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import IconButton from '@/components/ui/IconButton'
@@ -17,11 +17,15 @@ interface ResponsibilityCardProps {
   onEdit: (a: ResponsibilityAssignment) => void
   onPlanNext: () => void
   onDocs: () => void
+  /** Support duty only: deputy of the current assignment */
+  deputy?: MemberLike & { auto: boolean }
+  /** Support duty only: opens the support cockpit */
+  onOpenCockpit?: () => void
 }
 
 /** Who's on duty now and who's next for one responsibility. */
 export default function ResponsibilityCard({
-  rt, current, next, suggestion, allMembers, canWrite, onEdit, onPlanNext, onDocs,
+  rt, current, next, suggestion, allMembers, canWrite, onEdit, onPlanNext, onDocs, deputy, onOpenCockpit,
 }: ResponsibilityCardProps) {
   const { t } = useTranslation()
   const currentMember = current && allMembers.find((m) => m.id === current.memberId)
@@ -36,6 +40,9 @@ export default function ResponsibilityCard({
         <h3 className="min-w-0 flex-1 truncate text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" title={rt.name}>
           {rt.name}
         </h3>
+        {onOpenCockpit && (
+          <IconButton size="xs" icon={<Headset />} label={t('rotation.openCockpit')} onClick={onOpenCockpit} />
+        )}
         <IconButton
           size="xs"
           icon={<BookOpen />}
@@ -78,6 +85,13 @@ export default function ResponsibilityCard({
               </p>
             </div>
           </div>
+        )}
+        {current && deputy && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400" title={deputy.auto ? t('rotation.deputyAutoHint') : undefined}>
+            <span>{t('rotation.deputyLine')}</span>
+            <Avatar name={deputy.name} color={deputy.avatarColor} size="2xs" />
+            <span className="truncate font-medium text-slate-700 dark:text-slate-200">{deputy.name}</span>
+          </p>
         )}
       </div>
 

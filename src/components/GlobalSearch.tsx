@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Search, Users, Bug, CalendarClock, Map, Zap, Package, MessageSquare,
-  Star, Activity, Globe, Monitor, RefreshCw, Ticket, Archive, CornerDownLeft, ArrowRight,
+  Star, Activity, Globe, Monitor, RefreshCw, Ticket, Archive, CornerDownLeft, ArrowRight, Headset,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { searchApi, type SearchHit } from '@/api/client'
@@ -12,6 +12,7 @@ import Spinner from '@/components/ui/Spinner'
 const TYPE_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
   member:          Users,
   knownError:      Bug,
+  supportCase:     Headset,
   meeting:         CalendarClock,
   topic:           MessageSquare,
   ticket:          Ticket,

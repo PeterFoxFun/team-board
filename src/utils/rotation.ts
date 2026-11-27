@@ -111,3 +111,23 @@ export function rankCandidates({ type, members, assignments, period, sprint, res
 
 /** The suggested member: best ranked participant, if any. */
 export const suggestedCandidate = (ranked: Candidate[]): Candidate | undefined => ranked.find((c) => !c.excluded)
+
+/**
+ * Deputy of a support duty period – same rule as the server (server/src/support/duty.ts):
+ * an explicit deputyMemberId wins; otherwise the member of the last assignment of the type that
+ * ended before this period starts (archived ones count, placeholders do not). Same person → none.
+ */
+export function deputyFor(
+  period: { startDate: string; memberId: string; deputyMemberId?: string | null },
+  assignments: ResponsibilityAssignment[],
+  type: string,
+  excludeId?: string,
+): { memberId: string; auto: boolean } | undefined {
+  if (period.deputyMemberId) {
+    return period.deputyMemberId !== period.memberId ? { memberId: period.deputyMemberId, auto: false } : undefined
+  }
+  const predecessor = assignments
+    .filter((a) => a.type === type && !a.isSynthetic && a.id !== excludeId && a.endDate < period.startDate)
+    .sort((a, b) => b.endDate.localeCompare(a.endDate) || b.startDate.localeCompare(a.startDate))[0]
+  return predecessor && predecessor.memberId !== period.memberId ? { memberId: predecessor.memberId, auto: true } : undefined
+}

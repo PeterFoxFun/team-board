@@ -3,7 +3,7 @@
 import { computeMeetingWindow } from './meeting'
 import { evaluateChecklist } from './playbooks'
 import {
-  getSyncState, lastMeetingClosedAt, linksForTeam, listCases, listReleases, teamEventsByKinds, unreadByCase, unreadEvents,
+  getSyncState, linksForTeam, listCases, teamEventsByKinds, unreadByCase, unreadEvents,
 } from './repo'
 import { isTeamOwned } from './rules'
 import { getDutyInfo } from './dutyService'
@@ -131,10 +131,9 @@ export function buildOverview(teamId: string, cfg: SupportTeamSettings, userId: 
     return { case: { id: c.id, displayId: c.displayId, subject: c.subject, type: c.type, lane: c.lane, isAcute: c.isAcute }, events: events.slice(0, 5) }
   })
 
-  const window = computeMeetingWindow(now, cfg.meeting, lastMeetingClosedAt(teamId), cfg.meeting.graceHours)
+  const window = computeMeetingWindow(now, cfg.meeting, cfg.meeting.graceHours)
 
-  // Commitments: grouped by version, next dates first
-  const releases = new Map(listReleases(teamId).map((r) => [r.version, r]))
+  // Commitments: grouped by version (free text, no release calendar), next dates first
   const byVersion = new Map<string, CaseListItem[]>()
   for (const c of open) {
     if (!c.commitment) continue
@@ -144,10 +143,9 @@ export function buildOverview(teamId: string, cfg: SupportTeamSettings, userId: 
   }
   const commitments = [...byVersion.entries()]
     .map(([version, list]) => {
-      const rel = releases.get(version)
-      const date = list[0].commitment?.date ?? rel?.plannedDate
+      const date = list.map((c) => c.commitment?.date).filter((x): x is string => !!x).sort()[0]
       return {
-        version, date, kind: rel?.kind, status: rel?.status,
+        version, date,
         state: commitmentState({ commitment: { version, date, dateMoved: false }, lane: 'us' }, today),
         cases: list.map((c) => ({ id: c.id, displayId: c.displayId, subject: c.subject, lane: c.lane })),
       }
