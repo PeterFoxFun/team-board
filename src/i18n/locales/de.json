@@ -1894,7 +1894,9 @@
       "newest": "Neueste zuerst",
       "updated": "Zuletzt aktualisiert",
       "title": "Titel (A–Z)"
-    }
+    },
+    "createdFromCase": "Known Error erfasst und mit dem Fall verknüpft",
+    "linkToCaseFailed": "Known Error erfasst, aber die Verknüpfung mit dem Fall ist fehlgeschlagen."
   },
   "changePassword": {
     "title": "Passwort ändern",
@@ -2213,20 +2215,6 @@
       "connectReal": "Verbindung einrichten",
       "dryRun": "Testmodus – Schreibaktionen werden nur protokolliert."
     },
-    "empty": {
-      "overview": {
-        "title": "Noch keine Fälle im Board",
-        "description": "Sobald die Synchronisation läuft, steht hier, was du jetzt tun musst."
-      },
-      "cases": {
-        "title": "Noch keine Fälle",
-        "description": "Board und Liste füllen sich mit der ersten Synchronisation."
-      },
-      "handover": {
-        "title": "Übergabe",
-        "description": "Die Übergabe entsteht live aus dem Stand im Board – sie muss nicht gepflegt werden."
-      }
-    },
     "setup": {
       "emptyTitle": "Support-Cockpit einrichten",
       "emptyAdmin": "Verbinde ServiceDesk Plus oder sieh dir das Cockpit zuerst mit fiktiven Demo-Daten an.",
@@ -2353,7 +2341,8 @@
         "mail": "Mail",
         "inquiry": "Erkundigungen",
         "notifications": "Benachrichtigungen",
-        "templates": "Vorlagen"
+        "templates": "Vorlagen",
+        "meeting": "Meeting"
       },
       "sectionHints": {
         "connection": "Support-System, Zugang und Verbindungstest",
@@ -2361,7 +2350,8 @@
         "mail": "Absender, SDP-Postfach und Signatur für Antworten",
         "inquiry": "Wie das Board Erkundigungen anderer Supporter erkennt",
         "notifications": "„Schau ins Team Board“-Mails an den Dienst",
-        "templates": "Mail-Vorlagen des Teams mit Variablen"
+        "templates": "Mail-Vorlagen des Teams mit Variablen",
+        "meeting": "Support-Meeting: für „Meeting heute“ und „seit dem letzten Termin“"
       },
       "errors": {
         "adminOnly": "Nur Admins können die Verbindung ändern.",
@@ -2562,6 +2552,13 @@
         "resetTitle": "Vorlage zurücksetzen?",
         "resetMessage": "Die Anpassung des Teams wird gelöscht, es gilt wieder der Standardtext.",
         "resetDone": "Vorlage zurückgesetzt"
+      },
+      "meeting": {
+        "weekdays": "Wochentage",
+        "time": "Uhrzeit",
+        "graceHours": "Gilt als laufend (Std.)",
+        "graceHint": "So lange nach Beginn zählt der Termin noch als aktuelles Meeting.",
+        "noDays": "Ohne Wochentag gibt es keinen Meeting-Hinweis und keine Markierung „neu/geändert“."
       }
     },
     "system": {
@@ -2680,11 +2677,15 @@
       "meeting": "Support-Meeting",
       "noMeeting": "Kein Termin geplant",
       "noMeetingHint": "Wochentage und Uhrzeit des Meetings stehen in den Einstellungen.",
-      "meetingWindow": "Zeitraum seit {{date}}",
-      "meetingLater": "Bald: den Stand unserer Fälle mit einem Klick fürs Meeting kopieren.",
       "commitments": "Zusagen",
       "noCommitments": "Keine offenen Zusagen.",
-      "quickReturn": "Rückgabe"
+      "quickReturn": "Rückgabe",
+      "meetingToday": "Heute",
+      "meetingChanged_one": "{{count}} Fall neu oder geändert seit {{date}}",
+      "meetingChanged_other": "{{count}} Fälle neu oder geändert seit {{date}}",
+      "meetingCopy": "Stand fürs Meeting kopieren",
+      "meetingCopied": "Stand kopiert",
+      "meetingCopyFailed": "Der Stand konnte nicht geladen werden. Bitte erneut versuchen."
     },
     "commitment": {
       "state": {
@@ -2944,7 +2945,9 @@
       "newForMe": "Neu für dich",
       "us": "Bei uns",
       "acute": "Akut",
-      "due": "Zusagen fällig"
+      "due": "Zusagen fällig",
+      "meetingToday": "Support-Meeting heute um {{time}}",
+      "meetingPrepare": "Stand vorbereiten"
     },
     "action": {
       "compose": "{{template}} schreiben"
@@ -3149,6 +3152,63 @@
       "mailSent": "Unterstützung eingetragen und angefragt",
       "failed": "Unterstützung konnte nicht eingetragen werden.",
       "loadError": "Kompetenzen konnten nicht geladen werden."
+    },
+    "report": {
+      "meetingTitle": "Stand Support {{team}} · Meeting {{date}}",
+      "meetingWindow": "Neu bzw. geändert seit dem letzten Termin ({{date}}) ist markiert.",
+      "handoverMeta": "{{team}} · Stand {{date}}",
+      "noCases": "Keine Fälle im Board.",
+      "noOpenCases": "Keine offenen Fälle.",
+      "nextStep": "nächster Schritt: {{step}}",
+      "commitment": "Zusage {{version}}",
+      "commitmentWithDate": "Zusage {{version}} ({{date}})",
+      "doneOn": "erledigt {{date}}",
+      "communicated": "mitgeteilt",
+      "notCommunicated": "noch nicht mitgeteilt",
+      "dateMoved": "Termin verschoben",
+      "mark": {
+        "new": "neu",
+        "changed": "geändert"
+      },
+      "meetingSection": {
+        "acute": "Akut",
+        "us": "Bei uns",
+        "waiting_external": "Wartet auf Support/Kunde",
+        "development": "In Entwicklung / Wartet auf Release",
+        "ready_to_return": "Rückgabe bereit",
+        "done": "Erledigt seit dem letzten Termin"
+      },
+      "handoverSection": {
+        "watch": "Akut & Überwachung",
+        "us": "Bei uns",
+        "waiting_external": "Wartet auf Support/Kunde",
+        "development": "In Entwicklung / Wartet auf Release",
+        "ready_to_return": "Rückgabe bereit",
+        "commitments": "Zusagen"
+      }
+    },
+    "handover": {
+      "title": "Übergabe von {{from}} an {{to}} · Sprintwechsel {{date}}",
+      "titleNoPrevious": "Dienst von {{to}} · seit {{date}}",
+      "titleNoDuty": "Übergabe",
+      "acked": "Bestätigt von {{name}} am {{date}}",
+      "pendingYou": "Noch nicht übernommen – prüfe die offenen Fälle und bestätige mit „Dienst übernehmen“.",
+      "pending": "Noch nicht von {{name}} übernommen.",
+      "notOnDuty": "Nur wer aktuell Dienst hat, kann den Dienst übernehmen.",
+      "copy": "Als Markdown kopieren",
+      "copied": "Übergabe kopiert",
+      "inform": "Info an Support senden",
+      "mailTitle": "Info an Support: Dienstwechsel",
+      "emptyTitle": "Nichts offen",
+      "emptyHint": "Es gibt keine offenen Fälle und keine Zusagen – eine ruhige Übergabe.",
+      "live": "Diese Übergabe entsteht live aus dem aktuellen Stand und muss nicht gepflegt werden · Stand {{date}}",
+      "loadError": "Die Übergabe konnte nicht geladen werden."
+    },
+    "knownErrors": {
+      "title": "Known Errors",
+      "none": "Noch kein Known Error verknüpft.",
+      "create": "Als Known Error erfassen",
+      "unlink": "Verknüpfung entfernen"
     }
   }
 }

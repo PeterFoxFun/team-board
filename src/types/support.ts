@@ -205,6 +205,8 @@ export interface SupportDutyInfo {
   current?: SupportDutyPerson & { assignmentId: string; startDate: string; endDate: string }
   deputy?: SupportDutyPerson & { auto: boolean; mostlyAbsent: boolean }
   next?: SupportDutyPerson & { startDate: string }
+  /** Previous holder of the duty (handover "from") */
+  previous?: SupportDutyPerson & { endDate: string }
   deputyActive: boolean
   deputyActiveUntil?: string
   handoverAckAt?: string
@@ -228,6 +230,8 @@ export interface SupportSummary {
   duty: SupportDutyInfo
   counts: { open: number; newForMe: number; acute: number; us: number; readyToReturn: number; commitmentsDue: number; commitmentsOverdue: number }
   sync: SupportSyncInfo
+  /** Next (or running) support meeting; today = on the local day of the request */
+  meeting: { at: string; today: boolean } | null
 }
 
 export type SupportSummaryResponse = SupportSummary | { configured: false }
@@ -242,7 +246,7 @@ export interface SupportOverview {
     case: { id: string; displayId: string; subject: string; type: SupportCaseType; lane: SupportLane; isAcute: boolean }
     events: SupportEvent[]
   }>
-  meeting: { current: string; windowStart: string; next: string } | null
+  meeting: { current: string; windowStart: string; next: string; today: boolean; changedCount: number } | null
   commitments: Array<{
     version: string
     date?: string
@@ -251,6 +255,59 @@ export interface SupportOverview {
   }>
   oldestUs: { id: string; displayId: string; subject: string; since: string; isViewerTopic: boolean } | null
   acuteCases: Array<{ id: string; displayId: string; since: string }>
+}
+
+// ─── Status reports: meeting status and handover (server: report.ts) ─────────
+
+export type SupportReportMark = 'new' | 'changed'
+
+export interface SupportReportItem {
+  id: string
+  displayId: string
+  subject: string
+  type: SupportCaseType
+  lane: SupportLane
+  since: string
+  isAcute: boolean
+  isPrivateHotfix: boolean
+  newReply: boolean
+  nextStep: string
+  nextStepSuggestion?: string
+  commitment?: SupportCommitment
+  mark?: SupportReportMark
+}
+
+export type SupportMeetingSectionKey = 'acute' | 'us' | 'waiting_external' | 'development' | 'ready_to_return' | 'done'
+export type SupportHandoverSectionKey = 'watch' | 'us' | 'waiting_external' | 'development' | 'ready_to_return'
+
+export interface SupportReportSection<K extends string = string> { key: K; items: SupportReportItem[] }
+
+export interface SupportMeetingStatus {
+  meetingAt: string
+  windowStart: string
+  next: string
+  today: boolean
+  sections: Array<SupportReportSection<SupportMeetingSectionKey>>
+  changedCount: number
+}
+
+export interface SupportHandoverCommitment {
+  version: string
+  date?: string
+  communicated: boolean
+  dateMoved: boolean
+  state: SupportCommitmentState | 'none'
+  cases: Array<{ id: string; displayId: string; subject: string; lane: SupportLane }>
+}
+
+export interface SupportHandover {
+  duty: SupportDutyInfo
+  canAck: boolean
+  isOnDuty: boolean
+  generatedAt: string
+  sections: Array<SupportReportSection<SupportHandoverSectionKey>>
+  commitments: SupportHandoverCommitment[]
+  openCount: number
 }
 
 export interface SupportLookupResult {

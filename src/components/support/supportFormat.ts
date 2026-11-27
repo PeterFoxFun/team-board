@@ -76,7 +76,17 @@ export function dayMonth(iso: string | undefined): string {
   }
 }
 
-export type CommitmentChipState = 'none' | 'planned' | 'due' | 'overdue' | 'moved'
+/** "10:00" */
+export function timeOfDay(iso: string | undefined): string {
+  if (!iso) return ''
+  try {
+    return format(parseISO(iso), 'HH:mm')
+  } catch {
+    return iso
+  }
+}
+
+export type CommitmentChipState ='none' | 'planned' | 'due' | 'overdue' | 'moved'
 
 /** Same rule as the server (overview.ts commitmentState): due within 7 days, overdue while not returned */
 export function commitmentChipState(c: Pick<SupportCase, 'commitment' | 'lane'>, today = localTodayISO()): CommitmentChipState {

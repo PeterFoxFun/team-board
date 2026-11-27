@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Headset, Settings, Link2, LayoutDashboard, SquareKanban, Handshake, FlaskConical, Inbox, AlertTriangle,
+  Headset, Settings, Link2, LayoutDashboard, SquareKanban, Handshake, FlaskConical, AlertTriangle,
   RefreshCw, Plus, CalendarX2, ChevronDown, RotateCcw,
 } from 'lucide-react'
 import Page from '@/components/ui/Page'
@@ -22,6 +22,7 @@ import SetupWizard from '@/components/support/SetupWizard'
 import SupportSwitch from '@/components/support/SupportSwitch'
 import OverviewTab from '@/components/support/OverviewTab'
 import CasesTab from '@/components/support/CasesTab'
+import HandoverTab from '@/components/support/HandoverTab'
 import AddCaseDialog from '@/components/support/AddCaseDialog'
 import { absolute, ago, weekdayDate } from '@/components/support/supportFormat'
 import { supportApi } from '@/api/client'
@@ -244,7 +245,7 @@ export default function SupportPage() {
               ) : <OverviewSkeleton />
             )}
             {tab === 'cases' && <CasesTab canWrite={canWrite} />}
-            {tab === 'handover' && <TabPlaceholder tab={tab} />}
+            {tab === 'handover' && <HandoverTab canWrite={canWrite} />}
           </div>
         )}
       </div>
@@ -494,16 +495,5 @@ function ErrorDetails({ text }: { text: string }) {
       <summary className="cursor-pointer select-none">{t('common.details')}</summary>
       <p className="mt-2 break-words font-mono">{text}</p>
     </details>
-  )
-}
-
-/** Empty state of a tab until its content is built (handover: phase 3) */
-function TabPlaceholder({ tab }: { tab: SupportTab }) {
-  const { t } = useTranslation()
-  const icon = { overview: <Inbox />, cases: <SquareKanban />, handover: <Handshake /> }[tab]
-  return (
-    <div className="surface">
-      <EmptyState icon={icon} title={t(`support.empty.${tab}.title`)} description={t(`support.empty.${tab}.description`)} />
-    </div>
   )
 }

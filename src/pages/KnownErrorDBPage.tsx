@@ -1,5 +1,5 @@
-import { useState, useMemo, useId } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, useMemo, useId, useEffect } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Bug, Plus, Tag, Monitor, Ticket, MoreHorizontal, Trash2, ExternalLink, SearchX,
   ArrowDownWideNarrow, X,
@@ -24,6 +24,7 @@ import ReadOnlyBanner from '@/components/ui/ReadOnlyBanner'
 import MarkdownEditor from '@/components/ui/MarkdownEditor'
 import { usePagePermission } from '@/hooks/usePagePermission'
 import { toast, errorMessage } from '@/store/toast'
+import { supportApi } from '@/api/client'
 import {
   SEVERITY_ORDER, STATUS_ORDER, SeverityBadge, StatusBadge, StatusTile,
 } from '@/components/knownErrors/KnownErrorBadges'
@@ -86,6 +87,21 @@ export default function KnownErrorDBPage() {
   const [titleError,   setTitleError]   = useState('')
   const [saving,       setSaving]       = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<KnownError | null>(null)
+  /** Support case the entry is recorded from (?new=1&title=…&ticket=…&fromCase=…) – linked back after saving */
+  const [fromCase,     setFromCase]     = useState<string | null>(null)
+  const [params, setParams] = useSearchParams()
+
+  // Opened from a support case: prefilled create form, the URL parameters are consumed once
+  useEffect(() => {
+    if (params.get('new') !== '1') return
+    if (canWrite) {
+      setForm({ ...emptyForm(), title: (params.get('title') ?? '').slice(0, 300), ticketNumber: (params.get('ticket') ?? '').slice(0, 50) })
+      setTitleError('')
+      setFromCase(params.get('fromCase'))
+      setModalOpen(true)
+    }
+    setParams({}, { replace: true })
+  }, [params, setParams, canWrite])
 
   const softwareMap = useMemo(
     () => Object.fromEntries(software.map((s) => [s.id, s.name])),
@@ -163,6 +179,18 @@ export default function KnownErrorDBPage() {
         tags:         parseTags(form.tags),
       })
       setModalOpen(false)
+      if (fromCase) {
+        // Link back into the support case and return there
+        try {
+          await supportApi.linkKnownError(fromCase, id)
+          toast.success(t('knownErrors.createdFromCase'), { description: form.title.trim() })
+        } catch {
+          toast.error(t('knownErrors.linkToCaseFailed'))
+        }
+        setFromCase(null)
+        navigate(`/support/cases/${fromCase}`)
+        return
+      }
       toast.success(t('common.created'), { description: form.title.trim() })
       navigate(`/known-errors/${id}`)
     } catch (err) {
@@ -409,7 +437,7 @@ export default function KnownErrorDBPage() {
       {/* Create Modal */}
       <Modal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => { setModalOpen(false); setFromCase(null) }}
         dismissible={!formDirty}
         icon={<Bug />}
         title={t('knownErrors.newEntry')}
@@ -417,7 +445,7 @@ export default function KnownErrorDBPage() {
         size="xl"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={saving}>{t('common.cancel')}</Button>
+            <Button variant="secondary" onClick={() => { setModalOpen(false); setFromCase(null) }} disabled={saving}>{t('common.cancel')}</Button>
             <Button type="submit" form={`${uid}-form`} variant="primary" loading={saving}>
               {t('common.create')}
             </Button>

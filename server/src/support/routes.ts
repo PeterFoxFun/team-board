@@ -11,7 +11,7 @@ import {
 } from './settings'
 import { SECRET_KINDS, type SecretKind, type SupportTeamSettings } from './types'
 import { getTransporter, sendMail } from '../email'
-import { appPublicUrl, textToHtml } from './mail'
+import { appLinkBase, textToHtml } from './mail'
 import { memberForUser } from './repo'
 import { defaultTemplates, exampleVars, FREE_TEXT_VARS, resolveTemplate, TEMPLATE_VARIABLES } from './templates'
 import caseRoutes from './caseRoutes'
@@ -177,8 +177,8 @@ router.post('/settings/test-mail', async (req, res) => {
   if (!getTransporter()) return res.status(503).json({ error: 'Mail is not configured (SMTP_HOST)', code: 'mail_not_configured' })
   const de = cfg.language !== 'en'
   const text = de
-    ? `Hallo ${me.name}\n\ndas ist eine Testmail des Support-Cockpits. Benachrichtigungen kommen mit diesem Absender.\n\n${appPublicUrl()}/support`
-    : `Hi ${me.name}\n\nthis is a test mail of the support cockpit. Notifications use this sender.\n\n${appPublicUrl()}/support`
+    ? `Hallo ${me.name}\n\ndas ist eine Testmail des Support-Cockpits. Benachrichtigungen kommen mit diesem Absender.\n\n${appLinkBase()}/support`
+    : `Hi ${me.name}\n\nthis is a test mail of the support cockpit. Notifications use this sender.\n\n${appLinkBase()}/support`
   try {
     const from = cfg.mail.fromAddress ? (cfg.mail.fromName ? `${cfg.mail.fromName} <${cfg.mail.fromAddress}>` : cfg.mail.fromAddress) : undefined
     const r = await sendMail({ from, to: [me.email], subject: de ? '[Team Board] Testmail Support-Dienst' : '[Team Board] Support duty test mail', text, html: textToHtml(text) })

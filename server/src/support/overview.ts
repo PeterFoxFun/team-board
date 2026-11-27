@@ -2,8 +2,9 @@
 // Everything here only reads; the "new for you" state is always computed for the requesting user.
 import { computeMeetingWindow } from './meeting'
 import { evaluateChecklist } from './playbooks'
+import { buildMeetingReport, isSameLocalDay } from './report'
 import {
-  getSyncState, linksForTeam, listCases, teamEventsByKinds, unreadByCase, unreadEvents,
+  getSyncState, linksForTeam, listCases, teamEventsByKinds, teamEventsSince, unreadByCase, unreadEvents,
 } from './repo'
 import { isTeamOwned } from './rules'
 import { getDutyInfo } from './dutyService'
@@ -63,12 +64,15 @@ export interface SupportSummary {
   duty: DutyInfo
   counts: { open: number; newForMe: number; acute: number; us: number; readyToReturn: number; commitmentsDue: number; commitmentsOverdue: number }
   sync: { lastSuccessAt?: string; lastRunAt?: string; error?: string; errorSince?: string; running: boolean }
+  /** Next (or running) support meeting; today = it takes place on the local day of the request */
+  meeting: { at: string; today: boolean } | null
 }
 
 export function buildSummary(teamId: string, cfg: SupportTeamSettings, userId: string, cases: CaseListItem[], now = new Date()): SupportSummary {
   const today = localDateISO(now)
   const open = cases.filter((c) => c.lane !== 'done')
   const st = getSyncState(teamId, 'all')
+  const window = computeMeetingWindow(now, cfg.meeting, cfg.meeting.graceHours)
   return {
     configured: true,
     system: systemOf(cfg),
@@ -85,6 +89,7 @@ export function buildSummary(teamId: string, cfg: SupportTeamSettings, userId: s
       commitmentsOverdue: open.filter((c) => commitmentState(c, today) === 'overdue').length,
     },
     sync: { lastSuccessAt: st?.lastSuccessAt, lastRunAt: st?.lastRunAt, error: st?.error, errorSince: st?.errorSince, running: isRunning(teamId) },
+    meeting: window ? { at: window.current.toISOString(), today: isSameLocalDay(window.current, now) } : null,
   }
 }
 
@@ -160,7 +165,16 @@ export function buildOverview(teamId: string, cfg: SupportTeamSettings, userId: 
     laneCounts,
     actionNeeded: { items: action.slice(0, 8), total: action.length },
     feed,
-    meeting: window ? { current: window.current.toISOString(), windowStart: window.windowStart.toISOString(), next: window.next.toISOString() } : null,
+    meeting: window
+      ? {
+        current: window.current.toISOString(),
+        windowStart: window.windowStart.toISOString(),
+        next: window.next.toISOString(),
+        today: isSameLocalDay(window.current, now),
+        // Cases in the board that are new or changed since the last scheduled meeting
+        changedCount: buildMeetingReport(cases, teamEventsSince(teamId, window.windowStart.toISOString()), window.windowStart.toISOString()).changedCount,
+      }
+      : null,
     commitments,
     oldestUs: oldestUs ? { id: oldestUs.id, displayId: oldestUs.displayId, subject: oldestUs.subject, since: oldestUs.laneChangedAt, isViewerTopic: oldestUs.isViewerTopic } : null,
     acuteCases: open.filter((c) => c.isAcute).map((c) => ({ id: c.id, displayId: c.displayId, since: c.laneChangedAt })),

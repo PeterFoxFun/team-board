@@ -1,7 +1,8 @@
-// Right column of the case detail: support system data, Azure DevOps items, commitment (UX spec §7).
+// Right column of the case detail: support system data, Azure DevOps items, commitment, known errors (UX spec §7).
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bug, CalendarClock, ExternalLink, Link2, Paperclip, Pencil, Plus, Search, Sparkles, X } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { BookOpen, Bug, CalendarClock, ExternalLink, Link2, Paperclip, Pencil, Plus, Search, Sparkles, X } from 'lucide-react'
 import CommitmentEditor from '../CommitmentEditor'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -195,6 +196,51 @@ export function CommitmentCard({ c, canWrite, editing, onEdit, onSave, onInform 
           <p className="text-[13px] text-slate-500 dark:text-slate-400">{t('support.commitment.none')}</p>
           {canWrite && <Button size="xs" variant="subtle" icon={<Plus />} onClick={() => onEdit(true)}>{t('support.commitment.set')}</Button>}
         </div>
+      )}
+    </Card>
+  )
+}
+
+/**
+ * Known errors linked to the case (3.4). "Record as known error" opens the existing known error
+ * form, prefilled with subject and ticket number; after saving, the form links it back to this case.
+ */
+export function KnownErrorsCard({ c, links, canCreate, canUnlink, onUnlink }: {
+  c: SupportCaseListItem
+  links: SupportCaseLink[]
+  /** Write access to the known error database */
+  canCreate: boolean
+  /** Write access to the cockpit */
+  canUnlink: boolean
+  onUnlink: (l: SupportCaseLink) => void
+}) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const items = links.filter((l) => l.kind === 'known_error')
+  if (items.length === 0 && !canCreate) return null
+
+  function create() {
+    const q = new URLSearchParams({ new: '1', title: c.subject, ticket: c.displayId, fromCase: c.id })
+    navigate(`/known-errors?${q.toString()}`)
+  }
+
+  return (
+    <Card title={t('support.knownErrors.title')} icon={<BookOpen />}>
+      {items.length > 0 && (
+        <ul className="mb-3 space-y-1.5">
+          {items.map((l) => (
+            <li key={l.id} className="flex items-center gap-2 text-sm">
+              <Link to={`/known-errors/${l.ref}`} className="min-w-0 flex-1 truncate text-slate-800 hover:underline dark:text-slate-200">{l.title || l.ref}</Link>
+              {canUnlink && (
+                <IconButton size="xs" icon={<X />} label={t('support.knownErrors.unlink')} onClick={() => onUnlink(l)} />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {items.length === 0 && <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">{t('support.knownErrors.none')}</p>}
+      {canCreate && (
+        <Button variant="secondary" size="xs" icon={<Plus />} onClick={create}>{t('support.knownErrors.create')}</Button>
       )}
     </Card>
   )

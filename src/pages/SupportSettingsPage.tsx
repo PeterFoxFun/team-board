@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plug, Users, Mail, Lock, Settings as SettingsIcon, Search, Bell, FileText } from 'lucide-react'
+import { Plug, Users, Mail, Lock, Settings as SettingsIcon, Search, Bell, FileText, CalendarClock } from 'lucide-react'
 import Page from '@/components/ui/Page'
 import PageHeader from '@/components/ui/PageHeader'
 import Card from '@/components/ui/Card'
@@ -13,6 +13,7 @@ import TeamMappingSection from '@/components/support/settings/TeamMappingSection
 import MailSection from '@/components/support/settings/MailSection'
 import InquirySection from '@/components/support/settings/InquirySection'
 import NotificationsSection from '@/components/support/settings/NotificationsSection'
+import MeetingSection from '@/components/support/settings/MeetingSection'
 import TemplatesSection from '@/components/support/settings/TemplatesSection'
 import { useSettingsDraft } from '@/components/support/settings/draft'
 import { useSupportStore } from '@/store/support'
@@ -23,12 +24,13 @@ import { toast } from '@/store/toast'
 import { ApiError } from '@/api/client'
 import { formatDateShort } from '@/utils/date'
 
-// Sections of phases 0–2 (meeting, checklists and retention follow with their phases)
+// Sections of phases 0–3 (checklists and retention follow with their phases)
 const SECTIONS = [
   { id: 'connection', icon: Plug },
   { id: 'team', icon: Users },
   { id: 'inquiry', icon: Search },
   { id: 'mail', icon: Mail },
+  { id: 'meeting', icon: CalendarClock },
   { id: 'notifications', icon: Bell },
   { id: 'templates', icon: FileText },
 ] as const
@@ -148,6 +150,11 @@ export default function SupportSettingsPage() {
           <div id="support-settings-mail" className="scroll-mt-6">
             <Card title={t('support.settings.sections.mail')} subtitle={t('support.settings.sectionHints.mail')} icon={<Mail />}>
               <MailSection draft={draft} update={update} />
+            </Card>
+          </div>
+          <div id="support-settings-meeting" className="scroll-mt-6">
+            <Card title={t('support.settings.sections.meeting')} subtitle={t('support.settings.sectionHints.meeting')} icon={<CalendarClock />}>
+              <MeetingSection draft={draft} update={update} />
             </Card>
           </div>
           <div id="support-settings-notifications" className="scroll-mt-6">

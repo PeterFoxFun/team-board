@@ -1,6 +1,7 @@
 // Dialog "Reply" (UX spec §8, Modal xl): step 1 compose, step 2 preview + send.
 // The server decides everything that matters for safety: recipients are sent as option ids, the
 // channel availability, external addresses and open placeholders are checked again on send (422).
+// Without caseId the dialog sends the team mail "duty change" (handover tab): same logic, internal only.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, ArrowLeft, ArrowRight, Copy, ExternalLink, Mail, Plus, Send, X } from 'lucide-react'
@@ -14,19 +15,38 @@ import { ApiError, supportApi } from '@/api/client'
 import { toast } from '@/store/toast'
 import { LANE_META, LANE_ORDER } from './supportMeta'
 import type {
-  SupportCaseListItem, SupportLane, SupportMailChannel, SupportMailOptions, SupportMailPreview, SupportMailRequest,
+  SupportCaseListItem, SupportLane, SupportMailChannel, SupportMailOptions, SupportMailPreview, SupportMailRequest, SupportMailSendResult,
 } from '@/types'
 
 interface ReplyDialogProps {
-  caseId: string
-  displayId: string
-  subject: string
+  /** Without a case: team mail of the handover (template duty_change, internal channel) */
+  caseId?: string
+  displayId?: string
+  subject?: string
+  /** Dialog title without a case */
+  title?: string
   sdpUrl?: string
   open: boolean
   /** Template to start with (e.g. from the checklist: compose:prerequisites_missing) */
   initialTemplate?: string
   onClose: () => void
-  onSent: (c: SupportCaseListItem) => void
+  onSent?: (c: SupportCaseListItem) => void
+}
+
+interface MailApi {
+  options: (templateKey?: string) => Promise<SupportMailOptions>
+  preview: (req: SupportMailRequest) => Promise<SupportMailPreview>
+  send: (req: SupportMailRequest) => Promise<{ status: SupportMailSendResult['status']; case?: SupportCaseListItem }>
+}
+
+/** Case mails or the team mail of the handover – the dialog itself does not care */
+function mailApi(caseId?: string): MailApi {
+  if (!caseId) return { options: () => supportApi.handoverMailOptions(), preview: supportApi.handoverMailPreview, send: supportApi.handoverMailSend }
+  return {
+    options: (key) => supportApi.mailOptions(caseId, key),
+    preview: (req) => supportApi.mailPreview(caseId, req),
+    send: (req) => supportApi.mailSend(caseId, req),
+  }
 }
 
 const PLACEHOLDER_SPLIT = /(\{\{\s*[a-zA-Z0-9_.]+\s*\}\})/
@@ -44,8 +64,10 @@ export function MarkedText({ text }: { text: string }) {
   )
 }
 
-export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, initialTemplate, onClose, onSent }: ReplyDialogProps) {
+export default function ReplyDialog({ caseId, displayId = '', subject = '', title: teamTitle, sdpUrl, open, initialTemplate, onClose, onSent }: ReplyDialogProps) {
   const { t } = useTranslation()
+  const api = useMemo(() => mailApi(caseId), [caseId])
+  const teamMail = !caseId
   const [options, setOptions] = useState<SupportMailOptions | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [templateKey, setTemplateKey] = useState<string>('')
@@ -69,7 +91,7 @@ export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, 
   const load = useCallback(async (key: string) => {
     setLoadError(false)
     try {
-      const o = await supportApi.mailOptions(caseId, key || undefined)
+      const o = await api.options(key || undefined)
       setOptions(o)
       setChannel(o.defaultChannel)
       setSelected(o.recipients.filter((r) => r.preselected).map((r) => r.id))
@@ -82,7 +104,7 @@ export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, 
     } catch {
       setLoadError(true)
     }
-  }, [caseId])
+  }, [api])
 
   useEffect(() => {
     if (!open) return
@@ -114,7 +136,7 @@ export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, 
   async function goPreview() {
     setBusy(true)
     try {
-      setPreview(await supportApi.mailPreview(caseId, request))
+      setPreview(await api.preview(request))
       setConfirmExternal(false)
       setConfirmPlaceholders(false)
       setStep('preview')
@@ -128,9 +150,9 @@ export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, 
   async function send() {
     setBusy(true)
     try {
-      const r = await supportApi.mailSend(caseId, { ...request, confirmExternal, confirmPlaceholders })
+      const r = await api.send({ ...request, confirmExternal, confirmPlaceholders })
       toast.success(t(r.status === 'manual_confirmed' ? 'support.reply.markedSent' : r.status === 'logged' ? 'support.reply.logged' : 'support.reply.sent'))
-      onSent(r.case)
+      if (r.case) onSent?.(r.case)
       onClose()
     } catch (err) {
       if (err instanceof ApiError && err.status === 422) {
@@ -158,7 +180,7 @@ export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, 
   const recipients = options?.recipients ?? []
   const externalChosen = recipients.some((r) => r.external && selected.includes(r.id))
   const guided = channel === 'system'
-  const title = t('support.reply.titleFor', { id: displayId, subject })
+  const title = teamMail ? (teamTitle ?? t('support.handover.mailTitle')) : t('support.reply.titleFor', { id: displayId, subject })
 
   // ─── Footer ───
   const footer = step === 'compose' ? (
@@ -256,12 +278,14 @@ export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, 
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('support.reply.template')} htmlFor="reply-template">
-              <Select id="reply-template" value={templateKey} onChange={(e) => { setTemplateKey(e.target.value); void load(e.target.value) }}>
-                <option value="">{t('support.reply.noTemplate')}</option>
-                {options.templates.map((x) => <option key={x.key} value={x.key}>{t(`support.templates.${x.key}`)}</option>)}
-              </Select>
-            </Field>
+            {!teamMail && (
+              <Field label={t('support.reply.template')} htmlFor="reply-template">
+                <Select id="reply-template" value={templateKey} onChange={(e) => { setTemplateKey(e.target.value); void load(e.target.value) }}>
+                  <option value="">{t('support.reply.noTemplate')}</option>
+                  {options.templates.map((x) => <option key={x.key} value={x.key}>{t(`support.templates.${x.key}`)}</option>)}
+                </Select>
+              </Field>
+            )}
             {channel === 'internal' ? (
               <Field label={t('support.reply.subject')} htmlFor="reply-subject">
                 <input id="reply-subject" className="form-input" value={internalSubject} maxLength={500} onChange={(e) => setInternalSubject(e.target.value)} />
@@ -277,7 +301,7 @@ export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, 
             <textarea id="reply-body" rows={12} className="form-textarea font-mono text-[13px]" value={body} onChange={(e) => setBody(e.target.value)} />
           </Field>
 
-          <div className="flex flex-wrap items-end gap-4">
+          {!teamMail && <div className="flex flex-wrap items-end gap-4">
             <Field label={t('support.reply.laneAfter')} htmlFor="reply-lane">
               <Select id="reply-lane" value={laneAfter} onChange={(e) => setLaneAfter(e.target.value)}>
                 <option value={UNCHANGED}>{t('support.reply.laneUnchanged')}</option>
@@ -299,7 +323,7 @@ export default function ReplyDialog({ caseId, displayId, subject, sdpUrl, open, 
                 </label>
               </div>
             )}
-          </div>
+          </div>}
         </div>
       ) : preview && (
         <PreviewStep

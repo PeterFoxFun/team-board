@@ -1861,7 +1861,9 @@
       "newest": "Newest first",
       "updated": "Recently updated",
       "title": "Title (A–Z)"
-    }
+    },
+    "createdFromCase": "Known error recorded and linked to the case",
+    "linkToCaseFailed": "Known error recorded, but linking it to the case failed."
   },
   "skillLevel": {
     "0": "No Knowledge",
@@ -2213,20 +2215,6 @@
       "connectReal": "Set up connection",
       "dryRun": "Test mode – write actions are only logged."
     },
-    "empty": {
-      "overview": {
-        "title": "No cases in the board yet",
-        "description": "As soon as synchronisation runs, this shows what you need to do now."
-      },
-      "cases": {
-        "title": "No cases yet",
-        "description": "Board and list fill up with the first synchronisation."
-      },
-      "handover": {
-        "title": "Handover",
-        "description": "The handover is built live from the state of the board – nothing to maintain."
-      }
-    },
     "setup": {
       "emptyTitle": "Set up the support cockpit",
       "emptyAdmin": "Connect ServiceDesk Plus or have a look at the cockpit with fictional demo data first.",
@@ -2353,7 +2341,8 @@
         "mail": "Mail",
         "inquiry": "Inquiries",
         "notifications": "Notifications",
-        "templates": "Templates"
+        "templates": "Templates",
+        "meeting": "Meeting"
       },
       "sectionHints": {
         "connection": "Support system, access and connection test",
@@ -2361,7 +2350,8 @@
         "mail": "Sender, SDP mailbox and signature for replies",
         "inquiry": "How the board detects inquiries of other supporters",
         "notifications": "“Look into Team Board” mails to the duty",
-        "templates": "The team's mail templates with variables"
+        "templates": "The team's mail templates with variables",
+        "meeting": "Support meeting: for \"meeting today\" and \"since the last meeting\""
       },
       "errors": {
         "adminOnly": "Only admins can change the connection.",
@@ -2562,6 +2552,13 @@
         "resetTitle": "Reset template?",
         "resetMessage": "The team's change is deleted, the default text applies again.",
         "resetDone": "Template reset"
+      },
+      "meeting": {
+        "weekdays": "Weekdays",
+        "time": "Time",
+        "graceHours": "Counts as running (h)",
+        "graceHint": "For this long after its start the meeting still counts as the current one.",
+        "noDays": "Without a weekday there is no meeting hint and no \"new/changed\" mark."
       }
     },
     "system": {
@@ -2680,11 +2677,15 @@
       "meeting": "Support meeting",
       "noMeeting": "No meeting scheduled",
       "noMeetingHint": "Weekdays and time of the meeting are set in the settings.",
-      "meetingWindow": "Period since {{date}}",
-      "meetingLater": "Coming soon: copy the status of our cases for the meeting in one click.",
       "commitments": "Commitments",
       "noCommitments": "No open commitments.",
-      "quickReturn": "Return"
+      "quickReturn": "Return",
+      "meetingToday": "Today",
+      "meetingChanged_one": "{{count}} case new or changed since {{date}}",
+      "meetingChanged_other": "{{count}} cases new or changed since {{date}}",
+      "meetingCopy": "Copy status for the meeting",
+      "meetingCopied": "Status copied",
+      "meetingCopyFailed": "The status could not be loaded. Please try again."
     },
     "commitment": {
       "state": {
@@ -2944,7 +2945,9 @@
       "newForMe": "New for you",
       "us": "With us",
       "acute": "Acute",
-      "due": "Due"
+      "due": "Due",
+      "meetingToday": "Support meeting today at {{time}}",
+      "meetingPrepare": "Prepare status"
     },
     "action": {
       "compose": "Write {{template}}"
@@ -3149,6 +3152,63 @@
       "mailSent": "Support added and asked",
       "failed": "Support could not be added.",
       "loadError": "Skills could not be loaded."
+    },
+    "report": {
+      "meetingTitle": "Support status {{team}} · meeting {{date}}",
+      "meetingWindow": "New or changed since the last meeting ({{date}}) is marked.",
+      "handoverMeta": "{{team}} · as of {{date}}",
+      "noCases": "No cases in the board.",
+      "noOpenCases": "No open cases.",
+      "nextStep": "next step: {{step}}",
+      "commitment": "Commitment {{version}}",
+      "commitmentWithDate": "Commitment {{version}} ({{date}})",
+      "doneOn": "done {{date}}",
+      "communicated": "communicated",
+      "notCommunicated": "not communicated yet",
+      "dateMoved": "date moved",
+      "mark": {
+        "new": "new",
+        "changed": "changed"
+      },
+      "meetingSection": {
+        "acute": "Acute",
+        "us": "With us",
+        "waiting_external": "Waiting for support/customer",
+        "development": "In development / waiting for release",
+        "ready_to_return": "Ready to return",
+        "done": "Done since the last meeting"
+      },
+      "handoverSection": {
+        "watch": "Acute & monitoring",
+        "us": "With us",
+        "waiting_external": "Waiting for support/customer",
+        "development": "In development / waiting for release",
+        "ready_to_return": "Ready to return",
+        "commitments": "Commitments"
+      }
+    },
+    "handover": {
+      "title": "Handover from {{from}} to {{to}} · sprint change {{date}}",
+      "titleNoPrevious": "Duty of {{to}} · since {{date}}",
+      "titleNoDuty": "Handover",
+      "acked": "Confirmed by {{name}} on {{date}}",
+      "pendingYou": "Not taken over yet – check the open cases and confirm with \"Take over duty\".",
+      "pending": "Not taken over by {{name}} yet.",
+      "notOnDuty": "Only the person currently on duty can take over.",
+      "copy": "Copy as Markdown",
+      "copied": "Handover copied",
+      "inform": "Inform support",
+      "mailTitle": "Inform support: duty change",
+      "emptyTitle": "Nothing open",
+      "emptyHint": "There are no open cases and no commitments – a quiet handover.",
+      "live": "This handover is built live from the current state and needs no upkeep · as of {{date}}",
+      "loadError": "The handover could not be loaded."
+    },
+    "knownErrors": {
+      "title": "Known errors",
+      "none": "No known error linked yet.",
+      "create": "Record as known error",
+      "unlink": "Remove link"
     }
   }
 }

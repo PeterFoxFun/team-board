@@ -3,7 +3,7 @@
 import { createAdapter } from './adapters/registry'
 import { getDutyInfo } from './dutyService'
 import {
-  appPublicUrl, channelOptions, composeMail, defaultChannel, deliver, formatAddress, ownershipOf, recipientOptions, sendBlocker,
+  appLinkBase, channelOptions, composeMail, defaultChannel, deliver, formatAddress, ownershipOf, recipientOptions, sendBlocker,
   type ComposeInput, type ComposedMail, type MailChannel, type MailContext, type SendBlocker,
 } from './mail'
 import {
@@ -36,7 +36,7 @@ export async function loadMailContext(teamId: string, c: SupportCase, cfg: Suppo
     duty: getDutyInfo(teamId, cfg),
     requester,
     oldCommitment: moved ? { version: moved.data.oldVersion as string | undefined, date: moved.data.oldDate as string | undefined } : undefined,
-    urls: { case: `${appPublicUrl()}/support/cases/${c.id}`, ticket: ticketUrl, publicDashboard: `${appPublicUrl()}/public-dashboard` },
+    urls: { case: `${appLinkBase()}/support/cases/${c.id}`, ticket: ticketUrl, publicDashboard: `${appLinkBase()}/public-dashboard` },
   }
 }
 

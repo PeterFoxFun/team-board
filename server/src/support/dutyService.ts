@@ -33,6 +33,7 @@ export function getDutyInfo(teamId: string, cfg: SupportTeamSettings, now = new 
     const mostlyAbsent = !!absence && absence.workingDays > 0 && absence.daysOff >= absence.workingDays / 2
     info.deputy = { ...person(members.get(d.deputy.memberId), d.deputy.memberId), auto: d.deputy.auto, mostlyAbsent }
   }
+  if (d.previous) info.previous = { ...person(members.get(d.previous.memberId), d.previous.memberId), endDate: d.previous.endDate }
   if (d.next) info.next = { ...person(members.get(d.next.memberId), d.next.memberId), startDate: d.next.startDate }
   return info
 }

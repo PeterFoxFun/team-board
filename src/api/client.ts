@@ -16,7 +16,7 @@ import type {
   SupportSettingsResponse, SupportTeamSettings, SupportSecretKind, SupportConnectionTestResult, DeepPartial,
   SupportSummaryResponse, SupportOverview, SupportCaseListItem, SupportCaseDetail, SupportCasePatch, SupportEvent,
   SupportConversation, SupportNote, SupportCaseLink, SupportLookupResult, SupportCaseType, SupportSyncResult,
-  SupportMailOptions, SupportMailRequest, SupportMailPreview, SupportMailSendResult, SupportCommandAvailability, SupportCommandId,
+  SupportMailOptions, SupportMailRequest, SupportMeetingStatus, SupportHandover, SupportMailPreview, SupportMailSendResult, SupportCommandAvailability, SupportCommandId,
   SupportCommandOverrides, SupportCommandPreview, SupportCommandResult, SupportFindSupportResponse, SupportTemplatesResponse,
   SupportDiagnosis,
 } from '@/types'
@@ -601,6 +601,12 @@ export const supportApi = {
   sync:          () => post<SupportSyncResult>('/support/sync', {}),
   setDeputyActive: (active: boolean) => post<{ deputyActive: boolean; until: string | null }>('/support/duty/deputy-active', { active }),
   ackHandover:   () => post<{ ackAt: string }>('/support/handover/ack', {}),
+  meetingStatus: () => get<SupportMeetingStatus>('/support/meeting/status'),
+  handover:      () => get<SupportHandover>('/support/handover'),
+  /** Info mail "duty change" (template duty_change, internal channel only) */
+  handoverMailOptions: () => get<SupportMailOptions>('/support/handover/mail/options'),
+  handoverMailPreview: (req: SupportMailRequest) => post<SupportMailPreview>('/support/handover/mail/preview', req),
+  handoverMailSend:    (req: SupportMailRequest) => post<Omit<SupportMailSendResult, 'case'>>('/support/handover/mail/send', req),
 
   // Cases
   cases:         (doneDays: number | 'all' = 14) => get<SupportCaseListItem[]>(`/support/cases?doneDays=${doneDays}`),
@@ -617,6 +623,7 @@ export const supportApi = {
   updateNote:    (id: string, noteId: string, content: string) => patch<SupportNote>(`/support/cases/${id}/notes/${noteId}`, { content }),
   deleteNote:    (id: string, noteId: string) => del(`/support/cases/${id}/notes/${noteId}`),
   linkWorkItem:  (id: string, ref: string) => post<{ links: SupportCaseLink[] }>(`/support/cases/${id}/links`, { kind: 'azure_workitem', ref }),
+  linkKnownError: (id: string, knownErrorId: string) => post<{ links: SupportCaseLink[] }>(`/support/cases/${id}/links`, { kind: 'known_error', ref: knownErrorId }),
   unlink:        (id: string, linkId: string) => del(`/support/cases/${id}/links/${linkId}`),
   detectAzure:   (id: string) => post<{ linked: number; links: SupportCaseLink[] }>(`/support/cases/${id}/azure/detect`, {}),
   prefillUrl:    (id: string) => get<{ url: string; warnings: string[] }>(`/support/cases/${id}/azure/prefill-url`),

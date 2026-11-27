@@ -3,14 +3,14 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Headset } from 'lucide-react'
+import { CalendarClock, Headset } from 'lucide-react'
 import Card from '@/components/ui/Card'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import Skeleton from '@/components/ui/Skeleton'
 import { useAuthStore } from '@/store/auth'
 import { useSupportStore } from '@/store/support'
-import { weekdayDate } from './supportFormat'
+import { timeOfDay, weekdayDate } from './supportFormat'
 
 export default function SupportDashboardCard({ openLink }: { openLink: ReactNode }) {
   const { t } = useTranslation()
@@ -49,6 +49,17 @@ export default function SupportDashboardCard({ openLink }: { openLink: ReactNode
             </div>
           ) : (
             <p className="text-sm text-amber-700 dark:text-amber-300">{t('support.noDuty')}</p>
+          )}
+          {summary.meeting?.today && (
+            <button
+              type="button"
+              onClick={() => navigate('/support')}
+              className="mt-3 flex w-full items-center gap-2 rounded-lg bg-sky-50 px-3 py-2 text-left text-xs text-sky-800 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:bg-sky-500/10 dark:text-sky-200 dark:hover:bg-sky-500/15"
+            >
+              <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0 flex-1">{t('support.dashboard.meetingToday', { time: timeOfDay(summary.meeting.at) })}</span>
+              <span className="shrink-0 font-medium">{t('support.dashboard.meetingPrepare')}</span>
+            </button>
           )}
           <dl className="mt-4 grid grid-cols-4 gap-2 text-center">
             {([

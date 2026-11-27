@@ -10,7 +10,7 @@
 // Pure functions (recipients, due time, mail text) come first and are unit-tested with a fixed clock.
 import { getTransporter, sendMail } from '../email'
 import { getDutyInfo } from './dutyService'
-import { appPublicUrl, textToHtml } from './mail'
+import { appLinkBase, textToHtml } from './mail'
 import { commitmentState, systemOf } from './overview'
 import {
   appendToBundle, dueNotifications, eventsAfter, eventsByIds, findOpenBundle, getCase, getSyncState, insertEvents, insertNotification,
@@ -265,7 +265,7 @@ export async function flushDue(teamId: string, cfg: SupportTeamSettings, now: Da
     if (!getTransporter()) { setNotificationStatus(item.id, 'skipped', at, 'mail_not_configured'); continue }
     const cases = new Map<string, SupportCase>()
     for (const e of events) if (e.caseId && !cases.has(e.caseId)) { const c = getCase(teamId, e.caseId); if (c) cases.set(c.id, c) }
-    const mail = buildNotificationMail(events, cases, cfg, appPublicUrl())
+    const mail = buildNotificationMail(events, cases, cfg, appLinkBase())
     try {
       await sendMail({ from: senderOf(cfg), to: [item.recipientEmail], subject: mail.subject, text: mail.text, html: mail.html })
       setNotificationStatus(item.id, 'sent', at)
@@ -322,7 +322,7 @@ export async function sendMorningSummary(teamId: string, cfg: SupportTeamSetting
   const tx = TEXTS[cfg.language] ?? TEXTS.de
   const lines = [tx.summaryIntro, '', `${tx.summaryLines.us}: ${us}`, `${tx.summaryLines.due}: ${due}`, `${tx.summaryLines.ready}: ${ready}`]
   if (meetingToday) lines.push(`${tx.summaryLines.meeting} ${cfg.meeting.time}`)
-  lines.push('', `${appPublicUrl()}/support`)
+  lines.push('', `${appLinkBase()}/support`)
   const text = lines.join('\n')
   const subject = tx.summarySubject(`${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.`)
   for (const r of recipients) {

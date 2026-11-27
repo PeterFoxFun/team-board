@@ -270,6 +270,8 @@ export interface DutyInfo {
   current?: DutyPerson & { assignmentId: string; startDate: string; endDate: string }
   deputy?: DutyPerson & { auto: boolean; mostlyAbsent: boolean }
   next?: DutyPerson & { startDate: string }
+  /** Previous holder of the duty (handover "from") */
+  previous?: DutyPerson & { endDate: string }
   deputyActive: boolean
   deputyActiveUntil?: string
   handoverAckAt?: string

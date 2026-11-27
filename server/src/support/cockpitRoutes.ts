@@ -1,14 +1,18 @@
-// /api/support/{summary, overview, sync, duty, handover, dev} – everything around the cases.
+// /api/support/{summary, overview, meeting, sync, duty, handover, dev} – everything around the cases.
 import { Router, type Request } from 'express'
 import { getMockState, resetMockState, simulate } from './adapters/mock/mockAdapter'
 import { endOfLocalDay, getDutyInfo } from './dutyService'
+import { parseMailRequest } from './mailService'
 import { buildOverview, buildSummary, loadDecorated } from './overview'
 import { deleteTeamCases, getSyncState, listSyncStates, loadTeamSettings, maskedSecrets, setDutyState } from './repo'
+import { handover, handoverMailOptions, handoverMailPreview, meetingStatus, sendHandoverMail } from './reportService'
 import { isConfigured } from './settings'
 import { runTeam, syncIfStale } from './sync'
 
 const router = Router()
 const userId = (req: Request) => req.user!.id
+const mailUser = (req: Request) => ({ userId: req.user!.id, name: req.user?.displayName ?? req.user?.username ?? '' })
+const notConfigured = { error: 'Support cockpit is not set up', code: 'not_configured' }
 
 /** Settings of the team, or null when the cockpit is not set up yet */
 function configured(req: Request) {
@@ -31,6 +35,16 @@ router.get('/overview', (req, res) => {
   if (!cfg) return res.status(409).json({ error: 'Support cockpit is not set up', code: 'not_configured' })
   syncIfStale(req.teamId!)
   res.json(buildOverview(req.teamId!, cfg, userId(req)))
+})
+
+// ─── Status for the support meeting (no meeting tab, decision 27.11.2026) ────
+
+router.get('/meeting/status', (req, res) => {
+  const cfg = configured(req)
+  if (!cfg) return res.status(409).json(notConfigured)
+  const status = meetingStatus(req.teamId!, cfg, userId(req))
+  if (!status) return res.status(409).json({ error: 'No meeting days configured', code: 'no_meeting_schedule' })
+  res.json(status)
 })
 
 // ─── Synchronisation ──────────────────────────────────────────────────────────
@@ -75,6 +89,39 @@ router.post('/handover/ack', (req, res) => {
   const at = new Date().toISOString()
   setDutyState(req.teamId!, { handoverAckAt: at, handoverAckBy: req.user?.displayName ?? '', handoverAssignmentId: d.current.assignmentId })
   res.json({ ackAt: at })
+})
+
+/** Handover tab: built from the current state, nothing is stored except the acknowledgement */
+router.get('/handover', (req, res) => {
+  const cfg = configured(req)
+  if (!cfg) return res.status(409).json(notConfigured)
+  res.json(handover(req.teamId!, cfg, { id: userId(req), memberId: req.user?.memberId }))
+})
+
+// "Info to support" (template duty_change): the reply dialog's mail logic without a case, internal channel only
+router.get('/handover/mail/options', async (req, res) => {
+  const cfg = configured(req)
+  if (!cfg) return res.status(409).json(notConfigured)
+  res.json(await handoverMailOptions(req.teamId!, cfg, mailUser(req)))
+})
+
+router.post('/handover/mail/preview', async (req, res) => {
+  const cfg = configured(req)
+  if (!cfg) return res.status(409).json(notConfigured)
+  const parsed = parseMailRequest({ ...(req.body ?? {}), channel: 'internal' })
+  if ('error' in parsed) return res.status(400).json({ error: 'Invalid mail request', code: parsed.error })
+  res.json(await handoverMailPreview(req.teamId!, cfg, mailUser(req), parsed))
+})
+
+router.post('/handover/mail/send', async (req, res) => {
+  const cfg = configured(req)
+  if (!cfg) return res.status(409).json(notConfigured)
+  const parsed = parseMailRequest({ ...(req.body ?? {}), channel: 'internal' })
+  if ('error' in parsed) return res.status(400).json({ error: 'Invalid mail request', code: parsed.error })
+  const r = await sendHandoverMail(req.teamId!, cfg, mailUser(req), parsed)
+  if (r.ok) return res.json({ outboxId: r.outboxId, status: r.status })
+  if ('blocker' in r) return res.status(422).json({ error: 'Mail cannot be sent yet', code: r.blocker, preview: r.preview })
+  res.status(r.error === 'mail_not_configured' ? 503 : 502).json({ error: 'Mail could not be sent', code: r.error, outboxId: r.outboxId })
 })
 
 // ─── Demo only: simulation and reset (mock adapter, never in production) ─────

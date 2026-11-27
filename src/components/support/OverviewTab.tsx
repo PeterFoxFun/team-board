@@ -12,7 +12,9 @@ import Button from '@/components/ui/Button'
 import Tabs from '@/components/ui/Tabs'
 import EmptyState from '@/components/ui/EmptyState'
 import Meter from '@/components/dashboard/Meter'
+import Badge from '@/components/ui/Badge'
 import { supportApi } from '@/api/client'
+import { useAuthStore } from '@/store/auth'
 import { toast } from '@/store/toast'
 import { useSupportStore } from '@/store/support'
 import { countWorkingDays } from '@/utils/date'
@@ -21,6 +23,7 @@ import type { SupportCaseListItem, SupportOverview } from '@/types'
 import { CaseNumber, CommitmentChip, LaneBadge, NewReplyMark, TypeAndFlags, UnreadDot, useNextStepText } from './CaseBits'
 import LaneStrip from './LaneStrip'
 import { absolute, ago, ageShort, dayMonth, eventText, feedGroup, since, weekdayDate, weekdayDateTime, type FeedFilter } from './supportFormat'
+import { copyText, meetingMarkdown } from './supportReport'
 
 interface OverviewTabProps {
   overview: SupportOverview
@@ -293,20 +296,46 @@ function NewForYou({ overview }: { overview: SupportOverview }) {
 
 // ─── Right column ─────────────────────────────────────────────────────────────
 
+/** Next meeting, cases changed since the last one and "copy status" (UX spec §12: one click, no dialog) */
 function MeetingCard({ overview }: { overview: SupportOverview }) {
   const { t } = useTranslation()
+  const teamName = useAuthStore((s) => s.teams.find((tm) => tm.id === s.currentTeamId)?.name ?? '')
+  const [busy, setBusy] = useState(false)
   const m = overview.meeting
+
+  async function copyStatus() {
+    setBusy(true)
+    try {
+      // Always fresh from the server: the overview may be a few minutes old
+      const status = await supportApi.meetingStatus()
+      if (await copyText(meetingMarkdown(t, status, teamName))) toast.success(t('support.overview.meetingCopied'))
+      else toast.error(t('support.header.copyFailed'))
+    } catch {
+      toast.error(t('support.overview.meetingCopyFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
-    <Card icon={<CalendarClock />} title={t('support.overview.meeting')} subtitle={m ? weekdayDateTime(m.current) : t('support.overview.noMeeting')}>
+    <Card
+      icon={<CalendarClock />}
+      title={t('support.overview.meeting')}
+      subtitle={m ? weekdayDateTime(m.current) : t('support.overview.noMeeting')}
+      action={m?.today ? <Badge variant="info" label={t('support.overview.meetingToday')} /> : undefined}
+    >
       {m ? (
-        <p className="text-sm text-slate-500 dark:text-slate-400">{t('support.overview.meetingWindow', { date: weekdayDateTime(m.windowStart) })}</p>
+        <>
+          <p className="text-sm text-slate-700 dark:text-slate-300">
+            {t('support.overview.meetingChanged', { count: m.changedCount, date: weekdayDateTime(m.windowStart) })}
+          </p>
+          <Button variant="secondary" size="sm" className="mt-3" icon={<ClipboardCopy />} loading={busy} onClick={copyStatus}>
+            {t('support.overview.meetingCopy')}
+          </Button>
+        </>
       ) : (
         <p className="text-sm text-slate-500 dark:text-slate-400">{t('support.overview.noMeetingHint')}</p>
       )}
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
-        <ClipboardCopy className="h-3.5 w-3.5" />
-        {t('support.overview.meetingLater')}
-      </p>
     </Card>
   )
 }

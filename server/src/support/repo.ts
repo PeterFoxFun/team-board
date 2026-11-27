@@ -560,6 +560,16 @@ export function teamEventsByKinds(teamId: string, kinds: string[]): Map<string, 
   return out
 }
 
+/** Case events of a team from `since` (ISO) on, oldest first (meeting report: "since the last meeting") */
+export function teamEventsSince(teamId: string, since: string): SupportEvent[] {
+  return dbAll<Row>('SELECT * FROM support_case_events WHERE teamId = ? AND caseId IS NOT NULL AND createdAt >= ? ORDER BY createdAt, rowid', [teamId, since]).map(toEvent)
+}
+
+/** Known error of the knowledge base (global, not team-scoped) – only what a case link needs */
+export function knownErrorTitle(id: string): string | undefined {
+  return dbGet<{ title: string }>('SELECT title FROM known_errors WHERE id = ?', [id])?.title
+}
+
 /** Deletes all cases of a system for a team (demo reset); events, notes, links and reads cascade */
 export function deleteTeamCases(teamId: string, system: string): number {
   const ids = dbAll<{ id: string }>('SELECT id FROM support_cases WHERE teamId = ? AND system = ?', [teamId, system]).map((r) => r.id)

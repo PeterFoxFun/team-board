@@ -23,7 +23,7 @@ import CommandDialog from '@/components/support/CommandDialog'
 import FindSupportDialog from '@/components/support/FindSupportDialog'
 import CommitmentEditor from '@/components/support/CommitmentEditor'
 import TimelineCard, { type ConversationState } from '@/components/support/case/TimelineCard'
-import { AzureCard, CommitmentCard, SdpCard } from '@/components/support/case/SideCards'
+import { AzureCard, CommitmentCard, KnownErrorsCard, SdpCard } from '@/components/support/case/SideCards'
 import { CaseNumber, CommitmentChip, LaneBadge, TypeAndFlags } from '@/components/support/CaseBits'
 import { CASE_TYPES, FLAGS, FLAG_META, LANE_META, LANE_ORDER } from '@/components/support/supportMeta'
 import { absolute, since } from '@/components/support/supportFormat'
@@ -56,6 +56,7 @@ export default function SupportCasePage() {
   const navigate = useNavigate()
   const teamId = useAuthStore((s) => s.currentTeamId)
   const { canWrite, isReadOnly } = usePagePermission('support')
+  const { canWrite: canWriteKnownErrors } = usePagePermission('known-errors')
   const settings = useSupportStore((s) => s.settings)
   const loadSettings = useSupportStore((s) => s.loadSettings)
   const markRead = useSupportStore((s) => s.markRead)
@@ -382,6 +383,20 @@ export default function SupportCasePage() {
               onEdit={(open) => setCmEditor(open ? 'side' : null)}
               onSave={saveCommitment}
               onInform={() => setReply({ open: true, template: 'date_changed' })}
+            />
+            <KnownErrorsCard
+              c={c}
+              links={detail.links}
+              canCreate={canWriteKnownErrors}
+              canUnlink={canWrite}
+              onUnlink={async (l) => {
+                try {
+                  await supportApi.unlink(caseId, l.id)
+                  await loadDetail()
+                } catch {
+                  toast.error(t('common.deleteError'))
+                }
+              }}
             />
           </aside>
         </div>

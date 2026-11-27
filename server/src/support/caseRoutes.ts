@@ -21,7 +21,7 @@ import { executeCommand, parseOverrides, previewCommand } from './commandService
 import { loadMailContext, mailOptions, parseMailRequest, previewMail, sendCaseMail, type MailUser } from './mailService'
 import { kickNotifications } from './notifications'
 import { getDutyInfo } from './dutyService'
-import { memberAbsence, memberSkillLevels, teamSkills } from './repo'
+import { knownErrorTitle, memberAbsence, memberSkillLevels, teamSkills } from './repo'
 import { localDateISO } from './time'
 import { attachWorkItem, detectForCase, refreshCase } from './sync'
 import { CASE_TYPES, LANE_ORDER, type CaseType, type ChecklistState, type Lane, type SupportCase } from './types'
@@ -309,13 +309,20 @@ router.delete('/:id/notes/:noteId', (req, res) => {
   res.status(204).send()
 })
 
-// ─── Links: Azure work items ──────────────────────────────────────────────────
+// ─── Links: Azure work items and known errors ──────────────────────────────
 
 router.post('/:id/links', async (req, res) => {
   const c = caseOr404(req, res)
   if (!c) return
   const kind = req.body?.kind
   const ref = String(req.body?.ref ?? '').trim().replace(/^#/, '')
+  if (kind === 'known_error') {
+    // Created from the case via the existing known error form (prefilled); the form links it back here
+    const title = knownErrorTitle(ref)
+    if (!title) return res.status(404).json({ error: 'Known error not found', code: 'not_found' })
+    const { link } = upsertLink(c.id, { kind, ref, title, autoDetected: false, url: `/known-errors/${ref}` }, now())
+    return res.status(201).json({ links: listLinks(c.id), link })
+  }
   if (kind !== 'azure_workitem' || !/^\d{1,9}$/.test(ref)) return res.status(400).json({ error: 'Work item number required', code: 'invalid_ref' })
   const cfg = settings(req)
   const provider = azureProviderFor(req.teamId!, cfg)

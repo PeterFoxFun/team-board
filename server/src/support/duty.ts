@@ -18,6 +18,8 @@ export interface DutyResult {
   /** auto = predecessor rule, false = set explicitly on the assignment */
   deputy?: { memberId: string; auto: boolean }
   next?: { assignmentId: string; memberId: string; startDate: string }
+  /** Holder of the last assignment that ended before the current one (handover "from"), also when the deputy is overridden */
+  previous?: { assignmentId: string; memberId: string; endDate: string }
 }
 
 const byEndDesc = (a: DutyAssignmentRow, b: DutyAssignmentRow) =>
@@ -42,11 +44,12 @@ export function computeDuty(rows: DutyAssignmentRow[], typeName: string, today: 
 
   if (current) {
     result.current = { assignmentId: current.id, memberId: current.memberId, startDate: current.startDate, endDate: current.endDate }
+    const predecessor = own.filter((r) => r.endDate < current.startDate).sort(byEndDesc)[0]
+    if (predecessor) result.previous = { assignmentId: predecessor.id, memberId: predecessor.memberId, endDate: predecessor.endDate }
     if (current.deputyMemberId) {
       if (current.deputyMemberId !== current.memberId) result.deputy = { memberId: current.deputyMemberId, auto: false }
-    } else {
-      const predecessor = own.filter((r) => r.endDate < current.startDate).sort(byEndDesc)[0]
-      if (predecessor && predecessor.memberId !== current.memberId) result.deputy = { memberId: predecessor.memberId, auto: true }
+    } else if (predecessor && predecessor.memberId !== current.memberId) {
+      result.deputy = { memberId: predecessor.memberId, auto: true }
     }
   } else {
     const last = own.filter((r) => r.endDate < today).sort(byEndDesc)[0]

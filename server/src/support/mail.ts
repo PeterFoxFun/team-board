@@ -323,6 +323,11 @@ export async function deliver(m: ComposedMail): Promise<{ status: 'sent' | 'logg
   }
 }
 
+/** Base for links into the app: the frontend uses hash routing (HashRouter), so paths go after '/#' */
+export function appLinkBase(): string {
+  return `${appPublicUrl()}/#`
+}
+
 export function appPublicUrl(): string {
   return (process.env.APP_PUBLIC_URL || 'http://localhost:5173').replace(/\/+$/, '')
 }
