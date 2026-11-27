@@ -159,6 +159,8 @@ export interface SupportTeamSettings {
   }
   returnTargets: {
     releaseNotes: { groupName: string; technicianEmail: string; mailAddress: string }
+    /** Group the ticket goes to when it is returned to the first technician ('' = leave the group unchanged) */
+    firstLevel: { groupName: string }
   }
   inquiryDetection: {
     conversationScan: { enabled: boolean; devAddresses: string[]; maxRequestsPerRun: number; fetchDetails: boolean }

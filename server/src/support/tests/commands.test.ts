@@ -13,7 +13,7 @@ import { ensureSupportSchema } from '../schema'
 import { runTeam } from '../sync'
 import { setupTeam, type TestTeam } from './teamSetup'
 
-const env = { writeEnabled: false, canWrite: true }
+const env = { canWrite: true }
 
 describe('commands – guided mode (mock)', () => {
   let team: TestTeam

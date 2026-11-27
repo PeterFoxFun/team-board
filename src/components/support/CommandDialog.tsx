@@ -1,9 +1,13 @@
-// Dialog "Run command" (UX spec §9, Modal lg). Phase 2 = guided mode: every step in the support system
-// has a deep link, a copy value and an "done" checkbox; the board sends its own mails and applies the
-// local effects after "All steps done". Each row shows before → after.
+// Dialog "Run command" (UX spec §9, Modal lg). Each row shows before → after.
+// - Guided: every step in the support system has a deep link, a copy value and a "done" checkbox; the board
+//   sends its own mails and applies the local effects after "All steps done".
+// - Automatic (Phase 4, only when writing is enabled and the user may write): the board writes status,
+//   assignment and field via the team account. The user can still pick "guided". Steps the system cannot do
+//   automatically stay guided inside the command. In test mode the writes are only logged.
+// - Conflict (409): the ticket changed since the preview → red hint + "Reload", no execution.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, CheckCircle2, ChevronDown, Copy, ExternalLink, Info, Play, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ChevronDown, Copy, ExternalLink, FlaskConical, Info, Play, RefreshCw, XCircle } from 'lucide-react'
 import Modal from '@/components/ui/Modal'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
@@ -13,7 +17,11 @@ import { ApiError, supportApi } from '@/api/client'
 import { toast } from '@/store/toast'
 import { MarkedText } from './ReplyDialog'
 import { LANE_META } from './supportMeta'
-import type { SupportCaseListItem, SupportCommandId, SupportCommandOverrides, SupportCommandPreview, SupportCommandResult, SupportCommandStep, SupportLane } from '@/types'
+import { absolute } from './supportFormat'
+import type {
+  SupportCaseListItem, SupportCommandConflict, SupportCommandId, SupportCommandMode, SupportCommandOverrides, SupportCommandPreview,
+  SupportCommandResult, SupportCommandStep, SupportLane,
+} from '@/types'
 
 interface CommandDialogProps {
   caseId: string
@@ -28,6 +36,8 @@ interface CommandDialogProps {
   onNext: (id: SupportCommandId) => void
 }
 
+const isWrite = (s?: SupportCommandStep) => s?.kind === 'setField' || s?.kind === 'assign' || s?.kind === 'setStatus'
+
 export default function CommandDialog({ caseId, displayId, commandId, commitment, onClose, onDone, onNext }: CommandDialogProps) {
   const { t } = useTranslation()
   const [preview, setPreview] = useState<SupportCommandPreview | null>(null)
@@ -41,6 +51,11 @@ export default function CommandDialog({ caseId, displayId, commandId, commitment
   const [confirmPlaceholders, setConfirmPlaceholders] = useState(false)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<SupportCommandResult | null>(null)
+  const [conflict, setConflict] = useState<SupportCommandConflict | null>(null)
+  // Mode the user picked (undefined = the server's default: automatic when available)
+  const [requestedMode, setRequestedMode] = useState<SupportCommandMode | undefined>(undefined)
+  const modeRef = useRef<SupportCommandMode | undefined>(undefined)
+  modeRef.current = requestedMode
   const timer = useRef<ReturnType<typeof setTimeout>>()
   // Read on open only: the case is reloaded after execution and must not reset the result view
   const commitmentRef = useRef(commitment)
@@ -53,11 +68,11 @@ export default function CommandDialog({ caseId, displayId, commandId, commitment
     ...(cmVersion.trim() ? { commitment: { version: cmVersion.trim(), ...(cmDate ? { date: cmDate } : {}) } } : {}),
   }), [bodies, skip, version, cmVersion, cmDate])
 
-  const load = useCallback(async (o: SupportCommandOverrides) => {
+  const load = useCallback(async (o: SupportCommandOverrides, mode?: SupportCommandMode) => {
     if (!commandId) return
     setLoadError(false)
     try {
-      setPreview(await supportApi.commandPreview(caseId, commandId, o))
+      setPreview(await supportApi.commandPreview(caseId, commandId, o, mode ?? modeRef.current))
     } catch {
       setLoadError(true)
     }
@@ -67,11 +82,14 @@ export default function CommandDialog({ caseId, displayId, commandId, commitment
     if (!commandId) return
     setPreview(null)
     setResult(null)
+    setConflict(null)
     setConfirmed([])
     setBodies({})
     setSkip([])
     setVersion('')
     setConfirmPlaceholders(false)
+    setRequestedMode(undefined)
+    modeRef.current = undefined
     const cm = commitmentRef.current
     setCmVersion(cm?.version ?? '')
     setCmDate(cm?.date ?? '')
@@ -85,18 +103,41 @@ export default function CommandDialog({ caseId, displayId, commandId, commitment
   }
   useEffect(() => () => clearTimeout(timer.current), [])
 
+  function switchMode(mode: SupportCommandMode) {
+    setRequestedMode(mode)
+    setConfirmed([])
+    void load(overrides(), mode)
+  }
+
+  /** After a conflict: fresh preview; ticked manual steps stay ticked – they were done in the support system */
+  function reload() {
+    setConflict(null)
+    void load(overrides())
+  }
+
   async function execute() {
-    if (!commandId) return
+    if (!commandId || !preview) return
     setBusy(true)
     try {
-      const r = await supportApi.commandExecute(caseId, commandId, { confirmedSteps: confirmed, overrides: overrides(), confirmPlaceholders })
+      const r = await supportApi.commandExecute(caseId, commandId, {
+        mode: preview.mode, expectedExternalUpdatedAt: preview.expectedExternalUpdatedAt,
+        confirmedSteps: confirmed, overrides: overrides(), confirmPlaceholders,
+      })
       setResult(r)
       onDone(r.case)
-      toast.success(t('support.command.done'))
+      toast.success(t(r.dryRun ? 'support.command.doneDryRun' : 'support.command.done'))
     } catch (err) {
       const code = err instanceof ApiError ? err.code : undefined
-      if (err instanceof ApiError && code === 'step_failed') setResult(err.data as SupportCommandResult)
-      toast.error(t(`support.command.error.${code ?? 'failed'}`, { defaultValue: t('support.command.error.failed') }))
+      const data = err instanceof ApiError ? (err.data as Record<string, unknown> | undefined) : undefined
+      if (code === 'conflict') {
+        setConflict((data?.conflict as SupportCommandConflict | undefined) ?? { updatedAt: null })
+        if (data?.case) onDone(data.case as SupportCaseListItem)
+        return
+      }
+      if (code === 'step_failed') setResult(data as unknown as SupportCommandResult)
+      if (code === 'mode_unavailable') void load(overrides())
+      const minutes = Math.max(1, Math.ceil(Number(data?.retryAfterSec ?? 60) / 60))
+      toast.error(t(`support.command.error.${code ?? 'failed'}`, { minutes, defaultValue: t('support.command.error.failed') }))
     } finally {
       setBusy(false)
     }
@@ -108,8 +149,10 @@ export default function CommandDialog({ caseId, displayId, commandId, commitment
   const allConfirmed = manual.every((s) => confirmed.includes(s.key))
   const placeholders = steps.some((s) => active(s) && (s.mail?.missingPlaceholders.length ?? 0) > 0)
   const blocked = steps.find((s) => active(s) && s.mail?.blocked)
-  const canRun = !!preview && preview.unmet.length === 0 && allConfirmed && !blocked && (!placeholders || confirmPlaceholders)
+  const canRun = !!preview && !conflict && preview.unmet.length === 0 && allConfirmed && !blocked && (!placeholders || confirmPlaceholders)
   const title = commandId ? `${t(`support.command.name.${commandId}`)} · #${displayId}` : ''
+  const api = preview?.mode === 'api'
+  const touchesSystem = steps.some((s) => s.mode === 'api' || s.mode === 'manual')
 
   const footer = result ? (
     <>
@@ -120,7 +163,7 @@ export default function CommandDialog({ caseId, displayId, commandId, commitment
     <>
       <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
       <Button variant="primary" icon={<Play />} loading={busy} disabled={!canRun} onClick={execute}>
-        {manual.length > 0 ? t('support.command.allDone') : t('support.command.execute')}
+        {api ? t(preview?.dryRun ? 'support.command.executeDryRun' : 'support.command.execute') : manual.length > 0 ? t('support.command.allDone') : t('support.command.execute')}
       </Button>
     </>
   )
@@ -136,30 +179,58 @@ export default function CommandDialog({ caseId, displayId, commandId, commitment
       ) : !preview ? (
         <div className="space-y-2"><Skeleton className="h-8" /><Skeleton className="h-14" /><Skeleton className="h-14" /><Skeleton className="h-14" /></div>
       ) : result ? (
-        <ul className="space-y-1.5">
-          {result.results.map((r) => (
-            <li key={r.key} className="flex items-center gap-2 text-sm">
-              {r.ok ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <XCircle className="h-4 w-4 text-red-500" />}
-              <span className="text-slate-800 dark:text-slate-200">{stepLabel(t, steps.find((s) => s.key === r.key))}</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                {r.skipped ? t('support.command.skipped') : r.error ? t(`support.command.error.${r.error}`, { defaultValue: r.error }) : r.status ? t(`support.command.status.${r.status}`, { defaultValue: '' }) : ''}
-              </span>
-            </li>
-          ))}
-          <li className="pt-2 text-xs text-slate-500 dark:text-slate-400">
-            {t('support.command.resultLane', { lane: t(LANE_META[result.case.lane].labelKey) })}
-          </li>
-        </ul>
+        <ResultView result={result} steps={steps} />
       ) : (
         <div className="space-y-4">
-          <p className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
-            <Info className="mt-px h-3.5 w-3.5 shrink-0" />
-            <span>
-              <strong className="font-medium">{t('support.command.modeGuided')}</strong>{' – '}
-              {t(`support.command.reason.${preview.reasonIfManual ?? 'not_supported'}`)}
-              {preview.stale && ` ${t('support.command.stale')}`}
-            </span>
-          </p>
+          {touchesSystem && (preview.apiAvailable ? (
+            <div className="space-y-2">
+              <div role="radiogroup" aria-label={t('support.command.modeLabel')}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-slate-50 px-3 py-2 text-sm dark:bg-slate-800/60">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('support.command.modeLabel')}</span>
+                {(['api', 'manual'] as const).map((m) => (
+                  <label key={m} className="flex cursor-pointer items-center gap-1.5 text-slate-700 dark:text-slate-200">
+                    <input type="radio" name="cmd-mode" checked={preview.mode === m} onChange={() => switchMode(m)} />
+                    {t(m === 'api' ? 'support.command.modeApi' : 'support.command.modeManual')}
+                  </label>
+                ))}
+                {api && !preview.stale && preview.expectedExternalUpdatedAt && !conflict && (
+                  <span className="ml-auto inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {t('support.command.unchangedSince', { time: absolute(preview.expectedExternalUpdatedAt) })}
+                  </span>
+                )}
+              </div>
+              {api && preview.dryRun && (
+                <p className="flex items-start gap-2 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+                  <FlaskConical className="mt-px h-3.5 w-3.5 shrink-0" />
+                  {t('support.command.dryRunHint')}
+                </p>
+              )}
+              {!api && <p className="text-xs text-slate-500 dark:text-slate-400">{t('support.command.modeManualHint')}</p>}
+              {preview.stale && <p className="text-xs text-amber-700 dark:text-amber-300">{t('support.command.stale')}</p>}
+            </div>
+          ) : (
+            <p className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+              <Info className="mt-px h-3.5 w-3.5 shrink-0" />
+              <span>
+                <strong className="font-medium">{t('support.command.modeGuided')}</strong>{' – '}
+                {t(`support.command.reason.${preview.reasonIfManual ?? 'not_supported'}`)}
+                {preview.stale && ` ${t('support.command.stale')}`}
+              </span>
+            </p>
+          ))}
+
+          {conflict && (
+            <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 flex-1">
+                {t('support.command.conflict', {
+                  details: [conflict.updatedAt ? absolute(conflict.updatedAt) : null, conflict.status, conflict.technicianName].filter(Boolean).join(', ') || '–',
+                })}
+              </span>
+              <Button size="xs" variant="secondary" icon={<RefreshCw />} onClick={reload}>{t('support.command.reload')}</Button>
+            </div>
+          )}
 
           {preview.unmet.length > 0 && (
             <p className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
@@ -197,6 +268,7 @@ export default function CommandDialog({ caseId, displayId, commandId, commitment
                 key={s.key}
                 index={i + 1}
                 step={s}
+                dryRun={preview.dryRun}
                 active={active(s)}
                 confirmed={confirmed.includes(s.key)}
                 body={bodies[s.key]}
@@ -241,12 +313,59 @@ function stepLabel(t: TFn, s?: SupportCommandStep): string {
   }
 }
 
-function StepRow({ index, step, active, confirmed, body, onConfirm, onSkip, onBody }: {
-  index: number; step: SupportCommandStep; active: boolean; confirmed: boolean; body?: string
+/** Result per step (✓/✗/test mode/unclear) and, after automatic writes, the reloaded ticket */
+function ResultView({ result, steps }: { result: SupportCommandResult; steps: SupportCommandStep[] }) {
+  const { t } = useTranslation()
+  const failed = result.results.some((r) => !r.ok)
+  const wroteSomething = result.results.some((r) => r.status === 'sent' && isWrite(steps.find((s) => s.key === r.key)))
+  return (
+    <div className="space-y-3">
+      <ul className="space-y-1.5">
+        {result.results.map((r) => {
+          const step = steps.find((s) => s.key === r.key)
+          const status = r.status === 'sent' && isWrite(step) ? 'written' : r.status
+          const icon = r.status === 'unclear'
+            ? <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+            : !r.ok ? <XCircle className="h-4 w-4 shrink-0 text-red-500" />
+              : r.status === 'dry_run' ? <FlaskConical className="h-4 w-4 shrink-0 text-slate-500" />
+                : <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+          return (
+            <li key={r.key} className="flex items-center gap-2 text-sm">
+              {icon}
+              <span className="text-slate-800 dark:text-slate-200">{stepLabel(t, step)}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {r.skipped ? t('support.command.skipped')
+                  : r.error ? t(`support.command.error.${r.error}`, { defaultValue: t('support.command.error.error') })
+                    : status ? t(`support.command.status.${status}`, { defaultValue: '' }) : ''}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      {result.mode === 'api' && result.verified && !failed && (
+        <p className="text-xs text-slate-600 dark:text-slate-300">
+          {t('support.command.verifiedAfter', { status: result.case.externalStatus ?? '–', technician: result.case.technicianName ?? result.case.groupName ?? '–' })}
+        </p>
+      )}
+      {result.dryRun && (
+        <p className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <FlaskConical className="mt-px h-3.5 w-3.5 shrink-0" />{t('support.command.dryRunResult')}
+        </p>
+      )}
+      {failed && wroteSomething && <p className="text-xs text-amber-700 dark:text-amber-300">{t('support.command.partialHint')}</p>}
+      <p className="text-xs text-slate-500 dark:text-slate-400">{t('support.command.resultLane', { lane: t(LANE_META[result.case.lane].labelKey) })}</p>
+    </div>
+  )
+}
+
+function StepRow({ index, step, dryRun, active, confirmed, body, onConfirm, onSkip, onBody }: {
+  index: number; step: SupportCommandStep; dryRun: boolean; active: boolean; confirmed: boolean; body?: string
   onConfirm: (v: boolean) => void; onSkip: (v: boolean) => void; onBody: (text: string) => void
 }) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
+  // In test mode the automatic steps are not done – link and copy value help to do them by hand
+  const handHelp = step.mode === 'manual' || (step.mode === 'api' && dryRun)
 
   async function copy() {
     try {
@@ -257,12 +376,16 @@ function StepRow({ index, step, active, confirmed, body, onConfirm, onSkip, onBo
     }
   }
 
+  const badge = step.mode === 'api'
+    ? <Badge size="sm" variant={dryRun ? 'default' : 'success'} label={t(dryRun ? 'support.command.mode.apiDryRun' : 'support.command.mode.api')} />
+    : <Badge size="sm" variant={step.mode === 'manual' ? 'warning' : step.mode === 'board' ? 'indigo' : 'default'} label={t(`support.command.mode.${step.mode}`)} />
+
   return (
     <li className={`px-3 py-2.5 ${active ? '' : 'opacity-60'}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{index}</span>
         <span className="min-w-0 flex-1 text-sm text-slate-800 dark:text-slate-200">{stepLabel(t, step)}</span>
-        <Badge size="sm" variant={step.mode === 'manual' ? 'warning' : step.mode === 'board' ? 'indigo' : 'default'} label={t(`support.command.mode.${step.mode}`)} />
+        {badge}
       </div>
       {(step.before !== undefined || step.after) && step.kind !== 'mail' && (
         <div className="ml-7 mt-1 flex flex-wrap items-center gap-1.5 text-xs">
@@ -270,6 +393,9 @@ function StepRow({ index, step, active, confirmed, body, onConfirm, onSkip, onBo
           {step.before !== undefined && <span className="text-slate-400">→</span>}
           <span className="font-medium text-slate-800 dark:text-slate-200">{step.kind === 'local' && step.after ? t(LANE_META[step.after as SupportLane].labelKey) : step.after}</span>
         </div>
+      )}
+      {step.manualReason && (
+        <p className="ml-7 mt-1 text-xs text-amber-700 dark:text-amber-300">{t(`support.command.manualReason.${step.manualReason}`)}</p>
       )}
       {step.mail && (
         <div className="ml-7 mt-1 space-y-1.5">
@@ -287,10 +413,10 @@ function StepRow({ index, step, active, confirmed, body, onConfirm, onSkip, onBo
         </div>
       )}
       <div className="ml-7 mt-1.5 flex flex-wrap items-center gap-2">
-        {step.mode === 'manual' && step.deepLink && (
+        {handHelp && step.deepLink && (
           <Button size="xs" variant="secondary" icon={<ExternalLink />} onClick={() => window.open(step.deepLink, '_blank', 'noopener')}>{t('support.case.openInSdp')}</Button>
         )}
-        {step.mode === 'manual' && step.copyValue && (
+        {handHelp && step.copyValue && (
           <Button size="xs" variant="ghost" icon={<Copy />} onClick={copy}>{step.kind === 'mail' ? t('support.reply.copyText') : t('support.command.copyValue')}</Button>
         )}
         {step.optional && (

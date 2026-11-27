@@ -367,7 +367,7 @@ export interface SupportTeamSettings {
   queue: { groupNames: string[]; teamAccount: SupportPersonRef; closedStatuses: string[] }
   statusMap: { waitingForDev: string; waitingForFeature: string; open: string }
   fields: { fixedInVersion: string; softwareVersion: string; acutePriorities: string[] }
-  returnTargets: { releaseNotes: { groupName: string; technicianEmail: string; mailAddress: string } }
+  returnTargets: { releaseNotes: { groupName: string; technicianEmail: string; mailAddress: string }; firstLevel: { groupName: string } }
   inquiryDetection: {
     conversationScan: { enabled: boolean; devAddresses: string[]; maxRequestsPerRun: number; fetchDetails: boolean }
     marker: { enabled: boolean; field: string; value: string }
@@ -522,8 +522,11 @@ export interface SupportCommandAvailability { id: SupportCommandId; applies: boo
 export interface SupportCommandStep {
   key: string
   kind: 'setField' | 'assign' | 'setStatus' | 'mail' | 'local'
-  mode: 'manual' | 'board' | 'local'
+  /** api = the board writes it via the team account (Phase 4) */
+  mode: 'api' | 'manual' | 'board' | 'local'
   optional: boolean
+  /** API command, but this step has to be done by hand */
+  manualReason?: 'not_supported' | 'not_configured'
   params: Record<string, string>
   before?: string
   after?: string
@@ -545,6 +548,10 @@ export interface SupportCommandPreview {
   commandId: SupportCommandId
   mode: 'api' | 'manual'
   reasonIfManual?: 'write_disabled' | 'not_supported' | 'no_permission'
+  /** The user may switch between automatic and guided */
+  apiAvailable: boolean
+  /** API mode in test mode: support-system steps are only logged */
+  dryRun: boolean
   expectedExternalUpdatedAt: string | null
   unmet: SupportPrecondition[]
   usesCommitment: boolean
@@ -560,11 +567,20 @@ export interface SupportCommandOverrides {
   commitment?: { version: string; date?: string }
 }
 
+export type SupportCommandMode = 'api' | 'manual'
+
 export interface SupportCommandResult {
   results: Array<{ key: string; ok: boolean; skipped?: boolean; status?: string; error?: string }>
   next: SupportCommandId | null
+  mode: SupportCommandMode
+  dryRun: boolean
+  /** API mode: the ticket was reloaded and shows what was written */
+  verified: boolean
   case: SupportCaseListItem
 }
+
+/** 409 of an API command: the ticket changed in the support system since the preview */
+export interface SupportCommandConflict { updatedAt: string | null; status?: string; technicianName?: string }
 
 export interface SupportTemplateEntry {
   key: string

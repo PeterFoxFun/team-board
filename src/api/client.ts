@@ -17,7 +17,7 @@ import type {
   SupportSummaryResponse, SupportOverview, SupportCaseListItem, SupportCaseDetail, SupportCasePatch, SupportEvent,
   SupportConversation, SupportNote, SupportCaseLink, SupportLookupResult, SupportCaseType, SupportSyncResult,
   SupportMailOptions, SupportMailRequest, SupportMeetingStatus, SupportHandover, SupportMailPreview, SupportMailSendResult, SupportCommandAvailability, SupportCommandId,
-  SupportCommandOverrides, SupportCommandPreview, SupportCommandResult, SupportFindSupportResponse, SupportTemplatesResponse,
+  SupportCommandMode, SupportCommandOverrides, SupportCommandPreview, SupportCommandResult, SupportFindSupportResponse, SupportTemplatesResponse,
   SupportDiagnosis,
 } from '@/types'
 import { getStoredToken, getStoredTeamId } from '@/store/auth'
@@ -635,12 +635,14 @@ export const supportApi = {
   mailPreview:   (id: string, req: SupportMailRequest) => post<SupportMailPreview>(`/support/cases/${id}/mail/preview`, req),
   mailSend:      (id: string, req: SupportMailRequest) => post<SupportMailSendResult>(`/support/cases/${id}/mail/send`, req),
 
-  // Commands (guided mode until Phase 4)
+  // Commands (guided, or automatic via the team account when writing is enabled)
   commands:      (id: string) => get<SupportCommandAvailability[]>(`/support/cases/${id}/commands`),
-  commandPreview: (id: string, commandId: SupportCommandId, overrides: SupportCommandOverrides = {}) =>
-    post<SupportCommandPreview>(`/support/cases/${id}/commands/${commandId}/preview`, { overrides }),
-  commandExecute: (id: string, commandId: SupportCommandId, data: { confirmedSteps: string[]; overrides: SupportCommandOverrides; confirmPlaceholders?: boolean }) =>
-    post<SupportCommandResult>(`/support/cases/${id}/commands/${commandId}/execute`, { mode: 'manual', ...data }),
+  commandPreview: (id: string, commandId: SupportCommandId, overrides: SupportCommandOverrides = {}, mode?: SupportCommandMode) =>
+    post<SupportCommandPreview>(`/support/cases/${id}/commands/${commandId}/preview`, { overrides, ...(mode ? { mode } : {}) }),
+  commandExecute: (id: string, commandId: SupportCommandId, data: {
+    mode: SupportCommandMode; expectedExternalUpdatedAt: string | null; confirmedSteps: string[]; overrides: SupportCommandOverrides; confirmPlaceholders?: boolean
+  }) =>
+    post<SupportCommandResult>(`/support/cases/${id}/commands/${commandId}/execute`, data),
   findSupport:   (id: string, skillIds: string[]) =>
     get<SupportFindSupportResponse>(`/support/cases/${id}/find-support?skillIds=${skillIds.map(encodeURIComponent).join(',')}`),
 

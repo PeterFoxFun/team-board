@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Activity, AlertTriangle, ChevronDown, ChevronRight, ExternalLink, History, MoreHorizontal, Paperclip, Pencil, Trash2,
+  Activity, AlertTriangle, ChevronDown, ChevronRight, ExternalLink, FlaskConical, History, MoreHorizontal, Paperclip, Pencil, Trash2,
 } from 'lucide-react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -241,6 +241,7 @@ function EventRow({ event, caseType, fresh }: { event: SupportEvent; caseType: S
         {eventText(t, event, caseType)}
         <span className="text-slate-400 dark:text-slate-500"> · {actor}</span>
       </span>
+      {event.kind === 'command_executed' && event.data?.dryRun === true && <Badge variant="default" icon={<FlaskConical />} label={t('support.timeline.dryRun')} />}
       {fresh && <NewBadge />}
       <span className="shrink-0 text-slate-400 dark:text-slate-500" title={absolute(event.createdAt)}>{ago(t, event.createdAt)}</span>
     </li>

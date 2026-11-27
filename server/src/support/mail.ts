@@ -90,7 +90,7 @@ export function channelOptions(ctx: Pick<MailContext, 'c' | 'cfg'>): ChannelOpti
   const owner = ownershipOf(ctx.c, ctx.cfg)
   return [
     { channel: 'outlook', available: !!ctx.cfg.mail.sdpMailbox, ...(ctx.cfg.mail.sdpMailbox ? {} : { reason: 'no_sdp_mailbox' as const }) },
-    // Phase 4: API mode via adapter.sendReply; until then always guided
+    // Guided: sendReply is not verified for our SDP build (capability write.reply = false), see sdpAdapter.ts
     { channel: 'system', available: owner === 'team', guided: true, ...(owner === 'team' ? {} : { reason: 'not_team_owned' as const }) },
     { channel: 'internal', available: true },
   ]

@@ -3,7 +3,7 @@
 // Fixture times are anchored at _meta.anchor and shifted by (now − anchor) once per state,
 // so "2 hours ago" looks realistic on any day.
 import {
-  AdapterError, type AdapterCapabilities, type ConnectionTestResult, type ExternalConversation,
+  AdapterError, type AdapterCapabilities, type ConnectionTestResult, type ExternalConversation, type ExternalPerson,
   type ExternalRequestDetail, type ExternalRequestSummary, type QueueQuery, type SupportSystemAdapter,
 } from '../adapter'
 import { normalizeConversation, normalizeRequest } from '../sdp/sdpNormalize'
@@ -31,7 +31,11 @@ export interface MockState {
   azureWorkItems: MockAzureWorkItem[]
   /** sync_error_on: every call fails like a network error */
   failing: boolean
+  /** write_fault:<kind>:<mode> – fail = the write is rejected, ignore = accepted but not applied (post-check) */
+  writeFaults: Partial<Record<MockWriteKind, 'fail' | 'ignore'>>
 }
+
+export type MockWriteKind = 'setStatus' | 'assign' | 'setField'
 
 const ANCHOR_MS = Date.parse(specRequests._meta.anchor)
 const DEMO_URL = 'https://servicedesk.example.invalid' // .invalid never resolves – deep links in demo mode lead nowhere
@@ -69,10 +73,11 @@ function buildState(dataset: MockDataset, now: number): MockState {
     simulatedInbound: shiftTimes(specConversations.simulatedInbound as Record<string, Raw>, offsetMs),
     azureWorkItems: structuredClone(azure),
     failing: false,
+    writeFaults: {},
   }
 }
 
-// One in-memory state per team, so simulations and (Phase 4) writes survive between requests.
+// One in-memory state per team, so simulations and writes survive between requests.
 const states = new Map<string, MockState>()
 
 export function getMockState(teamId: string, dataset: MockDataset, now = Date.now()): MockState {
@@ -98,7 +103,8 @@ export class MockAdapter implements SupportSystemAdapter {
     conversations: true,
     conversationRecipients: true,
     firstTechnician: true,
-    write: { setStatus: false, assign: false, setField: false, reply: false }, // in-memory writes follow in Phase 4
+    // Writes change the in-memory state like the real system would. Replies stay guided, as in the SDP adapter.
+    write: { setStatus: true, assign: true, setField: true, reply: false },
   }
 
   constructor(private readonly state: MockState) {}
@@ -202,7 +208,46 @@ export class MockAdapter implements SupportSystemAdapter {
       .filter((r) => lower(r.fields[q.field]) === lower(q.value) && !closed.has(lower(r.status)))
       .slice(0, q.limit)
   }
+
+  // ─── Writes (in memory) ───
+  // Each write raises last_updated_time, so the conflict check of the next command sees it.
+
+  /** The raw request to change, after the simulated faults; null = "accepted but not applied" */
+  private writable(externalId: string, kind: MockWriteKind): Raw | null {
+    this.guard()
+    const fault = this.state.writeFaults[kind]
+    if (fault === 'fail') throw new AdapterError('error', `Write rejected (simulated: ${kind})`, 400)
+    const raw = this.state.requests.find((r) => String(r.id) === externalId)
+    if (!raw) throw new AdapterError('not_found', 'Request not found', 404)
+    return fault === 'ignore' ? null : raw
+  }
+
+  async setStatus(externalId: string, statusName: string): Promise<void> {
+    const raw = this.writable(externalId, 'setStatus')
+    if (!raw) return
+    raw.status = { id: `s-${slug(statusName)}`, name: statusName }
+    touch(raw, Date.now())
+  }
+
+  async assign(externalId: string, to: { groupName?: string; technician?: ExternalPerson }): Promise<void> {
+    const raw = this.writable(externalId, 'assign')
+    if (!raw) return
+    if (to.groupName) raw.group = { id: `g-${slug(to.groupName)}`, name: to.groupName }
+    if (to.technician) {
+      raw.technician = { id: `t-${slug(to.technician.email ?? to.technician.name)}`, name: to.technician.name, ...(to.technician.email ? { email_id: to.technician.email } : {}) }
+    }
+    touch(raw, Date.now())
+  }
+
+  async setField(externalId: string, fieldKey: string, value: string): Promise<void> {
+    const raw = this.writable(externalId, 'setField')
+    if (!raw) return
+    raw.udf_fields = { ...(isObj(raw.udf_fields) ? raw.udf_fields : {}), [fieldKey]: value }
+    touch(raw, Date.now())
+  }
 }
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 // ─── Simulation (dev only, POST /api/support/dev/simulate) ───────────────────
 // Changes the in-memory state like a real support system would; the next sync picks it up.
@@ -210,6 +255,7 @@ export class MockAdapter implements SupportSystemAdapter {
 export const SIMULATION_SCENARIOS = [
   'new_queue_request', 'inbound_reply:<displayId>', 'inquiry_mail:<displayId>', 'status_change:<displayId>:<status>',
   'reassign_away:<displayId>', 'marker_set:<displayId>:<field>=<value>', 'azure_create:<displayId>', 'azure_resolved:<workItemId>', 'sync_error_on', 'sync_error_off',
+  'write_fault:<setStatus|assign|setField>:<fail|ignore|off>',
 ]
 
 const DEV_ADDRESS = { name: 'Entwicklung Team Phoenix', email_id: 'entwicklung-phoenix@firma.ch' }
@@ -236,6 +282,17 @@ export function simulate(state: MockState, scenario: string, now = Date.now()): 
     case 'sync_error_off':
       state.failing = false
       return { ok: true, message: 'Support system reachable again' }
+
+    case 'write_fault': {
+      // Partial failures for API commands: fail = rejected, ignore = accepted but the ticket stays unchanged
+      const kinds: MockWriteKind[] = ['setStatus', 'assign', 'setField']
+      if (!kinds.includes(arg as MockWriteKind) || !['fail', 'ignore', 'off'].includes(arg2 ?? '')) {
+        return { ok: false, message: 'Usage: write_fault:<setStatus|assign|setField>:<fail|ignore|off>' }
+      }
+      if (arg2 === 'off') delete state.writeFaults[arg as MockWriteKind]
+      else state.writeFaults[arg as MockWriteKind] = arg2 as 'fail' | 'ignore'
+      return { ok: true, message: `Writes ${arg}: ${arg2}` }
+    }
 
     case 'new_queue_request': {
       const next = state.pending.shift()

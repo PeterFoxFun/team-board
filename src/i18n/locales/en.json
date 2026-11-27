@@ -2375,7 +2375,18 @@
         "token": "Authtoken of the team account",
         "tokenHint": "Stored encrypted and never shown.",
         "urlPattern": "Link pattern for tickets",
-        "urlPatternHint": "Placeholders {baseUrl} and {id}. Used for \"Open in SDP\"."
+        "urlPatternHint": "Placeholders {baseUrl} and {id}. Used for \"Open in SDP\".",
+        "write": {
+          "title": "Write actions",
+          "intro": "Whether commands set status, assignment and “fixed in version” in the support system themselves – via the team account.",
+          "enabled": "Write actions active",
+          "enabledHint": "Off: all commands run guided (you do the steps in the support system and tick them off). On: commands write automatically – only for users with the permission “Run commands automatically in ServiceDesk Plus” (admins always).",
+          "dryRun": "Test mode – log only",
+          "dryRunHint": "The board does not call the support system but logs what it would write (history: badge “Test mode”). Mails of the board are still sent.",
+          "guardrails": "Guard rails: before writing, the ticket is loaded fresh – if it changed since the preview, nothing is written. Steps run one after another and stop at the first error; afterwards the board reloads the ticket and checks the result, only then mails go out. Every step is logged, at most 30 automatic commands per person in 10 minutes. The board never writes notes; replies from the support system stay guided.",
+          "recommendation": "Recommendation: 1–2 sprints read only, then one week of test mode (check the log), then enable writing.",
+          "noPermissionForMe": "You yourself may not run automatic commands – for you they run guided."
+        }
       },
       "secret": {
         "stored": "Stored",
@@ -2428,7 +2439,9 @@
         "releaseNotesHint": "Alternative return target next to the first technician.",
         "releaseNotesMail": "Release notes team address",
         "dutyType": "Rotation type of the duty",
-        "dutyTypeHint": "Whoever holds this type in the rotation is on support duty."
+        "dutyTypeHint": "Whoever holds this type in the rotation is on support duty.",
+        "firstLevelGroup": "First-level group (return)",
+        "firstLevelGroupHint": "On “Return to first level” the ticket goes there together with the technician. Empty = the group stays unchanged."
       },
       "mail": {
         "fromName": "Sender name",
@@ -2850,7 +2863,8 @@
       "commitment_cleared": "Commitment removed",
       "commitment_communicated_detail": "Commitment {{version}} communicated to support",
       "commitment_date_moved_detail": "Commitment {{version}} moved: {{from}} → {{to}}",
-      "commitment_overdue": "Commitment {{version}} overdue"
+      "commitment_overdue": "Commitment {{version}} overdue",
+      "command_done_api": "Command “{{name}}” run automatically"
     },
     "timeline": {
       "title": "History",
@@ -2883,7 +2897,8 @@
       "viewInSdp": "View in SDP",
       "teamNote": "Team note",
       "deleteNoteTitle": "Delete note?",
-      "deleteNoteMessage": "The team note is deleted permanently."
+      "deleteNoteMessage": "The team note is deleted permanently.",
+      "dryRun": "Test mode"
     },
     "sdp": {
       "status": "Status",
@@ -3080,7 +3095,9 @@
       "mode": {
         "manual": "in the support system",
         "board": "by the board",
-        "local": "in the board"
+        "local": "in the board",
+        "api": "automatic",
+        "apiDryRun": "logged only"
       },
       "step": {
         "setField": "Set field “fixed in version”",
@@ -3111,7 +3128,10 @@
       "status": {
         "manual_confirmed": "confirmed",
         "sent": "sent",
-        "logged": "logged (test mode)"
+        "logged": "logged (test mode)",
+        "dry_run": "logged only (test mode)",
+        "written": "written",
+        "unclear": "unclear"
       },
       "error": {
         "preconditions": "Prerequisites are missing.",
@@ -3122,11 +3142,42 @@
         "step_failed": "A step failed – the command was stopped.",
         "mail_not_configured": "Mail is not set up.",
         "smtp_error": "Mail server error",
-        "failed": "The command could not be run."
+        "failed": "The command could not be run.",
+        "conflict": "The ticket changed in the meantime.",
+        "rate_limited": "Too many automatic commands – please try again in {{minutes}} min.",
+        "support_unreachable": "The support system is not reachable – nothing was changed.",
+        "mode_unavailable": "Automatic mode is no longer available – the preview was reloaded.",
+        "verify_mismatch": "Post-check: the ticket does not show the change – please check in the support system.",
+        "verify_unavailable": "Post-check not possible – please check in the support system.",
+        "unauthorized": "Access denied (authtoken of the team account).",
+        "not_found": "Ticket not found in the support system.",
+        "unreachable": "Support system not reachable.",
+        "tls": "Certificate error with the support system.",
+        "timeout": "Timeout – unclear whether it was written. Please check in the support system.",
+        "error": "Rejected by the support system.",
+        "invalid_mode": "Unknown mode.",
+        "expected_missing": "The preview is outdated – please reload."
       },
       "resultLane": "The ball is now with: {{lane}}",
       "continueWith": "Next: {{name}}",
-      "loadError": "The command could not be prepared."
+      "loadError": "The command could not be prepared.",
+      "modeLabel": "Mode",
+      "modeApi": "Automatic via team account",
+      "modeManual": "Guided",
+      "modeManualHint": "Guided: do the steps in the support system and tick them off here.",
+      "unchangedSince": "Ticket unchanged since {{time}}",
+      "dryRunHint": "Test mode: the steps in the support system are only logged, not executed. Do them yourself if needed (link and value are on every step).",
+      "conflict": "The ticket was changed in the support system in the meantime ({{details}}). Please reload and check the steps.",
+      "reload": "Reload",
+      "executeDryRun": "Run (test mode)",
+      "doneDryRun": "Command run in test mode",
+      "verifiedAfter": "Ticket reloaded: status {{status}}, technician {{technician}}.",
+      "dryRunResult": "Test mode: nothing was changed in the support system.",
+      "partialHint": "Steps already written stay in the support system. Check the ticket there and do the rest by hand.",
+      "manualReason": {
+        "not_supported": "The support system cannot do this automatically – please do it by hand.",
+        "not_configured": "Target not set (Settings → Team mapping) – please do it by hand."
+      }
     },
     "findSupport": {
       "title": "Find support",

@@ -23,7 +23,8 @@ export const DEFAULT_SETTINGS: SupportTeamSettings = {
   queue: { groupNames: [], teamAccount: { name: '', email: '' }, closedStatuses: ['Closed', 'Resolved', 'Geschlossen', 'Gelöst'] },
   statusMap: { waitingForDev: 'Warten auf Entwicklung', waitingForFeature: 'Warten auf Feature', open: 'Open' },
   fields: { fixedInVersion: '', softwareVersion: '', acutePriorities: ['Hoch', 'Kritisch', 'High', 'Urgent'] },
-  returnTargets: { releaseNotes: { groupName: '', technicianEmail: '', mailAddress: '' } },
+  // TODO(verify): whether SDP accepts a technician outside the ticket's current group (then firstLevel.groupName can stay empty)
+  returnTargets: { releaseNotes: { groupName: '', technicianEmail: '', mailAddress: '' }, firstLevel: { groupName: '' } },
   inquiryDetection: {
     conversationScan: { enabled: false, devAddresses: [], maxRequestsPerRun: 150, fetchDetails: false },
     marker: { enabled: false, field: '', value: '' },
@@ -93,7 +94,7 @@ export const DEMO_PRESET: DeepPartial<SupportTeamSettings> = {
     teamAccount: { name: 'Team Phoenix', email: 'team-phoenix@firma.ch' },
   },
   fields: { fixedInVersion: 'udf_sline_1234', softwareVersion: 'udf_sline_1201' },
-  returnTargets: { releaseNotes: { groupName: 'Release Notes', technicianEmail: '', mailAddress: 'release-notes@firma.ch' } },
+  returnTargets: { releaseNotes: { groupName: 'Release Notes', technicianEmail: '', mailAddress: 'release-notes@firma.ch' }, firstLevel: { groupName: '1st Level Support' } },
   inquiryDetection: { conversationScan: { enabled: true, devAddresses: ['entwicklung-phoenix@firma.ch'] } },
   mail: {
     fromAddress: 'team-phoenix@firma.ch',

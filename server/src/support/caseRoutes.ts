@@ -17,7 +17,7 @@ import {
 import { applyCommitmentInput, applyPrivateHotfixReady, caseFromInquiry, caseFromQueueItem, isTeamOwned, laneChange, type NewEvent } from './rules'
 import { canWriteSdp } from './routes'
 import { COMMANDS, commandApplies, getCommand, unmetPreconditions } from './commands'
-import { executeCommand, parseOverrides, previewCommand } from './commandService'
+import { executeCommand, parseMode, parseOverrides, previewCommand } from './commandService'
 import { loadMailContext, mailOptions, parseMailRequest, previewMail, sendCaseMail, type MailUser } from './mailService'
 import { kickNotifications } from './notifications'
 import { getDutyInfo } from './dutyService'
@@ -421,9 +421,9 @@ router.post('/:id/mail/send', async (req, res) => {
   res.status(r.error === 'mail_not_configured' ? 503 : 502).json({ error: 'Mail could not be sent', code: r.error, outboxId: r.outboxId })
 })
 
-// ─── Commands (guided mode; API mode follows in Phase 4) ─────────────────────
+// ─── Commands (guided or via API – the mode logic lives in commands.ts / commandService.ts) ───
 
-const commandEnv = (req: Request) => ({ writeEnabled: settings(req).connection.writeEnabled, canWrite: canWriteSdp(req) })
+const commandEnv = (req: Request) => ({ canWrite: canWriteSdp(req) })
 
 router.get('/:id/commands', (req, res) => {
   const c = caseOr404(req, res)
@@ -437,7 +437,7 @@ router.post('/:id/commands/:commandId/preview', async (req, res) => {
   if (!c) return
   const def = getCommand(req.params.commandId)
   if (!def) return res.status(404).json({ error: 'Unknown command', code: 'unknown_command' })
-  res.json(await previewCommand(req.teamId!, c, settings(req), mailUser(req), def, parseOverrides(req.body?.overrides), commandEnv(req)))
+  res.json(await previewCommand(req.teamId!, c, settings(req), mailUser(req), def, parseOverrides(req.body?.overrides), commandEnv(req), parseMode(req.body?.mode)))
 })
 
 router.post('/:id/commands/:commandId/execute', async (req, res) => {
@@ -445,15 +445,37 @@ router.post('/:id/commands/:commandId/execute', async (req, res) => {
   if (!c) return
   const def = getCommand(req.params.commandId)
   if (!def) return res.status(404).json({ error: 'Unknown command', code: 'unknown_command' })
-  if ((req.body?.mode ?? 'manual') !== 'manual') return res.status(422).json({ error: 'Only the guided mode is available', code: 'mode_unavailable' })
+  const mode = parseMode(req.body?.mode ?? 'manual')
+  if (!mode) return res.status(400).json({ error: 'Unknown mode', code: 'invalid_mode' })
+  const expected = req.body?.expectedExternalUpdatedAt
+  if (mode === 'api' && expected !== null && typeof expected !== 'string') {
+    return res.status(400).json({ error: 'expectedExternalUpdatedAt is required in API mode', code: 'expected_missing' })
+  }
   const cfg = settings(req)
   const confirmedSteps = Array.isArray(req.body?.confirmedSteps) ? (req.body.confirmedSteps as unknown[]).filter((x): x is string => typeof x === 'string') : []
   const r = await executeCommand(req.teamId!, c, cfg, mailUser(req), def, {
+    mode, expectedExternalUpdatedAt: typeof expected === 'string' ? expected : null,
     confirmedSteps, overrides: parseOverrides(req.body?.overrides), confirmPlaceholders: req.body?.confirmPlaceholders === true,
   }, commandEnv(req))
-  if (r.ok) return res.json({ results: r.results, next: r.next ?? null, case: decorateCases(req.teamId!, cfg, userId(req), [r.case])[0] })
-  if (r.code === 'step_failed') return res.status(502).json({ error: 'A step failed', code: r.code, results: r.results, case: decorateCases(req.teamId!, cfg, userId(req), [r.case])[0] })
-  res.status(422).json({ error: 'Command cannot be executed yet', code: r.code, detail: r.detail })
+  const decorated = (x: SupportCase) => decorateCases(req.teamId!, cfg, userId(req), [x])[0]
+  if (r.ok) {
+    return res.json({ results: r.results, next: r.next ?? null, mode: r.mode, dryRun: r.dryRun, verified: r.verified, case: decorated(r.case) })
+  }
+  switch (r.code) {
+    case 'step_failed':
+      return res.status(502).json({ error: 'A step failed', code: r.code, results: r.results, mode: r.mode, dryRun: r.dryRun, verified: false, case: decorated(r.case) })
+    case 'conflict':
+      return res.status(409).json({ error: 'The ticket changed since the preview', code: r.code, conflict: r.conflict, case: decorated(r.case) })
+    case 'rate_limited':
+      res.setHeader('Retry-After', String(r.retryAfterSec))
+      return res.status(429).json({ error: 'Too many automatic commands', code: r.code, retryAfterSec: r.retryAfterSec })
+    case 'support_unreachable':
+      return res.status(502).json({ error: 'Support system not reachable', code: r.code, detail: r.error })
+    case 'mode_unavailable':
+      return res.status(422).json({ error: 'Automatic mode is not available', code: r.code, reason: r.reason ?? null })
+    default:
+      return res.status(422).json({ error: 'Command cannot be executed yet', code: r.code, detail: r.detail })
+  }
 })
 
 // ─── Find support (skills of the team) ───────────────────────────────────────

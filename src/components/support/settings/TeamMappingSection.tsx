@@ -81,6 +81,10 @@ export default function TeamMappingSection({ draft, update, disabled }: Props) {
           <input id="st-rn-mail" type="email" className="form-input" disabled={disabled} value={draft.returnTargets.releaseNotes.mailAddress}
             onChange={(e) => update((d) => { d.returnTargets.releaseNotes.mailAddress = e.target.value.trim() })} />
         </Field>
+        <Field label={t(`${k}.firstLevelGroup`)} htmlFor="st-fl-group" hint={t(`${k}.firstLevelGroupHint`)}>
+          <input id="st-fl-group" className="form-input" disabled={disabled} value={draft.returnTargets.firstLevel.groupName} placeholder="1st Level Support"
+            onChange={(e) => update((d) => { d.returnTargets.firstLevel.groupName = e.target.value })} />
+        </Field>
         <Field label={t(`${k}.dutyType`)} htmlFor="st-duty" hint={t(`${k}.dutyTypeHint`)}>
           <Select id="st-duty" disabled={disabled} value={draft.dutyResponsibilityTypeName}
             onChange={(e) => update((d) => { d.dutyResponsibilityTypeName = e.target.value })}>

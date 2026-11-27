@@ -612,6 +612,11 @@ export function insertOutbox(teamId: string, row: Omit<OutboxRow, 'id' | 'create
   return { ...row, id, createdAt: now }
 }
 
+/** Later verdict on a step (post-check of an API command: written, but the ticket does not show it) */
+export function setOutboxStatus(teamId: string, id: string, status: OutboxStatus, error?: string): void {
+  dbRun('UPDATE support_outbox SET status = ?, error = ? WHERE id = ? AND teamId = ?', [status, error ?? null, id, teamId])
+}
+
 export function listOutbox(teamId: string, caseId: string): OutboxRow[] {
   return dbAll<Row>('SELECT * FROM support_outbox WHERE teamId = ? AND caseId = ? ORDER BY createdAt DESC', [teamId, caseId]).map((r) => ({
     id: String(r.id), caseId: str(r.caseId), kind: r.kind as OutboxKind, status: r.status as OutboxStatus, commandId: str(r.commandId),

@@ -149,7 +149,7 @@ export function eventText(t: TFunction, e: Pick<SupportEvent, 'kind' | 'data' | 
       return `${t('support.events.mail_sent_detail', { from: str(d.from), to, channel: t(`support.reply.channel.${str(d.channel) || 'outlook'}`) })}${tpl}${status}`
     }
     case 'command_executed':
-      return t(d.ok === false ? 'support.events.command_failed' : 'support.events.command_done', { name: t(`support.command.name.${str(d.commandId)}`) })
+      return t(d.ok === false ? 'support.events.command_failed' : d.mode === 'api' && !d.dryRun ? 'support.events.command_done_api' : 'support.events.command_done', { name: t(`support.command.name.${str(d.commandId)}`) })
     case 'commitment_set':
       return d.version ? t('support.events.commitment_set_detail', { version: str(d.version), date: d.date ? dayMonth(String(d.date)) : '–' }) : t('support.events.commitment_cleared')
     case 'commitment_communicated':

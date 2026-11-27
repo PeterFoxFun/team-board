@@ -420,12 +420,37 @@ export async function detectForCase(teamId: string, c: SupportCase, cfg: Support
   return detectWorkItems(teamId, [c], provider, { cfg, now: new Date().toISOString() })
 }
 
-/** Refreshes one case from the support system (detail page "Refresh") */
-export async function refreshCase(teamId: string, c: SupportCase, cfg: SupportTeamSettings): Promise<SupportCase> {
-  const adapter = createAdapter(teamId, cfg, { sdpToken: readSecret(teamId, 'sdpToken') })
+export interface RefreshOptions {
+  /** Adapter of a running command (one client → one throttle) */
+  adapter?: SupportSystemAdapter
+  /** Post-check of an API command: the board caused the change itself */
+  causedBy?: { commandId: string; actorName: string; userId?: string }
+}
+
+/** Changes the board wrote itself are the user's (not "external"), and "left the team" is not reported */
+function ownChange(res: RuleResult, by: NonNullable<RefreshOptions['causedBy']>): RuleResult {
+  return {
+    patch: res.patch,
+    events: res.events
+      .filter((e) => e.kind !== 'left_team_queue')
+      .map((e) => (e.kind === 'external_status_changed' || e.kind === 'external_assignee_changed'
+        ? { ...e, actorType: 'user' as const, actorName: by.actorName, userId: by.userId, data: { ...e.data, commandId: by.commandId } }
+        : e)),
+  }
+}
+
+/** Refreshes one case from the support system and also returns the fresh request (post-check of commands) */
+export async function refreshCaseDetailed(teamId: string, c: SupportCase, cfg: SupportTeamSettings, opts: RefreshOptions = {}): Promise<{ case: SupportCase; fresh: ExternalRequestDetail }> {
+  const adapter = opts.adapter ?? createAdapter(teamId, cfg, { sdpToken: readSecret(teamId, 'sdpToken') })
   const ctx: RuleContext = { cfg, now: new Date().toISOString() }
   const fresh = await adapter.getRequest(c.externalId)
-  const updated = persist(teamId, c, applyExternalUpdate(c, fresh, ctx), ctx.now)
-  return checkConversations(teamId, updated, adapter, ctx, ctx.now)
+  const res = applyExternalUpdate(c, fresh, ctx)
+  const updated = persist(teamId, c, opts.causedBy ? ownChange(res, opts.causedBy) : res, ctx.now)
+  return { case: await checkConversations(teamId, updated, adapter, ctx, ctx.now), fresh }
+}
+
+/** Refreshes one case from the support system (detail page "Refresh", command preview) */
+export async function refreshCase(teamId: string, c: SupportCase, cfg: SupportTeamSettings, opts: RefreshOptions = {}): Promise<SupportCase> {
+  return (await refreshCaseDetailed(teamId, c, cfg, opts)).case
 }
 

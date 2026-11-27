@@ -338,7 +338,8 @@ function Banners({ settings, summary, isAdmin, canWrite, onRetry, retrying, onCh
   const syncError = summary?.sync.error ? summary.sync : null
   const noDuty = summary && !summary.duty.current
   const isMock = settings.config.connection.kind === 'mock'
-  const dryRun = !isMock && settings.config.connection.writeEnabled && settings.config.connection.dryRun
+  // Test mode also with demo data: the mock writes to its in-memory tickets like a real system would
+  const dryRun = settings.config.connection.writeEnabled && settings.config.connection.dryRun
 
   return (
     <div className="space-y-3 empty:hidden">

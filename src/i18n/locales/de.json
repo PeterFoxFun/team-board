@@ -2375,7 +2375,18 @@
         "token": "Authtoken des Team-Accounts",
         "tokenHint": "Wird verschlüsselt gespeichert und nie angezeigt.",
         "urlPattern": "Link-Muster für Tickets",
-        "urlPatternHint": "Platzhalter {baseUrl} und {id}. Wird für „In SDP öffnen“ verwendet."
+        "urlPatternHint": "Platzhalter {baseUrl} und {id}. Wird für „In SDP öffnen“ verwendet.",
+        "write": {
+          "title": "Schreibaktionen",
+          "intro": "Ob Befehle Status, Zuweisung und „Gefixt ab Version“ selbst im Support-System setzen – über den Team-Account.",
+          "enabled": "Schreibaktionen aktiv",
+          "enabledHint": "Aus: Alle Befehle laufen geführt (du erledigst die Schritte im Support-System und hakst sie ab). An: Befehle schreiben automatisch – nur für Benutzer mit dem Recht „Befehle automatisch in ServiceDesk Plus ausführen“ (Admins immer).",
+          "dryRun": "Testmodus – nur protokollieren",
+          "dryRunHint": "Das Board ruft das Support-System nicht auf, sondern protokolliert, was es schreiben würde (Verlauf: Badge „Testmodus“). Mails des Boards gehen weiterhin raus.",
+          "guardrails": "Leitplanken: Vor dem Schreiben wird das Ticket frisch geladen – hat es sich seit der Vorschau geändert, wird nichts geschrieben. Die Schritte laufen nacheinander und stoppen beim ersten Fehler; danach lädt das Board das Ticket erneut und prüft das Ergebnis, erst dann gehen Mails raus. Jeder Schritt wird protokolliert, höchstens 30 automatische Befehle pro Person in 10 Minuten. Notizen schreibt das Board nie, Antworten aus dem Support-System bleiben geführt.",
+          "recommendation": "Empfehlung: 1–2 Sprints nur lesen, dann eine Woche Testmodus (Protokoll prüfen), dann Schreiben aktivieren.",
+          "noPermissionForMe": "Du selbst hast kein Recht für automatische Befehle – bei dir laufen sie geführt."
+        }
       },
       "secret": {
         "stored": "Gespeichert",
@@ -2428,7 +2439,9 @@
         "releaseNotesHint": "Alternatives Rückgabe-Ziel neben der Erstaufnahme.",
         "releaseNotesMail": "Adresse Release-Notes-Team",
         "dutyType": "Rotations-Typ des Dienstes",
-        "dutyTypeHint": "Wer diesen Typ in der Rotation hat, ist im Support-Dienst."
+        "dutyTypeHint": "Wer diesen Typ in der Rotation hat, ist im Support-Dienst.",
+        "firstLevelGroup": "Gruppe der Erstaufnahme (Rückgabe)",
+        "firstLevelGroupHint": "Dorthin geht das Ticket bei „Rückgabe an Erstaufnahme“ zusammen mit dem Techniker. Leer = Gruppe bleibt unverändert."
       },
       "mail": {
         "fromName": "Absender-Name",
@@ -2850,7 +2863,8 @@
       "commitment_cleared": "Zusage entfernt",
       "commitment_communicated_detail": "Zusage {{version}} an den Support mitgeteilt",
       "commitment_date_moved_detail": "Zusage {{version}} verschoben: {{from}} → {{to}}",
-      "commitment_overdue": "Zusage {{version}} überfällig"
+      "commitment_overdue": "Zusage {{version}} überfällig",
+      "command_done_api": "Befehl „{{name}}“ automatisch ausgeführt"
     },
     "timeline": {
       "title": "Verlauf",
@@ -2883,7 +2897,8 @@
       "viewInSdp": "In SDP ansehen",
       "teamNote": "Team-Notiz",
       "deleteNoteTitle": "Notiz löschen?",
-      "deleteNoteMessage": "Die Team-Notiz wird endgültig gelöscht."
+      "deleteNoteMessage": "Die Team-Notiz wird endgültig gelöscht.",
+      "dryRun": "Testmodus"
     },
     "sdp": {
       "status": "Status",
@@ -3080,7 +3095,9 @@
       "mode": {
         "manual": "im Support-System",
         "board": "durch das Board",
-        "local": "im Board"
+        "local": "im Board",
+        "api": "automatisch",
+        "apiDryRun": "nur protokolliert"
       },
       "step": {
         "setField": "Feld „Gefixt ab Version“ setzen",
@@ -3111,7 +3128,10 @@
       "status": {
         "manual_confirmed": "bestätigt",
         "sent": "gesendet",
-        "logged": "protokolliert (Testbetrieb)"
+        "logged": "protokolliert (Testbetrieb)",
+        "dry_run": "nur protokolliert (Testmodus)",
+        "written": "geschrieben",
+        "unclear": "unklar"
       },
       "error": {
         "preconditions": "Voraussetzungen fehlen.",
@@ -3122,11 +3142,42 @@
         "step_failed": "Ein Schritt ist fehlgeschlagen – der Befehl wurde abgebrochen.",
         "mail_not_configured": "Mailversand ist nicht eingerichtet.",
         "smtp_error": "Mailserver-Fehler",
-        "failed": "Befehl konnte nicht ausgeführt werden."
+        "failed": "Befehl konnte nicht ausgeführt werden.",
+        "conflict": "Das Ticket wurde inzwischen geändert.",
+        "rate_limited": "Zu viele automatische Befehle – bitte in {{minutes}} Min. erneut versuchen.",
+        "support_unreachable": "Das Support-System ist nicht erreichbar – es wurde nichts geändert.",
+        "mode_unavailable": "Automatisch ist nicht mehr möglich – die Vorschau wurde neu geladen.",
+        "verify_mismatch": "Nachkontrolle: Das Ticket zeigt die Änderung nicht – bitte im Support-System prüfen.",
+        "verify_unavailable": "Nachkontrolle nicht möglich – bitte im Support-System prüfen.",
+        "unauthorized": "Zugang abgelehnt (Authtoken des Team-Accounts).",
+        "not_found": "Ticket im Support-System nicht gefunden.",
+        "unreachable": "Support-System nicht erreichbar.",
+        "tls": "Zertifikatsfehler beim Support-System.",
+        "timeout": "Zeitüberschreitung – unklar, ob geschrieben wurde. Bitte im Support-System prüfen.",
+        "error": "Vom Support-System abgelehnt.",
+        "invalid_mode": "Unbekannter Modus.",
+        "expected_missing": "Die Vorschau ist veraltet – bitte neu laden."
       },
       "resultLane": "Ball liegt jetzt bei: {{lane}}",
       "continueWith": "Weiter: {{name}}",
-      "loadError": "Befehl konnte nicht vorbereitet werden."
+      "loadError": "Befehl konnte nicht vorbereitet werden.",
+      "modeLabel": "Modus",
+      "modeApi": "Automatisch über Team-Account",
+      "modeManual": "Geführt",
+      "modeManualHint": "Geführt: Erledige die Schritte im Support-System und hake sie hier ab.",
+      "unchangedSince": "Ticket unverändert seit {{time}}",
+      "dryRunHint": "Testmodus: Die Schritte im Support-System werden nur protokolliert, nicht ausgeführt. Erledige sie bei Bedarf selbst (Link und Wert stehen an jedem Schritt).",
+      "conflict": "Das Ticket wurde inzwischen im Support-System geändert ({{details}}). Bitte neu laden und die Schritte prüfen.",
+      "reload": "Neu laden",
+      "executeDryRun": "Ausführen (Testmodus)",
+      "doneDryRun": "Befehl im Testmodus ausgeführt",
+      "verifiedAfter": "Ticket neu geladen: Status {{status}}, Techniker {{technician}}.",
+      "dryRunResult": "Testmodus: Im Support-System wurde nichts geändert.",
+      "partialHint": "Bereits geschriebene Schritte bleiben im Support-System bestehen. Prüfe das Ticket dort und erledige den Rest von Hand.",
+      "manualReason": {
+        "not_supported": "Kann das Support-System nicht automatisch – bitte von Hand erledigen.",
+        "not_configured": "Ziel nicht eingestellt (Einstellungen → Team-Zuordnung) – bitte von Hand erledigen."
+      }
     },
     "findSupport": {
       "title": "Unterstützung finden",

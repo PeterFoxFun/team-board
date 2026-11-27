@@ -1,0 +1,111 @@
+{
+  "_meta": {
+    "note": "Example responses of the ServiceDesk Plus REST API v3 for write calls, in the shape of the public v3 documentation. Fictional data only. TODO(verify): record the responses of our own build (Admin → Developer Space → API) and replace these – especially response_status as array vs. object and the error messages.",
+    "recordedAgainst": "documentation shape, not a real instance"
+  },
+  "putStatusOk": {
+    "status": 200,
+    "body": {
+      "request": {
+        "id": "12177",
+        "display_id": "12177",
+        "subject": "Archivierung: Metadaten gehen beim Import verloren",
+        "status": { "id": "2", "name": "Open" },
+        "group": { "id": "301", "name": "Entwicklung Team Phoenix" },
+        "technician": { "id": "9001", "name": "Team Phoenix", "email_id": "team-phoenix@firma.ch" },
+        "last_updated_time": { "display_value": "Nov 27, 2026 10:31 AM", "value": "1795771860000" }
+      },
+      "response_status": { "status_code": 2000, "status": "success" }
+    }
+  },
+  "putFieldOk": {
+    "status": 200,
+    "body": {
+      "request": {
+        "id": "12177",
+        "udf_fields": { "udf_sline_1201": "12.2.4", "udf_sline_1234": "12.2.6" },
+        "last_updated_time": { "display_value": "Nov 27, 2026 10:31 AM", "value": "1795771860000" }
+      },
+      "response_status": { "status_code": 2000, "status": "success" }
+    }
+  },
+  "assignOk": {
+    "status": 200,
+    "body": {
+      "response_status": [{ "status_code": 2000, "status": "success" }]
+    }
+  },
+  "invalidStatus": {
+    "status": 400,
+    "body": {
+      "response_status": {
+        "status_code": 4000,
+        "messages": [{ "status_code": 4001, "field": "status", "type": "failed", "message": "Invalid value provided for status" }],
+        "status": "failed"
+      }
+    }
+  },
+  "unknownTechnician": {
+    "status": 400,
+    "body": {
+      "response_status": {
+        "status_code": 4000,
+        "messages": [{ "status_code": 4001, "field": "technician", "type": "failed", "message": "Technician not associated with the group" }],
+        "status": "failed"
+      }
+    }
+  },
+  "http200Failure": {
+    "status": 200,
+    "body": {
+      "response_status": [{
+        "status_code": 4000,
+        "messages": [{ "status_code": 4007, "type": "failed", "message": "Request is closed and cannot be edited" }],
+        "status": "failed"
+      }]
+    }
+  },
+  "unauthorized": {
+    "status": 401,
+    "body": {
+      "response_status": {
+        "status_code": 4000,
+        "messages": [{ "status_code": 4002, "type": "failed", "message": "UNAUTHORISED" }],
+        "status": "failed"
+      }
+    }
+  },
+  "rateLimited": {
+    "status": 429,
+    "body": {
+      "response_status": {
+        "status_code": 4000,
+        "messages": [{ "status_code": 4029, "type": "failed", "message": "Too many requests" }],
+        "status": "failed"
+      }
+    }
+  },
+  "serverError": {
+    "status": 500,
+    "body": { "response_status": { "status_code": 5000, "status": "failed" } }
+  },
+  "getAfterReturn": {
+    "status": 200,
+    "body": {
+      "request": {
+        "id": "12177",
+        "display_id": "12177",
+        "subject": "Archivierung: Metadaten gehen beim Import verloren",
+        "status": { "id": "2", "name": "Open" },
+        "priority": { "id": "p-normal", "name": "Normal" },
+        "group": { "id": "101", "name": "1st Level Support" },
+        "technician": { "id": "2001", "name": "Nina Weber", "email_id": "nina.weber@firma.ch" },
+        "created_time": { "display_value": "Nov 11, 2026 08:00 AM", "value": "1794380400000" },
+        "last_updated_time": { "display_value": "Nov 27, 2026 10:31 AM", "value": "1795771860000" },
+        "has_attachments": false,
+        "udf_fields": { "udf_sline_1201": "12.2.4", "udf_sline_1234": "12.2.6" }
+      },
+      "response_status": { "status_code": 2000, "status": "success" }
+    }
+  }
+}

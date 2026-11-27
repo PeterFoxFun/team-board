@@ -1,10 +1,13 @@
-// ServiceDesk Plus (on-prem, REST v3) adapter – read part (Phase 0/1).
+// ServiceDesk Plus (on-prem, REST v3) adapter.
 // All ⚠ details from 05_INTEGRATIONEN.md are configurable or tolerant and marked with TODO(verify).
-// Writing (setStatus/assign/setField/sendReply) follows in Phase 4; capabilities say "no" until then.
 // Phase 2: diagnose() and listByField() (marker source). The inquiry scan stays off until the diagnosis
 // shows that conversations carry recipients (capabilities.conversationRecipients).
+// Phase 4: setStatus/assign/setField – only called by the commands (commandService.ts) when writeEnabled
+// is on and dryRun off. sendReply is NOT implemented: the endpoint differs per build (v3 notifications vs.
+// v1 REPLY_REQUEST) and is unverified → capability reply = false, mails "from the system" stay guided.
+// Notes are never written (support's rule: e-mail only).
 import {
-  AdapterError, type AdapterCapabilities, type ConnectionTestResult, type ExternalConversation,
+  AdapterError, type AdapterCapabilities, type ConnectionTestResult, type ExternalConversation, type ExternalPerson,
   type ExternalRequestDetail, type ExternalRequestSummary, type QueueQuery, type SupportSystemAdapter,
 } from '../adapter'
 import { SdpClient, type SdpClientOptions } from './sdpClient'
@@ -33,7 +36,8 @@ export class SdpAdapter implements SupportSystemAdapter {
     conversations: true,             // TODO(verify): fields of /conversations in our build (A9)
     conversationRecipients: false,   // TODO(verify): does the list deliver to/cc? Enable after diagnosis (A9)
     firstTechnician: false,          // TODO(verify): history API / created_by (A12)
-    write: { setStatus: false, assign: false, setField: false, reply: false },
+    // TODO(verify): reply via v3 POST /requests/{id}/notifications or v1 REPLY_REQUEST – until verified: guided
+    write: { setStatus: true, assign: true, setField: true, reply: false },
   }
 
   private client: SdpClient
@@ -163,6 +167,32 @@ export class SdpAdapter implements SupportSystemAdapter {
     const { rows } = await this.listPage([{ field: `udf_fields.${q.field}`, condition: 'is', value: q.value }], 1, { row_count: Math.min(q.limit, PAGE_SIZE) })
     const closed = new Set((q.closedStatuses ?? []).map((s) => s.toLowerCase()))
     return rows.map((raw) => normalizeRequest(raw)).filter((r) => !r.status || !closed.has(r.status.toLowerCase()))
+  }
+
+  // ─── Writes (Phase 4) ───
+  // Responses are only checked for response_status (sdpClient); whether the change really arrived is
+  // decided by the post-check in commandService.ts (fresh GET + comparison), not by the PUT response.
+
+  async setStatus(externalId: string, statusName: string): Promise<void> {
+    // TODO(verify): status by name accepted, or does our build need { id } (then resolve via GET /statuses)
+    await this.client.put(`/requests/${encodeURIComponent(externalId)}`, { request: { status: { name: statusName } } })
+  }
+
+  async setField(externalId: string, fieldKey: string, value: string): Promise<void> {
+    // The key comes from the settings; it must look like a field key, never like a path or JSON
+    if (!/^[A-Za-z0-9_.-]{1,80}$/.test(fieldKey)) throw new AdapterError('error', 'Invalid field key in the settings')
+    // TODO(verify): UDF keys of our instance (udf_sline_…) and whether pick-list fields expect { name: … }
+    await this.client.put(`/requests/${encodeURIComponent(externalId)}`, { request: { udf_fields: { [fieldKey]: value } } })
+  }
+
+  async assign(externalId: string, to: { groupName?: string; technician?: ExternalPerson }): Promise<void> {
+    const request: Raw = {}
+    if (to.groupName) request.group = { name: to.groupName }
+    // TODO(verify): technician by email_id, name or id; whether a technician outside the target group is accepted
+    if (to.technician) request.technician = to.technician.email ? { email_id: to.technician.email } : { name: to.technician.name }
+    if (Object.keys(request).length === 0) throw new AdapterError('error', 'Nothing to assign')
+    // TODO(verify): PUT /requests/{id}/assign exists in our build (else PUT /requests/{id} with group/technician)
+    await this.client.put(`/requests/${encodeURIComponent(externalId)}/assign`, { request })
   }
 
   async testConnection(q: QueueQuery): Promise<ConnectionTestResult> {

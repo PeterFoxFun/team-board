@@ -1,9 +1,12 @@
 // Minimal ServiceDesk Plus v3 REST client.
-// - Read-only in this phase (GET). Write methods follow in Phase 4 behind writeEnabled/dryRun.
-// - Throttled (maxRequestsPerSecond), timeout, retry with backoff on 429/5xx/network (pattern of azureClient.ts).
+// - GET with input_data as query parameter; PUT (Phase 4, only reached through the commands behind
+//   writeEnabled/dryRun) with Content-Type application/x-www-form-urlencoded and body input_data=<JSON>.
+// - Throttled (maxRequestsPerSecond), timeout, retry with backoff (pattern of azureClient.ts):
+//   reads on 429/5xx/transient network errors; writes only when the request certainly did not arrive
+//   (429, connection refused, DNS) – a retried write after a timeout or 5xx could apply twice.
 // - Errors are converted into AdapterError with a safe message: axios errors carry the request config
 //   including the authtoken header, so they are never logged or passed on as they are.
-import axios, { type AxiosError, type AxiosInstance } from 'axios'
+import axios, { type AxiosAdapter, type AxiosError, type AxiosInstance } from 'axios'
 import { AdapterError } from '../adapter'
 
 export interface SdpClientOptions {
@@ -12,11 +15,15 @@ export interface SdpClientOptions {
   token: string
   timeoutMs: number
   maxRequestsPerSecond: number
+  /** Tests only: replaces the HTTP layer (replays recorded responses) */
+  transport?: AxiosAdapter
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 const MAX_ATTEMPTS = 4
 const TRANSIENT_CODES = new Set(['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'ECONNABORTED', 'EPIPE', 'EAI_AGAIN', 'ERR_NETWORK'])
+/** Network errors where the request never reached the server – safe to retry for writes */
+const NOT_SENT_CODES = new Set(['ECONNREFUSED', 'EAI_AGAIN'])
 
 type Raw = Record<string, unknown>
 
@@ -48,6 +55,7 @@ export class SdpClient {
         authtoken: opts.token,
         Accept: 'application/vnd.manageengine.sdp.v3+json',
       },
+      ...(opts.transport ? { adapter: opts.transport } : {}),
     })
   }
 
@@ -61,14 +69,28 @@ export class SdpClient {
   }
 
   /** GET with optional input_data (URL-encoded JSON, as SDP v3 expects) */
-  async get<T = Raw>(path: string, inputData?: unknown): Promise<T> {
+  get<T = Raw>(path: string, inputData?: unknown): Promise<T> {
+    return this.send<T>('get', path, inputData)
+  }
+
+  /** PUT with input_data as form body (SDP v3 write convention) */
+  put<T = Raw>(path: string, inputData: unknown): Promise<T> {
+    return this.send<T>('put', path, inputData)
+  }
+
+  private async send<T>(method: 'get' | 'put', path: string, inputData?: unknown): Promise<T> {
+    const write = method !== 'get'
     for (let attempt = 1; ; attempt++) {
       await this.throttle()
       try {
         this.requests++
-        const res = await this.http.get<T>(path, {
-          params: inputData !== undefined ? { input_data: JSON.stringify(inputData) } : undefined,
-        })
+        const res = write
+          ? await this.http.put<T>(path, new URLSearchParams({ input_data: JSON.stringify(inputData) }).toString(), {
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            })
+          : await this.http.get<T>(path, {
+              params: inputData !== undefined ? { input_data: JSON.stringify(inputData) } : undefined,
+            })
         // TODO(verify): some builds answer HTTP 200 with status_code ≠ 2000 in response_status
         const { statusCode, message } = responseMessage(res.data)
         if (statusCode !== undefined && statusCode !== 2000) {
@@ -79,8 +101,11 @@ export class SdpClient {
         if (err instanceof AdapterError) throw err
         const e = err as AxiosError
         const status = e.response?.status
-        // Network errors are retried only when they can be transient (not DNS or certificate problems)
-        const retryable = status ? status === 429 || status >= 500 : TRANSIENT_CODES.has(e.code ?? '')
+        // Network errors are retried only when they can be transient (not DNS or certificate problems);
+        // writes only when the server certainly did not process them
+        const retryable = write
+          ? (status ? status === 429 : NOT_SENT_CODES.has(e.code ?? ''))
+          : (status ? status === 429 || status >= 500 : TRANSIENT_CODES.has(e.code ?? ''))
         if (!retryable || attempt >= MAX_ATTEMPTS) throw toAdapterError(e)
         const retryAfter = Number(e.response?.headers?.['retry-after'])
         await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : Math.min(10_000, 500 * 2 ** attempt))
