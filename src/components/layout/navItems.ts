@@ -1,16 +1,19 @@
 import {
   LayoutDashboard, Users, Star, Zap, RefreshCw, MessageSquare,
-  HeartPulse, Activity, Eye, Trophy, Settings, Bug, CalendarClock, Map, Ticket,
+  HeartPulse, Activity, Eye, Trophy, Settings, Bug, CalendarClock, Map, Ticket, Headset,
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/store/auth'
+import { useSupportStore } from '@/store/support'
 
 export interface NavItem {
   to: string
   icon: LucideIcon
   label: string
   page: string
+  /** Optional counter shown as a pill (collapsed sidebar: dot) */
+  badge?: number
 }
 
 export interface NavGroup {
@@ -23,12 +26,14 @@ export function useNavGroups(): NavGroup[] {
   const { t } = useTranslation()
   const user      = useAuthStore((s) => s.user)
   const isAllowed = useAuthStore((s) => s.isAllowed)
+  const supportBadge = useSupportStore((s) => s.newForMe)
 
   const groups: NavGroup[] = [
     {
       label: t('nav.groups.overview'),
       items: [
         { to: '/dashboard',     icon: LayoutDashboard, label: t('nav.dashboard'),      page: 'dashboard' },
+        { to: '/support',       icon: Headset,         label: t('nav.support'),        page: 'support', badge: supportBadge },
         { to: '/team',          icon: Users,           label: t('nav.team'),           page: 'team' },
         { to: '/kompetenzen',   icon: Star,            label: t('nav.competencies'),   page: 'kompetenzen' },
       ],

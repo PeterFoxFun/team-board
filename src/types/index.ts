@@ -448,3 +448,6 @@ export interface PulseCheck {
   responseCount: number
   averageRatings: number[]
 }
+
+// ─── Support cockpit ──────────────────────────────────────────────────────────
+export * from './support'

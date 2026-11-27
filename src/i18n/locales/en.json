@@ -1,6 +1,7 @@
 {
   "nav": {
     "dashboard": "Dashboard",
+    "support": "Support duty",
     "team": "Team",
     "competencies": "Competencies",
     "sprints": "Sprints",
@@ -1212,7 +1213,8 @@
       },
       "emptyTitle": "No permission groups",
       "modalHint": "Define which pages members of this group can see and edit.",
-      "azureRankingReportLabel": "↳ Create annual reports"
+      "azureRankingReportLabel": "↳ Create annual reports",
+      "supportSdpWriteLabel": "↳ Run commands automatically in ServiceDesk Plus"
     },
     "ticketCategories": {
       "new": "New Category",
@@ -2172,5 +2174,223 @@
     },
     "uncategorised": "Other competencies",
     "buttonHint": "Create a PDF annual report for this person"
+  },
+  "support": {
+    "title": "Support duty",
+    "subtitle": "Workspace for the rotating support duty",
+    "loadError": "The support cockpit could not be loaded.",
+    "header": {
+      "systemDemo": "Demo data · fictional Team Phoenix",
+      "systemSdp": "ServiceDesk Plus · {{host}}",
+      "dutyLink": "Link to duty",
+      "dutyLinkHint": "Copies the link to the public dashboard – everyone can see there who is on duty.",
+      "dutyLinkCopied": "Link to the public dashboard copied",
+      "copyFailed": "Copying is not possible",
+      "settings": "Settings"
+    },
+    "tabs": {
+      "label": "Areas of the support cockpit",
+      "overview": "Overview",
+      "cases": "Cases",
+      "meeting": "Meeting",
+      "handover": "Handover",
+      "releases": "Releases"
+    },
+    "banner": {
+      "demo": "Demo mode – fictional tickets, no connection to ServiceDesk Plus and no real mails.",
+      "connectReal": "Set up connection"
+    },
+    "empty": {
+      "overview": {
+        "title": "No cases in the board yet",
+        "description": "As soon as synchronisation runs, this shows what you need to do now."
+      },
+      "cases": {
+        "title": "No cases yet",
+        "description": "Board and list fill up with the first synchronisation."
+      },
+      "meeting": {
+        "title": "Support meeting",
+        "description": "The preparation is built automatically from the cases since the last meeting."
+      },
+      "handover": {
+        "title": "Handover",
+        "description": "The handover is built live from the state of the board – nothing to maintain."
+      },
+      "releases": {
+        "title": "Release calendar",
+        "description": "Maintain versions and dates that commitments refer to."
+      }
+    },
+    "setup": {
+      "emptyTitle": "Set up the support cockpit",
+      "emptyAdmin": "Connect ServiceDesk Plus or have a look at the cockpit with fictional demo data first.",
+      "emptyUser": "An admin sets up the connection to the support system. After that you will find all cases of the support duty here.",
+      "demo": "View demo",
+      "start": "Set up",
+      "demoApplied": "Demo data set up",
+      "title": "Set up the support cockpit",
+      "description": "Three short steps. Everything can be changed later in the settings.",
+      "later": "Later",
+      "next": "Next",
+      "finish": "Finish",
+      "steps": "Setup steps",
+      "done": "Support cockpit set up",
+      "savedIncomplete": "Saved – ServiceDesk Plus still needs a base URL or authtoken."
+    },
+    "lane": {
+      "new": "New",
+      "us": "With us",
+      "waiting_external": "Waiting for support/customer",
+      "in_development": "In development",
+      "waiting_release": "Waiting for release",
+      "ready_to_return": "Ready to return",
+      "done": "Done"
+    },
+    "type": {
+      "inquiry": "Inquiry",
+      "bug": "Bug",
+      "feature": "Feature monitoring",
+      "other": "Other"
+    },
+    "flags": {
+      "acute": "Acute",
+      "privateHotfix": "Private hotfix",
+      "viewer": "Viewer topic",
+      "customerDocument": "Customer document needed"
+    },
+    "playbook": {
+      "inquiry": {
+        "title": "Inquiry"
+      },
+      "bug": {
+        "title": "Bug"
+      },
+      "feature": {
+        "title": "Feature monitoring"
+      },
+      "other": {
+        "title": "Other"
+      }
+    },
+    "settings": {
+      "title": "Settings · Support duty",
+      "noPermission": "No permission",
+      "noPermissionHint": "Only members with write access can change the support cockpit settings.",
+      "lastChanged": "Last changed by {{name}} on {{date}}",
+      "notSavedYet": "Not saved yet",
+      "discard": "Discard",
+      "sectionsLabel": "Settings sections",
+      "listHint": "Separate several values with commas.",
+      "sections": {
+        "connection": "Connection",
+        "team": "Team mapping",
+        "mail": "Mail"
+      },
+      "sectionHints": {
+        "connection": "Support system, access and connection test",
+        "team": "Groups, team account, statuses and fields in the support system",
+        "mail": "Sender, SDP mailbox and signature for replies"
+      },
+      "errors": {
+        "adminOnly": "Only admins can change the connection.",
+        "invalidBaseUrl": "The base URL is invalid (https://…, without user, parameters or #)."
+      },
+      "connection": {
+        "adminOnly": "Only admins change the connection to the support system, because it decides where the access key is sent.",
+        "system": "System",
+        "kindMock": "Demo data (fictional)",
+        "mockHint": "Demo data are fictional tickets in ServiceDesk Plus form. No real system is called and no mail is sent.",
+        "dataset": "Demo data set",
+        "datasetExtended": "Extended – full board",
+        "datasetSpec": "Specification – acceptance cases only",
+        "datasetHint": {
+          "extended": "All demo tickets: good for an overview of all columns.",
+          "spec": "Exactly the cases of the acceptance list – to verify the acceptance criteria."
+        },
+        "demoApplied": "Demo values were filled into all sections.",
+        "baseUrl": "Base URL",
+        "baseUrlHint": "Address of the ServiceDesk Plus instance, e.g. https://servicedesk.company.local",
+        "token": "Authtoken of the team account",
+        "tokenHint": "Stored encrypted and never shown.",
+        "urlPattern": "Link pattern for tickets",
+        "urlPatternHint": "Placeholders {baseUrl} and {id}. Used for \"Open in SDP\"."
+      },
+      "secret": {
+        "stored": "Stored",
+        "keyMissing": "SUPPORT_SECRET_KEY is missing or invalid – see OPERATIONS.md. Without this key no credentials can be stored.",
+        "storedMasked": "Stored · •••• {{last4}}",
+        "notSet": "Not stored",
+        "adminOnly": "set by an admin",
+        "unreadable": "Stored, but not readable with the current key – please enter it again.",
+        "replace": "Replace",
+        "set": "Store",
+        "placeholder": "Paste authtoken",
+        "store": "Save"
+      },
+      "test": {
+        "button": "Test connection",
+        "hint": "Tests the values in the form, even if they are not saved yet.",
+        "connected_one": "Connected · {{count}} request in \"{{groups}}\"",
+        "connected_other": "Connected · {{count}} requests in \"{{groups}}\"",
+        "connected_no_group": "Connected – no team group configured yet.",
+        "missing_base_url": "No base URL configured yet.",
+        "missing_token": "No authtoken stored yet.",
+        "unauthorized": "The authtoken was rejected. Please check or replace it.",
+        "not_found": "The address was found, but not the API. Please check base URL and API path.",
+        "unreachable": "ServiceDesk Plus is not reachable. Please check address and network.",
+        "tls": "The server certificate is not trusted. Configure the internal CA via NODE_EXTRA_CA_CERTS (OPERATIONS.md).",
+        "timeout": "ServiceDesk Plus did not answer in time.",
+        "error": "The test failed.",
+        "throttled": "Please wait a moment before testing again.",
+        "showSample_one": "Show {{count}} example",
+        "showSample_other": "Show {{count}} examples"
+      },
+      "team": {
+        "groups": "Team group(s)",
+        "groupsHint": "Groups in the support system whose tickets belong to the team. Separate several with commas.",
+        "accountName": "Team account (name)",
+        "accountEmail": "Team account (email)",
+        "accountHint": "Tickets assigned to this technician also belong to the team.",
+        "statuses": "Status names",
+        "waitingForDev": "Waiting for development",
+        "waitingForFeature": "Waiting for feature",
+        "open": "Open (return)",
+        "closedStatuses": "Closed statuses",
+        "fields": "Fields",
+        "fixedInVersion": "Field \"Fixed in version\"",
+        "softwareVersion": "Field \"Software version\"",
+        "fieldKeyHint": "Internal field key (UDF) of the support system.",
+        "acutePriorities": "Priorities for \"acute\"",
+        "acuteHint": "New cases with this priority are suggested as acute.",
+        "releaseNotesGroup": "Release notes team group",
+        "releaseNotesHint": "Alternative return target next to the first technician.",
+        "releaseNotesMail": "Release notes team address",
+        "dutyType": "Rotation type of the duty",
+        "dutyTypeHint": "Whoever holds this type in the rotation is on support duty."
+      },
+      "mail": {
+        "fromName": "Sender name",
+        "fromAddress": "Sender address",
+        "fromAddressHint": "Team address used for \"as from Outlook\".",
+        "replyTo": "Reply-To",
+        "sdpMailbox": "SDP mailbox",
+        "sdpMailboxHint": "Address ServiceDesk Plus sends from and fetches mails with.",
+        "internalDomains": "Internal domains",
+        "internalDomainsHint": "Addresses outside these domains count as external and need a confirmation.",
+        "supportTeamAddress": "Support distribution list",
+        "supportTeamAddressHint": "For the optional info when the duty changes.",
+        "signature": "Signature",
+        "signatureHint": "Appears after the first name, e.g. \"Dean – Team Phoenix Support\".",
+        "ccTechnician": "Copy the supporter on \"as from Outlook\"",
+        "ccTechnicianHint": "Usually not needed – SDP notifies the supporter itself.",
+        "advanced": "Advanced: subject and ticket detection",
+        "subjectPattern": "Subject pattern",
+        "subjectPatternHint": "Placeholders {id} and {subject}. The token must match the subject of the SDP mails.",
+        "idPatterns": "Ticket number patterns",
+        "idPatternsHint": "One regular expression per line; the number is in the first group.",
+        "releaseNotesPattern": "Release notes pattern"
+      }
+    }
   }
 }

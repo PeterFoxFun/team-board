@@ -1,0 +1,100 @@
+{
+  "_meta": {
+    "note": "Board-lokaler Demo-Zustand, angewendet nach dem ersten Sync im Mock-Modus. Offsets relativ zu anchor (Tage bzw. Minuten). Mitglieder per Name auf members im aktuellen Team abbilden (Repo-Seed: Frontend-Team).",
+    "anchor": "2026-11-27T08:00:00+01:00"
+  },
+  "releases": [
+    {
+      "version": "12.2.5",
+      "kind": "hotfix",
+      "plannedOffsetDays": -21,
+      "status": "released",
+      "releasedOffsetDays": -21,
+      "notes": "Hotfix SSO"
+    },
+    {
+      "version": "12.2.6",
+      "kind": "hotfix",
+      "plannedOffsetDays": 5,
+      "status": "planned",
+      "notes": ""
+    },
+    {
+      "version": "12.3",
+      "kind": "regular",
+      "plannedOffsetDays": 18,
+      "status": "planned",
+      "notes": "Dezember-Release"
+    },
+    {
+      "version": "12.4",
+      "kind": "regular",
+      "plannedOffsetDays": 74,
+      "status": "planned",
+      "notes": ""
+    }
+  ],
+  "cases": {
+    "12345": {
+      "commitment": {
+        "version": "12.3",
+        "communicatedOffsetMinutes": -8640
+      },
+      "nextStep": "Bug 4711 überwachen – Lösung mit 12.3",
+      "supportMembers": [
+        "Max Berger"
+      ],
+      "checklistDone": [
+        "read",
+        "prerequisites",
+        "reproduce",
+        "azure_bug",
+        "sdp_status_waiting",
+        "inform_support"
+      ]
+    },
+    "12177": {
+      "commitment": {
+        "version": "12.2.6",
+        "communicatedOffsetMinutes": -5760
+      },
+      "nextStep": "Hotfix 12.2.6 abwarten, dann zurückgeben",
+      "firstTechnician": {
+        "name": "Nina Weber",
+        "email": "nina.weber@firma.ch"
+      },
+      "supportMembers": [
+        "Sarah Koch"
+      ],
+      "checklistDone": [
+        "read",
+        "prerequisites",
+        "reproduce",
+        "azure_bug",
+        "sdp_status_waiting",
+        "inform_support"
+      ]
+    },
+    "12290": {
+      "nextStep": "Umsetzung von Item 4802 überwachen"
+    },
+    "12410": {
+      "lane": "waiting_external",
+      "laneChangedOffsetMinutes": -4320,
+      "nextStep": "Antwort des Supports abwarten (Version, Reproduktion)",
+      "checklistDone": [
+        "read"
+      ]
+    },
+    "12355": {
+      "lane": "us",
+      "laneChangedOffsetMinutes": -1200,
+      "isViewerTopic": true,
+      "nextStep": "Kundengenehmigung für Weitergabe an Viewer-Hersteller einholen",
+      "checklistDone": [
+        "read",
+        "prerequisites"
+      ]
+    }
+  }
+}

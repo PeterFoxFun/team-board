@@ -1,0 +1,51 @@
+{
+  "_meta": {
+    "note": "Mock für Azure DevOps (Antwortform von _apis/wit/workitems). supportIdField im Demo-Modus: Custom.SupportTicketId",
+    "organization": "firma",
+    "project": "Phoenix"
+  },
+  "workItems": [
+    {
+      "id": 4711,
+      "fields": {
+        "System.Id": 4711,
+        "System.WorkItemType": "Bug",
+        "System.Title": "[SDP 12345] Fristberechnung im Vertragsmodul ignoriert Schaltjahr",
+        "System.State": "Active",
+        "System.AssignedTo": {
+          "displayName": "Max Berger"
+        },
+        "System.IterationPath": "Phoenix\\Sprint 48",
+        "Custom.SupportTicketId": "12345"
+      }
+    },
+    {
+      "id": 4650,
+      "fields": {
+        "System.Id": 4650,
+        "System.WorkItemType": "Bug",
+        "System.Title": "[SDP 12177] Archivierung: Metadaten gehen beim Import verloren",
+        "System.State": "Resolved",
+        "System.AssignedTo": {
+          "displayName": "Sarah Koch"
+        },
+        "System.IterationPath": "Phoenix\\Sprint 47",
+        "Custom.SupportTicketId": "12177"
+      }
+    },
+    {
+      "id": 4802,
+      "fields": {
+        "System.Id": 4802,
+        "System.WorkItemType": "Product Backlog Item",
+        "System.Title": "[SDP 12290] Serienbrief-Export als PDF/A",
+        "System.State": "Active",
+        "System.AssignedTo": {
+          "displayName": "David Fischer"
+        },
+        "System.IterationPath": "Phoenix\\Sprint 48",
+        "Custom.SupportTicketId": "12290"
+      }
+    }
+  ]
+}

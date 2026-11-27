@@ -7,6 +7,9 @@ import Badge, { type BadgeVariant } from '@/components/ui/Badge'
 // ─── Page keys + labels (same order as sidebar) ───────────────────────────────
 export const ALL_PAGES: { key: string; labelKey: string; hasWriteOwn?: boolean; isSubReadOnly?: boolean; defaultNone?: boolean }[] = [
   { key: 'dashboard',          labelKey: 'nav.dashboard' },
+  // Support cockpit: opt-in (contains customer data), also for existing groups
+  { key: 'support',            labelKey: 'nav.support', defaultNone: true },
+  { key: 'support-sdp-write',  labelKey: 'admin.groups.supportSdpWriteLabel', isSubReadOnly: true, defaultNone: true },
   { key: 'team',               labelKey: 'nav.team' },
   { key: 'kompetenzen',        labelKey: 'nav.competencies' },
   { key: 'kompetenzen-matrix',        labelKey: 'admin.groups.matrixPermLabel',  hasWriteOwn: true },

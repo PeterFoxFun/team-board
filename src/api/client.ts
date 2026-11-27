@@ -13,6 +13,7 @@ import type {
   DashboardTile,
   RoadmapFeature, RoadmapTicket, RoadmapStatus, RoadmapPriority, RoadmapTicketType, RoadmapTicketArea,
   RoadmapEndpoint, RoadmapScreen, HttpMethod, EndpointComplexity,
+  SupportSettingsResponse, SupportTeamSettings, SupportSecretKind, SupportConnectionTestResult, DeepPartial,
 } from '@/types'
 import { getStoredToken, getStoredTeamId } from '@/store/auth'
 
@@ -25,6 +26,22 @@ export type { Team }
 const BASE = import.meta.env.VITE_API_URL
   ? import.meta.env.VITE_API_URL.replace(/\/$/, '') + '/api'
   : import.meta.env.BASE_URL.replace(/\/$/, '') + '/api'
+
+/**
+ * Error thrown for non-2xx responses. Still an `Error` with the server's message (existing callers
+ * are unaffected), plus status and body for callers that need them (e.g. 409 / 422 handling).
+ */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly data: unknown) {
+    super(message)
+    this.name = 'ApiError'
+  }
+  /** Stable error code sent by newer endpoints ({ error, code }) */
+  get code(): string | undefined {
+    const c = (this.data as { code?: unknown } | null)?.code
+    return typeof c === 'string' ? c : undefined
+  }
+}
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const token  = getStoredToken()
@@ -41,7 +58,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   })
   if (res.status === 204) return undefined as T
   const data = await res.json()
-  if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`)
+  if (!res.ok) throw new ApiError(data?.error ?? `HTTP ${res.status}`, res.status, data)
   return data as T
 }
 
@@ -558,4 +575,15 @@ export const dashboardTilesApi = {
   update: (id: string, data: { title?: string; url?: string; description?: string; color?: string; isGlobal?: boolean }) =>
     patch<DashboardTile>(`/dashboard/tiles/${id}`, data),
   delete: (id: string) => del(`/dashboard/tiles/${id}`),
+}
+
+// ─── Support cockpit ──────────────────────────────────────────────────────────
+export const supportApi = {
+  getSettings:   () => get<SupportSettingsResponse>('/support/settings'),
+  saveSettings:  (config: DeepPartial<SupportTeamSettings>) => put<SupportSettingsResponse>('/support/settings', { config }),
+  applyDemo:     () => post<SupportSettingsResponse>('/support/settings/apply-demo', {}),
+  setSecret:     (kind: SupportSecretKind, value: string) => put<void>('/support/settings/secret', { kind, value }),
+  /** Tests the stored settings, or an unsaved draft (admins only for connection changes) */
+  testConnection: (config?: DeepPartial<SupportTeamSettings>) =>
+    post<SupportConnectionTestResult>('/support/settings/test', config ? { config } : {}),
 }

@@ -1,0 +1,478 @@
+{
+  "_meta": {
+    "anchor": "2026-11-27T08:00:00+01:00",
+    "note": "Additional fictional demo requests (dataset \"extended\"), same raw SDP v3 shape as requests.json."
+  },
+  "requests": [
+    {
+      "id": "12233",
+      "subject": "Signaturfeld wird beim PDF-Export abgeschnitten",
+      "status": {
+        "id": "s-warten-auf-entwicklung",
+        "name": "Warten auf Entwicklung"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12233",
+        "name": "Andrea Vogt",
+        "email_id": "a.vogt@vogt-notariat.ch",
+        "department": {
+          "name": "Notariat Vogt"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-10-28T07:00:00.000Z",
+        "value": "1793170800000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-18T07:00:00.000Z",
+        "value": "1794985200000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.4",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12398",
+      "subject": "Benachrichtigung bei Fristablauf kommt doppelt",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12398",
+        "name": "Pascal Roth",
+        "email_id": "p.roth@roth-versicherungen.ch",
+        "department": {
+          "name": "Roth Versicherungen"
+        }
+      },
+      "created_by": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-11-23T07:00:00.000Z",
+        "value": "1795417200000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-25T07:00:00.000Z",
+        "value": "1795590000000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12381",
+      "subject": "Gilt die Aufbewahrungsfrist auch für Entwürfe?",
+      "status": {
+        "id": "s-in-bearbeitung",
+        "name": "In Bearbeitung"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "101",
+        "name": "1st Level Support"
+      },
+      "technician": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "requester": {
+        "id": "r-12381",
+        "name": "Monika Stalder",
+        "email_id": "m.stalder@stalder-ag.ch",
+        "department": {
+          "name": "Stalder AG"
+        }
+      },
+      "created_by": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-11-24T07:00:00.000Z",
+        "value": "1795503600000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-26T07:00:00.000Z",
+        "value": "1795676400000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12369",
+      "subject": "Falsches Datumsformat im Audit-Export",
+      "status": {
+        "id": "s-gelöst",
+        "name": "Gelöst"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "2003",
+        "name": "Sara Keller",
+        "email_id": "sara.keller@firma.ch"
+      },
+      "requester": {
+        "id": "r-12369",
+        "name": "Felix Imhof",
+        "email_id": "f.imhof@imhof-treuhand.ch",
+        "department": {
+          "name": "Imhof Treuhand"
+        }
+      },
+      "created_by": {
+        "id": "2003",
+        "name": "Sara Keller",
+        "email_id": "sara.keller@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-11-18T07:00:00.000Z",
+        "value": "1794985200000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-23T07:00:00.000Z",
+        "value": "1795417200000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12302",
+      "subject": "Import von Altdaten bricht bei Sonderzeichen im Dateinamen ab",
+      "status": {
+        "id": "s-warten-auf-entwicklung",
+        "name": "Warten auf Entwicklung"
+      },
+      "priority": {
+        "id": "p-hoch",
+        "name": "Hoch"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12302",
+        "name": "Daniel Frey",
+        "email_id": "d.frey@frey-bau.ch",
+        "department": {
+          "name": "Frey Bau GmbH"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-11-11T07:00:00.000Z",
+        "value": "1794380400000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-21T07:00:00.000Z",
+        "value": "1795244400000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.4",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12412",
+      "subject": "Suche nach Aktenzeichen liefert bei Bindestrich keine Treffer",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12412",
+        "name": "Ursula Meier",
+        "email_id": "u.meier@gemeinde-seetal.ch",
+        "department": {
+          "name": "Gemeinde Seetal"
+        }
+      },
+      "created_by": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-11-25T07:00:00.000Z",
+        "value": "1795590000000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-26T07:00:00.000Z",
+        "value": "1795676400000"
+      },
+      "has_attachments": true,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12333",
+      "subject": "Wunsch: Serienbriefe in mehreren Sprachen erstellen",
+      "status": {
+        "id": "s-warten-auf-feature",
+        "name": "Warten auf Feature"
+      },
+      "priority": {
+        "id": "p-niedrig",
+        "name": "Niedrig"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12333",
+        "name": "Olivier Favre",
+        "email_id": "o.favre@favre-sa.ch",
+        "department": {
+          "name": "Favre SA"
+        }
+      },
+      "created_by": {
+        "id": "2003",
+        "name": "Sara Keller",
+        "email_id": "sara.keller@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-10-18T07:00:00.000Z",
+        "value": "1792306800000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-20T07:00:00.000Z",
+        "value": "1795158000000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": null,
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12422",
+      "subject": "Druckvorschau verschiebt das Layout in Firefox",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "300",
+        "name": "Entwicklung"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12422",
+        "name": "Karin Lüthi",
+        "email_id": "k.luethi@luethi-architekten.ch",
+        "department": {
+          "name": "Lüthi Architekten"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-11-27T04:00:00.000Z",
+        "value": "1795752000000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-27T04:30:00.000Z",
+        "value": "1795753800000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12260",
+      "subject": "Dokumentvorschau zeigt falsche Seitenzahl bei PDF/A",
+      "status": {
+        "id": "s-warten-auf-entwicklung",
+        "name": "Warten auf Entwicklung"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12260",
+        "name": "Stefan Gerber",
+        "email_id": "s.gerber@gerber-recht.ch",
+        "department": {
+          "name": "Gerber Rechtsanwälte"
+        }
+      },
+      "created_by": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-11-06T07:00:00.000Z",
+        "value": "1793948400000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-22T07:00:00.000Z",
+        "value": "1795330800000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.3",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12428",
+      "subject": "Kann man die Standard-Ablage pro Benutzer festlegen?",
+      "status": {
+        "id": "s-in-bearbeitung",
+        "name": "In Bearbeitung"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "101",
+        "name": "1st Level Support"
+      },
+      "technician": {
+        "id": "2003",
+        "name": "Sara Keller",
+        "email_id": "sara.keller@firma.ch"
+      },
+      "requester": {
+        "id": "r-12428",
+        "name": "Beatrice Huber",
+        "email_id": "b.huber@huber-immobilien.ch",
+        "department": {
+          "name": "Huber Immobilien"
+        }
+      },
+      "created_by": {
+        "id": "2003",
+        "name": "Sara Keller",
+        "email_id": "sara.keller@firma.ch"
+      },
+      "created_time": {
+        "display_value": "2026-11-27T05:30:00.000Z",
+        "value": "1795757400000"
+      },
+      "last_updated_time": {
+        "display_value": "2026-11-27T06:35:00.000Z",
+        "value": "1795761300000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    }
+  ]
+}

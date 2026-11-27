@@ -1,6 +1,7 @@
 {
   "nav": {
     "dashboard": "Dashboard",
+    "support": "Support-Dienst",
     "team": "Team",
     "competencies": "Kompetenzen",
     "sprints": "Sprints",
@@ -1212,7 +1213,8 @@
       },
       "emptyTitle": "Keine Berechtigungsgruppen",
       "modalHint": "Lege fest, welche Seiten Mitglieder dieser Gruppe sehen und bearbeiten dürfen.",
-      "azureRankingReportLabel": "↳ Jahresberichte erstellen"
+      "azureRankingReportLabel": "↳ Jahresberichte erstellen",
+      "supportSdpWriteLabel": "↳ Befehle automatisch in ServiceDesk Plus ausführen"
     },
     "ticketCategories": {
       "new": "Neue Kategorie",
@@ -2172,5 +2174,223 @@
     },
     "uncategorised": "Weitere Kompetenzen",
     "buttonHint": "PDF-Jahresbericht für diese Person erstellen"
+  },
+  "support": {
+    "title": "Support-Dienst",
+    "subtitle": "Arbeitsplatz für den rotierenden Support-Dienst",
+    "loadError": "Das Support-Cockpit konnte nicht geladen werden.",
+    "header": {
+      "systemDemo": "Demo-Daten · fiktives Team Phoenix",
+      "systemSdp": "ServiceDesk Plus · {{host}}",
+      "dutyLink": "Link zum Dienst",
+      "dutyLinkHint": "Kopiert den Link zum öffentlichen Dashboard – dort sieht jeder, wer gerade Dienst hat.",
+      "dutyLinkCopied": "Link zum öffentlichen Dashboard kopiert",
+      "copyFailed": "Kopieren nicht möglich",
+      "settings": "Einstellungen"
+    },
+    "tabs": {
+      "label": "Bereiche des Support-Cockpits",
+      "overview": "Übersicht",
+      "cases": "Fälle",
+      "meeting": "Meeting",
+      "handover": "Übergabe",
+      "releases": "Releases"
+    },
+    "banner": {
+      "demo": "Demo-Modus – fiktive Tickets, keine Verbindung zu ServiceDesk Plus und keine echten Mails.",
+      "connectReal": "Verbindung einrichten"
+    },
+    "empty": {
+      "overview": {
+        "title": "Noch keine Fälle im Board",
+        "description": "Sobald die Synchronisation läuft, steht hier, was du jetzt tun musst."
+      },
+      "cases": {
+        "title": "Noch keine Fälle",
+        "description": "Board und Liste füllen sich mit der ersten Synchronisation."
+      },
+      "meeting": {
+        "title": "Support-Meeting",
+        "description": "Die Vorbereitung entsteht automatisch aus den Fällen seit dem letzten Meeting."
+      },
+      "handover": {
+        "title": "Übergabe",
+        "description": "Die Übergabe entsteht live aus dem Stand im Board – sie muss nicht gepflegt werden."
+      },
+      "releases": {
+        "title": "Release-Kalender",
+        "description": "Hier pflegt ihr Versionen und Termine, auf die sich Zusagen beziehen."
+      }
+    },
+    "setup": {
+      "emptyTitle": "Support-Cockpit einrichten",
+      "emptyAdmin": "Verbinde ServiceDesk Plus oder sieh dir das Cockpit zuerst mit fiktiven Demo-Daten an.",
+      "emptyUser": "Die Verbindung zum Support-System richtet ein Admin ein. Danach findest du hier alle Fälle des Support-Dienstes.",
+      "demo": "Demo ansehen",
+      "start": "Einrichten",
+      "demoApplied": "Demo-Daten eingerichtet",
+      "title": "Support-Cockpit einrichten",
+      "description": "Drei kurze Schritte. Alles lässt sich später in den Einstellungen ändern.",
+      "later": "Später",
+      "next": "Weiter",
+      "finish": "Fertig",
+      "steps": "Schritte der Einrichtung",
+      "done": "Support-Cockpit eingerichtet",
+      "savedIncomplete": "Gespeichert – für ServiceDesk Plus fehlen noch Basis-URL oder Authtoken."
+    },
+    "lane": {
+      "new": "Neu",
+      "us": "Bei uns",
+      "waiting_external": "Wartet auf Support/Kunde",
+      "in_development": "In Entwicklung",
+      "waiting_release": "Wartet auf Release",
+      "ready_to_return": "Rückgabe bereit",
+      "done": "Erledigt"
+    },
+    "type": {
+      "inquiry": "Erkundigung",
+      "bug": "Bug",
+      "feature": "Feature-Überwachung",
+      "other": "Sonstiges"
+    },
+    "flags": {
+      "acute": "Akut",
+      "privateHotfix": "Privater Hotfix",
+      "viewer": "Viewer-Thema",
+      "customerDocument": "Kundendokument benötigt"
+    },
+    "playbook": {
+      "inquiry": {
+        "title": "Erkundigung"
+      },
+      "bug": {
+        "title": "Bug"
+      },
+      "feature": {
+        "title": "Feature-Überwachung"
+      },
+      "other": {
+        "title": "Sonstiges"
+      }
+    },
+    "settings": {
+      "title": "Einstellungen · Support-Dienst",
+      "noPermission": "Keine Berechtigung",
+      "noPermissionHint": "Die Einstellungen des Support-Cockpits können nur Mitglieder mit Schreibrecht ändern.",
+      "lastChanged": "Zuletzt geändert von {{name}} am {{date}}",
+      "notSavedYet": "Noch nicht gespeichert",
+      "discard": "Verwerfen",
+      "sectionsLabel": "Abschnitte der Einstellungen",
+      "listHint": "Mehrere Werte mit Komma trennen.",
+      "sections": {
+        "connection": "Verbindung",
+        "team": "Team-Zuordnung",
+        "mail": "Mail"
+      },
+      "sectionHints": {
+        "connection": "Support-System, Zugang und Verbindungstest",
+        "team": "Gruppen, Team-Account, Status und Felder im Support-System",
+        "mail": "Absender, SDP-Postfach und Signatur für Antworten"
+      },
+      "errors": {
+        "adminOnly": "Nur Admins können die Verbindung ändern.",
+        "invalidBaseUrl": "Die Basis-URL ist ungültig (https://…, ohne Benutzer, Parameter oder #)."
+      },
+      "connection": {
+        "adminOnly": "Die Verbindung zum Support-System ändern nur Admins, weil sie bestimmt, wohin der Zugangsschlüssel geschickt wird.",
+        "system": "System",
+        "kindMock": "Demo-Daten (fiktiv)",
+        "mockHint": "Demo-Daten sind fiktive Tickets in ServiceDesk-Plus-Form. Es wird kein echtes System aufgerufen und keine Mail verschickt.",
+        "dataset": "Demo-Datensatz",
+        "datasetExtended": "Erweitert – volles Board",
+        "datasetSpec": "Spezifikation – nur die Abnahme-Fälle",
+        "datasetHint": {
+          "extended": "Alle Demo-Tickets: gut für einen Überblick über alle Spalten.",
+          "spec": "Genau die Fälle aus der Abnahmeliste – zum Nachprüfen der Abnahmekriterien."
+        },
+        "demoApplied": "Demo-Werte wurden in alle Abschnitte eingetragen.",
+        "baseUrl": "Basis-URL",
+        "baseUrlHint": "Adresse der ServiceDesk-Plus-Instanz, z. B. https://servicedesk.firma.local",
+        "token": "Authtoken des Team-Accounts",
+        "tokenHint": "Wird verschlüsselt gespeichert und nie angezeigt.",
+        "urlPattern": "Link-Muster für Tickets",
+        "urlPatternHint": "Platzhalter {baseUrl} und {id}. Wird für „In SDP öffnen“ verwendet."
+      },
+      "secret": {
+        "stored": "Gespeichert",
+        "keyMissing": "SUPPORT_SECRET_KEY fehlt oder ist ungültig – siehe OPERATIONS.md. Ohne diesen Schlüssel können keine Zugangsdaten gespeichert werden.",
+        "storedMasked": "Gespeichert · •••• {{last4}}",
+        "notSet": "Nicht hinterlegt",
+        "adminOnly": "setzt ein Admin",
+        "unreadable": "Gespeichert, aber mit dem aktuellen Schlüssel nicht lesbar – bitte neu eingeben.",
+        "replace": "Ersetzen",
+        "set": "Hinterlegen",
+        "placeholder": "Authtoken einfügen",
+        "store": "Speichern"
+      },
+      "test": {
+        "button": "Verbindung testen",
+        "hint": "Testet die Werte im Formular, auch wenn sie noch nicht gespeichert sind.",
+        "connected_one": "Verbunden · {{count}} Request in „{{groups}}“",
+        "connected_other": "Verbunden · {{count}} Requests in „{{groups}}“",
+        "connected_no_group": "Verbunden – es ist noch keine Team-Gruppe eingetragen.",
+        "missing_base_url": "Es ist noch keine Basis-URL eingetragen.",
+        "missing_token": "Es ist noch kein Authtoken hinterlegt.",
+        "unauthorized": "Das Authtoken wurde abgelehnt. Bitte prüfen oder ersetzen.",
+        "not_found": "Die Adresse wurde gefunden, aber die API nicht. Bitte Basis-URL und API-Pfad prüfen.",
+        "unreachable": "ServiceDesk Plus ist nicht erreichbar. Bitte Adresse und Netzwerk prüfen.",
+        "tls": "Das Zertifikat des Servers wird nicht vertraut. Interne CA über NODE_EXTRA_CA_CERTS einrichten (OPERATIONS.md).",
+        "timeout": "ServiceDesk Plus hat nicht rechtzeitig geantwortet.",
+        "error": "Der Test ist fehlgeschlagen.",
+        "throttled": "Bitte einen Moment warten, bevor du erneut testest.",
+        "showSample_one": "{{count}} Beispiel anzeigen",
+        "showSample_other": "{{count}} Beispiele anzeigen"
+      },
+      "team": {
+        "groups": "Team-Gruppe(n)",
+        "groupsHint": "Gruppen im Support-System, deren Tickets dem Team gehören. Mehrere mit Komma trennen.",
+        "accountName": "Team-Account (Name)",
+        "accountEmail": "Team-Account (E-Mail)",
+        "accountHint": "Tickets, die diesem Techniker zugewiesen sind, gehören ebenfalls dem Team.",
+        "statuses": "Status-Namen",
+        "waitingForDev": "Warten auf Entwicklung",
+        "waitingForFeature": "Warten auf Feature",
+        "open": "Offen (Rückgabe)",
+        "closedStatuses": "Geschlossene Status",
+        "fields": "Felder",
+        "fixedInVersion": "Feld „Gefixt ab Version“",
+        "softwareVersion": "Feld „Softwareversion“",
+        "fieldKeyHint": "Interner Feld-Key (UDF) aus dem Support-System.",
+        "acutePriorities": "Prioritäten für „Akut“",
+        "acuteHint": "Neue Fälle mit dieser Priorität werden als Akut vorgeschlagen.",
+        "releaseNotesGroup": "Gruppe Release-Notes-Team",
+        "releaseNotesHint": "Alternatives Rückgabe-Ziel neben der Erstaufnahme.",
+        "releaseNotesMail": "Adresse Release-Notes-Team",
+        "dutyType": "Rotations-Typ des Dienstes",
+        "dutyTypeHint": "Wer diesen Typ in der Rotation hat, ist im Support-Dienst."
+      },
+      "mail": {
+        "fromName": "Absender-Name",
+        "fromAddress": "Absender-Adresse",
+        "fromAddressHint": "Team-Adresse, von der „wie aus Outlook“ gesendet wird.",
+        "replyTo": "Antwort an (Reply-To)",
+        "sdpMailbox": "SDP-Postfach",
+        "sdpMailboxHint": "Adresse, über die ServiceDesk Plus Mails versendet und abholt.",
+        "internalDomains": "Interne Domains",
+        "internalDomainsHint": "Adressen außerhalb dieser Domains gelten als extern und brauchen eine Bestätigung.",
+        "supportTeamAddress": "Support-Verteiler",
+        "supportTeamAddressHint": "Für die optionale Info beim Dienstwechsel.",
+        "signature": "Signatur",
+        "signatureHint": "Erscheint nach dem Vornamen, z. B. „Dean – Team Phoenix Support“.",
+        "ccTechnician": "Supporter bei „wie aus Outlook“ in Kopie setzen",
+        "ccTechnicianHint": "Normalerweise nicht nötig – SDP benachrichtigt den Supporter selbst.",
+        "advanced": "Erweitert: Betreff und Ticket-Erkennung",
+        "subjectPattern": "Betreff-Muster",
+        "subjectPatternHint": "Platzhalter {id} und {subject}. Das Token muss zum Betreff der SDP-Mails passen.",
+        "idPatterns": "Muster für Ticketnummern",
+        "idPatternsHint": "Ein regulärer Ausdruck pro Zeile; die Nummer steht in der ersten Gruppe.",
+        "releaseNotesPattern": "Muster für Release-Notes"
+      }
+    }
   }
 }

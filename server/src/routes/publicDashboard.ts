@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { dbAll } from '../db'
+import { publicDeputies } from '../support/publicInfo'
 
 const router = Router()
 
@@ -17,6 +18,8 @@ router.get('/', (_req, res) => {
     'SELECT id, name, teamId, color, sortOrder FROM responsibility_types ORDER BY teamId, sortOrder',
   )
   const today = new Date().toISOString().split('T')[0]
+  // Support cockpit: name of the deputy for the duty type of teams that use the cockpit
+  const deputies = publicDeputies()
   const active = dbAll<ActiveRow>(
     `SELECT a.teamId as teamId, a.type as type, a.endDate as endDate,
             m.name as memberName, m.avatarColor as avatarColor
@@ -42,6 +45,7 @@ router.get('/', (_req, res) => {
           current: current
             ? { memberName: current.memberName, avatarColor: current.avatarColor, endDate: current.endDate }
             : null,
+          ...(deputies.get(team.id)?.typeName === rt.name ? { deputy: { memberName: deputies.get(team.id)!.deputyName } } : {}),
         }
       }),
   })))

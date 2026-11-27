@@ -1,0 +1,532 @@
+{
+  "_meta": {
+    "anchor": "2026-11-27T08:00:00+01:00",
+    "note": "Rohdaten in angenommener SDP-v3-Form. Zeitstempel relativ zu anchor; der Mock verschiebt alle Zeiten um (jetzt - anchor). Felder mit ⚠ in 05_INTEGRATIONEN.md gegen die echte Instanz prüfen.",
+    "udfKeys": {
+      "softwareVersion": "udf_sline_1201",
+      "fixedInVersion": "udf_sline_1234"
+    }
+  },
+  "requests": [
+    {
+      "id": "12388",
+      "subject": "Export bricht bei grossen Dossiers ab",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-hoch",
+        "name": "Hoch"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12388",
+        "name": "Peter Kunde",
+        "email_id": "peter.kunde@muster-ag.ch",
+        "department": {
+          "name": "Muster AG"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 27, 2026 05:30 AM",
+        "value": "1795753800000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 27, 2026 07:00 AM",
+        "value": "1795759200000"
+      },
+      "has_attachments": true,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.4",
+        "udf_sline_1234": null
+      },
+      "display_id": "12388"
+    },
+    {
+      "id": "12345",
+      "subject": "Fristberechnung im Vertragsmodul ignoriert Schaltjahr",
+      "status": {
+        "id": "s-warten-auf-entwicklung",
+        "name": "Warten auf Entwicklung"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12345",
+        "name": "Laura Meier",
+        "email_id": "laura.meier@stadtwerke-beispiel.ch",
+        "department": {
+          "name": "Stadtwerke Beispiel"
+        }
+      },
+      "created_by": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 18, 2026 08:00 AM",
+        "value": "1794985200000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 21, 2026 08:00 AM",
+        "value": "1795244400000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.3",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12177",
+      "subject": "Archivierung: Metadaten gehen beim Import verloren",
+      "status": {
+        "id": "s-warten-auf-entwicklung",
+        "name": "Warten auf Entwicklung"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12177",
+        "name": "Marco Rossi",
+        "email_id": "m.rossi@rossi-treuhand.ch",
+        "department": {
+          "name": "Rossi Treuhand"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 11, 2026 08:00 AM",
+        "value": "1794380400000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 23, 2026 08:00 AM",
+        "value": "1795417200000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.4",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12290",
+      "subject": "Wunsch: Serienbrief-Export als PDF/A",
+      "status": {
+        "id": "s-warten-auf-feature",
+        "name": "Warten auf Feature"
+      },
+      "priority": {
+        "id": "p-niedrig",
+        "name": "Niedrig"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12290",
+        "name": "Claudia Frei",
+        "email_id": "c.frei@gemeinde-beispiel.ch",
+        "department": {
+          "name": "Gemeinde Beispiel"
+        }
+      },
+      "created_by": {
+        "id": "2003",
+        "name": "Sara Keller",
+        "email_id": "sara.keller@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Oct 28, 2026 08:00 AM",
+        "value": "1793170800000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 15, 2026 08:00 AM",
+        "value": "1794726000000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": null,
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12401",
+      "subject": "Wirkt sich die Option 'Versionen behalten' auf die Archivierung aus?",
+      "status": {
+        "id": "s-in-bearbeitung",
+        "name": "In Bearbeitung"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "101",
+        "name": "1st Level Support"
+      },
+      "technician": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "requester": {
+        "id": "r-12401",
+        "name": "Thomas Huber",
+        "email_id": "t.huber@huber-partner.ch",
+        "department": {
+          "name": "Huber & Partner"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 26, 2026 12:00 PM",
+        "value": "1795690800000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 27, 2026 07:20 AM",
+        "value": "1795760400000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12410",
+      "subject": "Volltextsuche findet Begriffe mit Umlauten nicht",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12410",
+        "name": "Sandra Graf",
+        "email_id": "s.graf@graf-immobilien.ch",
+        "department": {
+          "name": "Graf Immobilien"
+        }
+      },
+      "created_by": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 22, 2026 08:00 AM",
+        "value": "1795330800000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 24, 2026 08:00 AM",
+        "value": "1795503600000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12355",
+      "subject": "Viewer zeigt mehrseitige TIFF-Dokumente verzerrt an",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12355",
+        "name": "Beat Kälin",
+        "email_id": "beat.kaelin@kaelin-bau.ch",
+        "department": {
+          "name": "Kälin Bau AG"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 26, 2026 05:00 AM",
+        "value": "1795665600000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 26, 2026 08:00 AM",
+        "value": "1795676400000"
+      },
+      "has_attachments": true,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12102",
+      "subject": "Login per SSO schlägt nach Passwortwechsel fehl",
+      "status": {
+        "id": "s-geschlossen",
+        "name": "Geschlossen"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "requester": {
+        "id": "r-12102",
+        "name": "Eva Steiner",
+        "email_id": "eva.steiner@steiner-ag.ch",
+        "department": {
+          "name": "Steiner AG"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 06, 2026 08:00 AM",
+        "value": "1793948400000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 24, 2026 08:00 AM",
+        "value": "1795503600000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.2",
+        "udf_sline_1234": "12.2.5"
+      }
+    },
+    {
+      "id": "12415",
+      "subject": "Drucken aus der Aktenansicht dauert sehr lange",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "101",
+        "name": "1st Level Support"
+      },
+      "technician": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "requester": {
+        "id": "r-12415",
+        "name": "Martin Wyss",
+        "email_id": "m.wyss@wyss-logistik.ch",
+        "department": {
+          "name": "Wyss Logistik"
+        }
+      },
+      "created_by": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 26, 2026 01:00 PM",
+        "value": "1795694400000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 26, 2026 02:00 PM",
+        "value": "1795698000000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    },
+    {
+      "id": "12416",
+      "subject": "Benutzer kann eigene Vorlage nicht löschen",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-niedrig",
+        "name": "Niedrig"
+      },
+      "group": {
+        "id": "101",
+        "name": "1st Level Support"
+      },
+      "technician": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "requester": {
+        "id": "r-12416",
+        "name": "Julia Brand",
+        "email_id": "j.brand@brand-design.ch",
+        "department": {
+          "name": "Brand Design"
+        }
+      },
+      "created_by": {
+        "id": "2001",
+        "name": "Nina Weber",
+        "email_id": "nina.weber@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 27, 2026 03:00 AM",
+        "value": "1795744800000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 27, 2026 03:00 AM",
+        "value": "1795744800000"
+      },
+      "has_attachments": false,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.4",
+        "udf_sline_1234": null
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "12420",
+      "subject": "Fehlermeldung beim Speichern von E-Mails mit Anhang > 25 MB",
+      "status": {
+        "id": "s-open",
+        "name": "Open"
+      },
+      "priority": {
+        "id": "p-normal",
+        "name": "Normal"
+      },
+      "group": {
+        "id": "301",
+        "name": "Entwicklung Team Phoenix"
+      },
+      "technician": {
+        "id": "9001",
+        "name": "Team Phoenix",
+        "email_id": "team-phoenix@firma.ch"
+      },
+      "requester": {
+        "id": "r-12420",
+        "name": "Reto Bachmann",
+        "email_id": "r.bachmann@bachmann-recht.ch",
+        "department": {
+          "name": "Bachmann Recht"
+        }
+      },
+      "created_by": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "created_time": {
+        "display_value": "Nov 27, 2026 08:00 AM",
+        "value": "1795762800000"
+      },
+      "last_updated_time": {
+        "display_value": "Nov 27, 2026 08:00 AM",
+        "value": "1795762800000"
+      },
+      "has_attachments": true,
+      "udf_fields": {
+        "udf_sline_1201": "12.2.5",
+        "udf_sline_1234": null
+      }
+    }
+  ]
+}

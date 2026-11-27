@@ -1,0 +1,358 @@
+// /api/support/cases/* – list, detail, state changes, read state, notes, links, conversations, Azure.
+// Mounted inside the support router (teamGuard + requirePageAccess: GET = read, others = write).
+import { Router, type Request, type Response } from 'express'
+import { findMentionedMembers, sendMentionNotifications } from '../email'
+import { AdapterError, type ExternalConversation } from './adapters/adapter'
+import { createAdapter } from './adapters/registry'
+import { azureLinkTarget, azureProviderFor } from './azure/azureSupport'
+import { buildPrefillUrl } from './azure/prefill'
+import { detectTicketId } from './ids'
+import { decorateCases, loadDecorated, systemOf } from './overview'
+import { evaluateChecklist } from './playbooks'
+import {
+  deleteLink, deleteNote, findCaseByDisplayId, getCase, getLastRead, getNote, insertCase, insertEvents, insertNote,
+  listCaseEvents, listLinks, listNotes, listTeamMembers, loadTeamSettings, markAllRead, markRead, readSecret, recordSignal, updateCase,
+  updateNote, upsertLink,
+} from './repo'
+import { caseFromInquiry, caseFromQueueItem, isTeamOwned, laneChange, type NewEvent } from './rules'
+import { attachWorkItem, detectForCase, refreshCase } from './sync'
+import { CASE_TYPES, LANE_ORDER, type CaseType, type ChecklistState, type Lane, type SupportCase } from './types'
+
+const router = Router()
+
+const now = () => new Date().toISOString()
+const userId = (req: Request) => req.user!.id
+const userName = (req: Request) => req.user?.displayName ?? req.user?.username ?? ''
+const actor = (req: Request): Pick<NewEvent, 'actorType' | 'actorName' | 'userId'> => ({ actorType: 'user', actorName: userName(req), userId: userId(req) })
+
+function settings(req: Request) {
+  return loadTeamSettings(req.teamId!).config
+}
+
+/** Loads the case of the current team or answers 404 */
+function caseOr404(req: Request, res: Response): SupportCase | undefined {
+  const c = getCase(req.teamId!, req.params.id)
+  if (!c) res.status(404).json({ error: 'Case not found', code: 'not_found' })
+  return c
+}
+
+function adapterError(res: Response, err: unknown) {
+  if (err instanceof AdapterError) return res.status(502).json({ error: err.message, code: err.code })
+  console.error('[support] adapter call failed:', (err as Error).name)
+  return res.status(502).json({ error: 'Support system call failed', code: 'error' })
+}
+
+// ─── Add a case manually (before the /:id routes) ────────────────────────────
+
+async function lookup(req: Request) {
+  const cfg = settings(req)
+  const input = typeof req.body?.input === 'string' ? req.body.input.slice(0, 20_000) : ''
+  const displayId = detectTicketId(input, cfg.mail.idPatterns)
+  if (!displayId) return { cfg, displayId: null }
+  const existing = findCaseByDisplayId(req.teamId!, systemOf(cfg), displayId)
+  const adapter = createAdapter(req.teamId!, cfg, { sdpToken: readSecret(req.teamId!, 'sdpToken') })
+  const request = await adapter.findByDisplayId(displayId)
+  return { cfg, displayId, existing, request, adapter }
+}
+
+router.post('/lookup', async (req, res) => {
+  try {
+    const r = await lookup(req)
+    if (!r.displayId) return res.status(422).json({ error: 'No ticket number found', code: 'no_id' })
+    res.json({
+      displayId: r.displayId,
+      existingCaseId: r.existing?.id ?? null,
+      request: r.request ? { displayId: r.request.displayId, subject: r.request.subject, status: r.request.status, technician: r.request.technician?.name, groupName: r.request.groupName } : null,
+      suggestedType: r.request && isTeamOwned(r.request, r.cfg) ? 'bug' : 'inquiry',
+    })
+  } catch (err) {
+    adapterError(res, err)
+  }
+})
+
+router.post('/', async (req, res) => {
+  try {
+    const r = await lookup(req)
+    if (!r.displayId) return res.status(422).json({ error: 'No ticket number found', code: 'no_id' })
+    if (r.existing) return res.status(409).json({ error: 'Case already exists', code: 'exists', existingCaseId: r.existing.id })
+    if (!r.request || !r.adapter) return res.status(404).json({ error: 'Ticket not found in the support system', code: 'not_found' })
+    const t = now()
+    const ctx = { cfg: r.cfg, now: t }
+    const type = CASE_TYPES.includes(req.body?.type) ? (req.body.type as CaseType) : isTeamOwned(r.request, r.cfg) ? 'bug' : 'inquiry'
+    const res1 = type === 'inquiry'
+      ? caseFromInquiry(r.request, ctx, { system: r.adapter.system, source: 'manual' })
+      : caseFromQueueItem(r.request, ctx, { system: r.adapter.system })
+    const created = insertCase(req.teamId!, { ...res1.create!, type, source: 'manual' }, t)
+    // Created by me → not "new for me"; existing conversations are history
+    insertEvents(req.teamId!, created.id, res1.events.map((e) => (e.kind === 'case_created' ? { ...e, ...actor(req), data: { ...e.data, source: 'manual' } } : e)), t)
+    markRead(userId(req), created.id, t)
+    try {
+      const convs = await r.adapter.getConversations(created.externalId, { metadataOnly: true })
+      for (const conv of convs) recordSignal(req.teamId!, 'conversation', conv.id, created.id, t)
+      updateCase(req.teamId!, created.id, { conversationCount: convs.length }, t)
+    } catch { /* conversations are optional here */ }
+    res.status(201).json({ case: decorateCases(req.teamId!, r.cfg, userId(req), [getCase(req.teamId!, created.id)!])[0] })
+  } catch (err) {
+    adapterError(res, err)
+  }
+})
+
+// ─── List & detail ────────────────────────────────────────────────────────────
+
+router.get('/', (req, res) => {
+  const cfg = settings(req)
+  const raw = String(req.query.doneDays ?? '14')
+  const doneDays = raw === 'all' ? null : Math.max(0, Math.min(3650, Number(raw) || 14))
+  res.json(loadDecorated(req.teamId!, cfg, userId(req), doneDays))
+})
+
+router.get('/:id', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const cfg = settings(req)
+  const links = listLinks(c.id)
+  const events = listCaseEvents(req.teamId!, c.id)
+  const [item] = decorateCases(req.teamId!, cfg, userId(req), [c])
+  let sdpUrl: string | undefined
+  try { sdpUrl = createAdapter(req.teamId!, cfg, { sdpToken: readSecret(req.teamId!, 'sdpToken') }).requestUrl(c.externalId) } catch { sdpUrl = undefined }
+  res.json({
+    case: item,
+    links,
+    notes: listNotes(req.teamId!, c.id),
+    checklist: evaluateChecklist(c, { cfg, events, links }),
+    /** Before this visit – the UI marks newer entries; the client then calls POST /read */
+    lastReadAt: getLastRead(userId(req), c.id) ?? null,
+    sdpUrl,
+    azure: { connected: !!azureProviderFor(req.teamId!, cfg), prefillAvailable: !!azureLinkTarget(cfg) },
+  })
+})
+
+router.get('/:id/events', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  res.json(listCaseEvents(req.teamId!, c.id))
+})
+
+// ─── Change the state of a case ───────────────────────────────────────────────
+
+const FLAG_KEYS = ['isAcute', 'isPrivateHotfix', 'isViewerTopic', 'needsCustomerDocument'] as const
+
+router.patch('/:id', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const body = (req.body ?? {}) as Record<string, unknown>
+  const t = now()
+  const patch: Partial<SupportCase> = {}
+  const events: NewEvent[] = []
+
+  if (body.lane !== undefined) {
+    if (!LANE_ORDER.includes(body.lane as Lane)) return res.status(400).json({ error: 'Invalid lane', code: 'invalid_lane' })
+    if (body.lane !== c.lane) {
+      const change = laneChange(c, body.lane as Lane, 'manual', t)
+      Object.assign(patch, change.patch)
+      events.push({ ...change.events[0], ...actor(req) })
+      if (body.lane !== 'done') patch.closedAt = undefined
+    }
+  }
+  if (body.type !== undefined) {
+    if (!CASE_TYPES.includes(body.type as CaseType)) return res.status(400).json({ error: 'Invalid type', code: 'invalid_type' })
+    patch.type = body.type as CaseType
+  }
+  if (body.nextStep !== undefined) {
+    if (typeof body.nextStep !== 'string' || body.nextStep.length > 500) return res.status(400).json({ error: 'Invalid next step', code: 'invalid_next_step' })
+    patch.nextStep = body.nextStep.trim()
+  }
+  for (const key of FLAG_KEYS) {
+    if (typeof body[key] !== 'boolean' || body[key] === c[key]) continue
+    patch[key] = body[key] as boolean
+    if (key === 'isAcute' && body[key] === true) events.push({ kind: 'acute_set', ...actor(req), data: { by: userName(req) } })
+  }
+  if (body.supportMemberIds !== undefined) {
+    const ids = Array.isArray(body.supportMemberIds) ? body.supportMemberIds.filter((x): x is string => typeof x === 'string') : []
+    const team = new Set(listTeamMembers(req.teamId!).map((m) => m.id))
+    patch.supportMemberIds = [...new Set(ids.filter((id) => team.has(id)))]
+  }
+  if (body.returnTarget === 'first_level' || body.returnTarget === 'release_notes') patch.returnTarget = body.returnTarget
+
+  // A single checklist step: { step, done?, checks? }
+  if (body.checklist !== undefined) {
+    const s = body.checklist as { step?: unknown; done?: unknown; checks?: unknown }
+    if (typeof s?.step !== 'string' || !/^[a-z_]{2,40}$/.test(s.step)) return res.status(400).json({ error: 'Invalid checklist step', code: 'invalid_step' })
+    const checklist: ChecklistState = { ...c.checklist }
+    const prev = checklist[s.step] ?? { done: false }
+    const next = { ...prev, at: t, by: userName(req) }
+    if (typeof s.done === 'boolean') next.done = s.done
+    if (s.checks && typeof s.checks === 'object') {
+      next.checks = { ...(prev.checks ?? {}) }
+      for (const [k, v] of Object.entries(s.checks as Record<string, unknown>)) if (typeof v === 'boolean' && /^[a-z_]{2,40}$/.test(k)) next.checks[k] = v
+    }
+    checklist[s.step] = next
+    patch.checklist = checklist
+    if (typeof s.done === 'boolean') events.push({ kind: 'checklist_step', ...actor(req), data: { step: s.step, done: s.done, auto: false } })
+  }
+
+  // A case leaves "new" as soon as someone triages it (type, next step or "take")
+  if (c.lane === 'new' && patch.lane === undefined && (patch.type !== undefined || patch.nextStep || body.triage === true)) {
+    const change = laneChange(c, 'us', 'triage', t)
+    Object.assign(patch, change.patch)
+    events.push({ ...change.events[0], ...actor(req) })
+  }
+
+  const updated = updateCase(req.teamId!, c.id, patch, t)!
+  if (events.length > 0) insertEvents(req.teamId!, c.id, events, t)
+  // Own changes count as read
+  markRead(userId(req), c.id, t)
+  res.json(decorateCases(req.teamId!, settings(req), userId(req), [updated])[0])
+})
+
+// ─── Read state ───────────────────────────────────────────────────────────────
+
+router.post('/read-all', (req, res) => {
+  markAllRead(req.teamId!, userId(req), now())
+  res.status(204).send()
+})
+
+router.post('/:id/read', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  markRead(userId(req), c.id, now())
+  res.status(204).send()
+})
+
+// ─── Conversations (live, never stored) ──────────────────────────────────────
+
+// Small in-memory cache (max. 5 minutes) so switching tabs does not hit the support system again
+const convCache = new Map<string, { at: number; data: ExternalConversation[] }>()
+const CONV_TTL = 5 * 60_000
+
+router.get('/:id/conversations', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const key = `${req.teamId}:${c.id}`
+  const cached = convCache.get(key)
+  if (cached && Date.now() - cached.at < CONV_TTL && req.query.fresh !== '1') return res.json(cached.data)
+  try {
+    const cfg = settings(req)
+    const adapter = createAdapter(req.teamId!, cfg, { sdpToken: readSecret(req.teamId!, 'sdpToken') })
+    const data = (await adapter.getConversations(c.externalId, { metadataOnly: false }))
+      .sort((a, b) => b.sentAt.localeCompare(a.sentAt))
+    convCache.set(key, { at: Date.now(), data })
+    for (const [k, v] of convCache) if (Date.now() - v.at > CONV_TTL) convCache.delete(k)
+    res.json(data)
+  } catch (err) {
+    adapterError(res, err)
+  }
+})
+
+router.post('/:id/refresh', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  try {
+    const updated = await refreshCase(req.teamId!, c, settings(req))
+    convCache.delete(`${req.teamId}:${c.id}`)
+    res.json(decorateCases(req.teamId!, settings(req), userId(req), [updated])[0])
+  } catch (err) {
+    adapterError(res, err)
+  }
+})
+
+// ─── Team notes (board only) ──────────────────────────────────────────────────
+
+router.post('/:id/notes', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const content = typeof req.body?.content === 'string' ? req.body.content.trim() : ''
+  if (!content || content.length > 10_000) return res.status(400).json({ error: 'Note content required', code: 'invalid_note' })
+  const t = now()
+  const note = insertNote(req.teamId!, c.id, content, userName(req), userId(req), t)
+  insertEvents(req.teamId!, c.id, [{ kind: 'note_added', ...actor(req), data: { noteId: note.id } }], t)
+  markRead(userId(req), c.id, t)
+  // @mentions: only members of this team are notified (the note may contain case details)
+  const teamEmails = new Set(listTeamMembers(req.teamId!).map((m) => m.email.toLowerCase()))
+  const mentioned = findMentionedMembers(content).filter((m) => teamEmails.has(m.email.toLowerCase()))
+  void sendMentionNotifications({ mentionedMembers: mentioned, authorName: userName(req), content, contextTitle: `#${c.displayId} · ${c.subject}`, contextType: 'supportCase' })
+  res.status(201).json(note)
+})
+
+function noteGuard(req: Request, res: Response) {
+  const c = caseOr404(req, res)
+  if (!c) return undefined
+  const note = getNote(req.teamId!, c.id, req.params.noteId)
+  if (!note) { res.status(404).json({ error: 'Note not found', code: 'not_found' }); return undefined }
+  if (note.userId !== userId(req) && req.user?.role !== 'admin') { res.status(403).json({ error: 'Only the author can change a note', code: 'not_author' }); return undefined }
+  return { c, note }
+}
+
+router.patch('/:id/notes/:noteId', (req, res) => {
+  const g = noteGuard(req, res)
+  if (!g) return
+  const content = typeof req.body?.content === 'string' ? req.body.content.trim() : ''
+  if (!content || content.length > 10_000) return res.status(400).json({ error: 'Note content required', code: 'invalid_note' })
+  res.json(updateNote(req.teamId!, g.c.id, g.note.id, content, now()))
+})
+
+router.delete('/:id/notes/:noteId', (req, res) => {
+  const g = noteGuard(req, res)
+  if (!g) return
+  deleteNote(req.teamId!, g.c.id, g.note.id)
+  res.status(204).send()
+})
+
+// ─── Links: Azure work items ──────────────────────────────────────────────────
+
+router.post('/:id/links', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const kind = req.body?.kind
+  const ref = String(req.body?.ref ?? '').trim().replace(/^#/, '')
+  if (kind !== 'azure_workitem' || !/^\d{1,9}$/.test(ref)) return res.status(400).json({ error: 'Work item number required', code: 'invalid_ref' })
+  const cfg = settings(req)
+  const provider = azureProviderFor(req.teamId!, cfg)
+  if (!provider) {
+    // Without an Azure connection the number is linked as is (state unknown)
+    const target = azureLinkTarget(cfg)
+    const { link } = upsertLink(c.id, { kind, ref, autoDetected: false, url: target ? `${cfg.azure.baseUrl.replace('{organization}', target.organization)}/${target.project}/_workitems/edit/${ref}` : undefined }, now())
+    insertEvents(req.teamId!, c.id, [{ kind: 'azure_linked', ...actor(req), data: { id: ref, auto: false } }], now())
+    return res.status(201).json({ links: listLinks(c.id), link })
+  }
+  try {
+    const [item] = await provider.getWorkItems([ref])
+    if (!item) return res.status(404).json({ error: 'Work item not found', code: 'not_found' })
+    attachWorkItem(req.teamId!, c, item, { auto: false, ctx: { cfg, now: now() }, actor: { kind: 'azure_linked', ...actor(req), data: {} } })
+    res.status(201).json({ links: listLinks(c.id) })
+  } catch {
+    res.status(502).json({ error: 'Azure DevOps not reachable', code: 'azure_error' })
+  }
+})
+
+router.delete('/:id/links/:linkId', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  if (!deleteLink(c.id, req.params.linkId)) return res.status(404).json({ error: 'Link not found', code: 'not_found' })
+  res.status(204).send()
+})
+
+router.post('/:id/azure/detect', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  try {
+    const linked = await detectForCase(req.teamId!, c, settings(req))
+    res.json({ linked, links: listLinks(c.id) })
+  } catch (err) {
+    if (err instanceof AdapterError) return res.status(409).json({ error: err.message, code: 'azure_not_connected' })
+    res.status(502).json({ error: 'Azure DevOps not reachable', code: 'azure_error' })
+  }
+})
+
+router.get('/:id/azure/prefill-url', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const cfg = settings(req)
+  const target = azureLinkTarget(cfg)
+  if (!target) return res.status(409).json({ error: 'Azure DevOps is not configured', code: 'azure_not_configured' })
+  let sdpUrl = ''
+  try { sdpUrl = createAdapter(req.teamId!, cfg, { sdpToken: readSecret(req.teamId!, 'sdpToken') }).requestUrl(c.externalId) } catch { /* link without SDP URL */ }
+  res.json(buildPrefillUrl(cfg, target, { displayId: c.displayId, subject: c.subject, softwareVersion: c.softwareVersion, sdpUrl }))
+})
+
+export default router

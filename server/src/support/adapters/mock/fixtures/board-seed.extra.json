@@ -1,0 +1,114 @@
+{
+  "_meta": {
+    "anchor": "2026-11-27T08:00:00+01:00",
+    "note": "Board-local demo state for the additional requests (applied together with board-seed.json)."
+  },
+  "releases": [
+    {
+      "version": "12.2.4-p1",
+      "kind": "private",
+      "plannedOffsetDays": 3,
+      "status": "planned",
+      "notes": "Privater Hotfix Frey Bau (Altdaten-Import)"
+    }
+  ],
+  "cases": {
+    "12233": {
+      "commitment": {
+        "version": "12.2.5",
+        "communicatedOffsetMinutes": -36000
+      },
+      "nextStep": "An Erstaufnahme (Nina Weber) zurückgeben",
+      "firstTechnician": {
+        "name": "Nina Weber",
+        "email": "nina.weber@firma.ch"
+      },
+      "checklistDone": [
+        "read",
+        "prerequisites",
+        "reproduce",
+        "azure_bug",
+        "sdp_status_waiting",
+        "inform_support"
+      ]
+    },
+    "12260": {
+      "commitment": {
+        "version": "12.3",
+        "communicatedOffsetMinutes": -20160
+      },
+      "nextStep": "Bug 4702 ist gelöst – Release 12.3 abwarten",
+      "checklistDone": [
+        "read",
+        "prerequisites",
+        "reproduce",
+        "azure_bug",
+        "sdp_status_waiting",
+        "inform_support"
+      ]
+    },
+    "12302": {
+      "isPrivateHotfix": true,
+      "commitment": {
+        "version": "12.2.4-p1",
+        "communicatedOffsetMinutes": -8640
+      },
+      "nextStep": "Privaten Hotfix 12.2.4-p1 fertigstellen",
+      "supportMembers": [
+        "David Fischer"
+      ],
+      "checklistDone": [
+        "read",
+        "prerequisites",
+        "reproduce",
+        "azure_bug",
+        "sdp_status_waiting",
+        "inform_support"
+      ]
+    },
+    "12333": {
+      "commitment": {
+        "version": "12.3",
+        "communicatedOffsetMinutes": -10080
+      },
+      "nextStep": "Auf Release 12.3 warten, dann zurückgeben"
+    },
+    "12369": {
+      "nextStep": "Als Neuanforderung zurückgewiesen",
+      "checklistDone": [
+        "read",
+        "new_requirement"
+      ]
+    },
+    "12381": {
+      "lane": "done",
+      "laneChangedOffsetMinutes": -1440,
+      "nextStep": "Beantwortet",
+      "checklistDone": [
+        "read",
+        "answer"
+      ]
+    },
+    "12398": {
+      "lane": "waiting_external",
+      "laneChangedOffsetMinutes": -2880,
+      "nextStep": "Logfile vom Support abwarten",
+      "checklistDone": [
+        "read"
+      ]
+    },
+    "12412": {
+      "lane": "us",
+      "laneChangedOffsetMinutes": -1440,
+      "needsCustomerDocument": true,
+      "nextStep": "Mit dem Beispiel-Export des Kunden reproduzieren",
+      "supportMembers": [
+        "Sarah Koch"
+      ],
+      "checklistDone": [
+        "read",
+        "prerequisites"
+      ]
+    }
+  }
+}

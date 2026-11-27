@@ -91,14 +91,14 @@ router.get('/', (req, res) => {
 // POST /api/assignments
 router.post('/', (req, res) => {
   const { teamId } = req
-  const { type, memberId, sprintId, startDate, endDate, notes = '', isAutoSuggested = false } = req.body
+  const { type, memberId, sprintId, startDate, endDate, notes = '', isAutoSuggested = false, deputyMemberId = null } = req.body
   if (!type || !memberId || !startDate || !endDate) {
     return res.status(400).json({ error: 'type, memberId, startDate and endDate are required.' })
   }
   const id = uid()
   dbRun(
-    'INSERT INTO assignments (id, type, memberId, sprintId, startDate, endDate, notes, isAutoSuggested, isSynthetic, isArchived, teamId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)',
-    [id, type, memberId, sprintId ?? null, startDate, endDate, notes, isAutoSuggested ? 1 : 0, teamId],
+    'INSERT INTO assignments (id, type, memberId, sprintId, startDate, endDate, notes, isAutoSuggested, isSynthetic, isArchived, teamId, deputyMemberId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)',
+    [id, type, memberId, sprintId ?? null, startDate, endDate, notes, isAutoSuggested ? 1 : 0, teamId, typeof deputyMemberId === 'string' && deputyMemberId ? deputyMemberId : null],
   )
   res.status(201).json(toAssignment(dbGet<Row>('SELECT * FROM assignments WHERE id = ?', [id])!))
 })
@@ -111,7 +111,8 @@ router.patch('/:id', (req, res) => {
   }
   const updates: string[] = []
   const values: unknown[] = []
-  for (const f of ['type', 'memberId', 'sprintId', 'startDate', 'endDate', 'notes']) {
+  // deputyMemberId: deputy of a support duty assignment (null = automatic predecessor rule)
+  for (const f of ['type', 'memberId', 'sprintId', 'startDate', 'endDate', 'notes', 'deputyMemberId']) {
     if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] ?? null) }
   }
   if (req.body.isAutoSuggested !== undefined) {

@@ -45,7 +45,7 @@ export async function sendMentionNotifications(opts: {
   authorName:   string
   content:      string
   contextTitle: string
-  contextType:  'topic' | 'knownError'
+  contextType:  'topic' | 'knownError' | 'supportCase'
 }): Promise<void> {
   if (opts.mentionedMembers.length === 0) return
   const transporter = buildTransporter()
@@ -61,7 +61,7 @@ export async function sendMentionNotifications(opts: {
     .replace(/\n/g, '<br>')
   const safeAuthor = opts.authorName.replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const safeTitle  = opts.contextTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  const label      = opts.contextType === 'topic' ? 'Meeting-Topic' : 'Known Error'
+  const label      = opts.contextType === 'topic' ? 'Meeting-Topic' : opts.contextType === 'supportCase' ? 'Support-Fall' : 'Known Error'
 
   const html = `
     <div style="font-family:sans-serif;max-width:600px;color:#1e293b;">

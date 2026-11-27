@@ -189,6 +189,10 @@ router.delete('/users/:id', (req, res) => {
 
 // ─── Permission Group helpers ─────────────────────────────────────────────────
 
+// Opt-in permissions: not granted unless explicitly enabled for a group
+// (annual reports, support cockpit and its automatic SDP commands).
+const OPT_IN_KEYS = new Set(['azure-ranking-report', 'support', 'support-sdp-write'])
+
 interface GroupRow {
   id: string
   name: string
@@ -205,10 +209,8 @@ function groupToPublic(g: GroupRow) {
   // Ensure all pages are represented.
   // Sub-permissions (kompetenzen-matrix, kompetenzen-matrix-footer) default to 'read'.
   const SUB_READ_DEFAULTS = new Set(['kompetenzen-matrix', 'kompetenzen-matrix-footer', 'azure-ranking-refresh'])
-  // Opt-in sub-permissions: not granted unless explicitly enabled for a group
-  const SUB_NONE_DEFAULTS = new Set(['azure-ranking-report'])
   for (const page of ALL_PAGE_KEYS) {
-    if (!(page in permissions)) permissions[page] = SUB_NONE_DEFAULTS.has(page) ? 'none' : SUB_READ_DEFAULTS.has(page) ? 'read' : 'write'
+    if (!(page in permissions)) permissions[page] = OPT_IN_KEYS.has(page) ? 'none' : SUB_READ_DEFAULTS.has(page) ? 'read' : 'write'
   }
   // 'none' is not a valid UI choice for kompetenzen-matrix (block via parent page instead).
   if (permissions['kompetenzen-matrix'] === 'none') permissions['kompetenzen-matrix'] = 'read'
@@ -261,7 +263,7 @@ router.post('/groups', (req, res) => {
   for (const page of ALL_PAGE_KEYS) {
     const v = permissions?.[page]
     safePerms[page] = (v === 'none' || v === 'read' || v === 'write-own') ? v
-      : page === 'azure-ranking-report' && v !== 'write' ? 'none' // opt-in sub-permission
+      : OPT_IN_KEYS.has(page) && v !== 'write' ? 'none' // opt-in permission
       : 'write'
   }
 

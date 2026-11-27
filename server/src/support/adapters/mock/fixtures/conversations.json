@@ -1,0 +1,328 @@
+{
+  "_meta": {
+    "anchor": "2026-11-27T08:00:00+01:00",
+    "note": "Rohdaten in angenommener SDP-v3-Form. Zeitstempel relativ zu anchor; der Mock verschiebt alle Zeiten um (jetzt - anchor). Felder mit ⚠ in 05_INTEGRATIONEN.md gegen die echte Instanz prüfen.",
+    "udfKeys": {
+      "softwareVersion": "udf_sline_1201",
+      "fixedInVersion": "udf_sline_1234"
+    }
+  },
+  "conversations": {
+    "12388": [
+      {
+        "id": "c-12388-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12388##] : Export bricht bei grossen Dossiers ab",
+        "sent_time": {
+          "display_value": "Nov 27, 2026 06:00 AM",
+          "value": "1795755600000"
+        },
+        "description": "<p>Das Ticket wurde der Gruppe <b>Entwicklung Team Phoenix</b> zugewiesen.</p><p>Kunde: Muster AG, Version 12.2.4. Export eines Dossiers mit ca. 4'000 Dokumenten bricht nach 10 Minuten ab.</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12388-2",
+        "type": "email",
+        "from": {
+          "id": "2001",
+          "name": "Nina Weber",
+          "email_id": "nina.weber@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12388##] : Export bricht bei grossen Dossiers ab",
+        "sent_time": {
+          "display_value": "Nov 27, 2026 07:00 AM",
+          "value": "1795759200000"
+        },
+        "description": "<div>Hallo zusammen<br><br>Kunde hat es auf 12.2.5 nachgestellt, gleiches Verhalten. Logfile liegt im Ticket.<br><br>Gruss Nina</div><div>-----Original Message-----<br>From: ServiceDesk<br>Das Ticket wurde der Gruppe zugewiesen.</div>",
+        "has_attachments": false
+      }
+    ],
+    "12345": [
+      {
+        "id": "c-12345-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12345##] : Fristberechnung im Vertragsmodul ignoriert Schaltjahr",
+        "sent_time": {
+          "display_value": "Nov 18, 2026 08:00 AM",
+          "value": "1794985200000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix.</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12345-2",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12345##] : Fristberechnung im Vertragsmodul ignoriert Schaltjahr",
+        "sent_time": {
+          "display_value": "Nov 21, 2026 08:00 AM",
+          "value": "1795244400000"
+        },
+        "description": "<p>Hallo Lukas<br>wir konnten den Fehler nachvollziehen und haben den Bug 4711 erfasst. Die Lösung ist voraussichtlich in Version 12.3 enthalten (geplant: 15.12.2026).<br>Danke und VG<br>Max – Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12177": [
+      {
+        "id": "c-12177-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12177##] : Archivierung: Metadaten gehen beim Import verloren",
+        "sent_time": {
+          "display_value": "Nov 11, 2026 08:00 AM",
+          "value": "1794380400000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix.</p>",
+        "has_attachments": false
+      }
+    ],
+    "12290": [
+      {
+        "id": "c-12290-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12290##] : Wunsch: Serienbrief-Export als PDF/A",
+        "sent_time": {
+          "display_value": "Nov 15, 2026 08:00 AM",
+          "value": "1794726000000"
+        },
+        "description": "<p>DCM wurde zur Umsetzung freigegeben. Status: Warten auf Feature.</p>",
+        "has_attachments": false
+      }
+    ],
+    "12401": [
+      {
+        "id": "c-12401-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [
+          {
+            "id": "2001",
+            "name": "Nina Weber",
+            "email_id": "nina.weber@firma.ch"
+          }
+        ],
+        "subject": "[Request ID :##12401##] : Wirkt sich die Option 'Versionen behalten' auf die Archivierung aus?",
+        "sent_time": {
+          "display_value": "Nov 27, 2026 07:20 AM",
+          "value": "1795760400000"
+        },
+        "description": "<p>Hallo Entwicklung<br><br>Kunde fragt, ob die Option „Versionen behalten“ Auswirkungen auf die revisionssichere Archivierung hat. Werden alte Versionen mitarchiviert?<br><br>Danke, Nina</p>",
+        "has_attachments": false
+      }
+    ],
+    "12410": [
+      {
+        "id": "c-12410-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12410##] : Volltextsuche findet Begriffe mit Umlauten nicht",
+        "sent_time": {
+          "display_value": "Nov 22, 2026 08:00 AM",
+          "value": "1795330800000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix.</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12410-2",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12410##] : Volltextsuche findet Begriffe mit Umlauten nicht",
+        "sent_time": {
+          "display_value": "Nov 24, 2026 08:00 AM",
+          "value": "1795503600000"
+        },
+        "description": "<p>Hallo Lukas<br>bevor wir analysieren können, fehlen uns: Softwareversion beim Kunden und ob der Fehler auf der aktuellen Version reproduziert wurde.<br>Danke und VG<br>Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12355": [
+      {
+        "id": "c-12355-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12355##] : Viewer zeigt mehrseitige TIFF-Dokumente verzerrt an",
+        "sent_time": {
+          "display_value": "Nov 26, 2026 08:00 AM",
+          "value": "1795676400000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix. Beispieldokument liegt im Ticket (Anhang).</p>",
+        "has_attachments": true
+      }
+    ],
+    "12102": [
+      {
+        "id": "c-12102-1",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12102##] : Login per SSO schlägt nach Passwortwechsel fehl",
+        "sent_time": {
+          "display_value": "Nov 24, 2026 07:00 AM",
+          "value": "1795500000000"
+        },
+        "description": "<p>Hallo Nina<br>der Fehler ist mit Version 12.2.5 behoben. Ich weise das Ticket dir zu, da du die Erstaufnahme gemacht hast.<br>Danke und VG<br>Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12415": [],
+    "12416": [],
+    "12420": [
+      {
+        "id": "c-12420-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12420##] : Fehlermeldung beim Speichern von E-Mails mit Anhang > 25 MB",
+        "sent_time": {
+          "display_value": "Nov 27, 2026 08:00 AM",
+          "value": "1795762800000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix.</p>",
+        "has_attachments": false
+      }
+    ]
+  },
+  "simulatedInbound": {
+    "12410": {
+      "id": "c-12410-sim",
+      "type": "email",
+      "from": {
+        "id": "2002",
+        "name": "Lukas Brunner",
+        "email_id": "lukas.brunner@firma.ch"
+      },
+      "to": [
+        {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        }
+      ],
+      "cc": [],
+      "subject": "AW: [Request ID :##12410##] : Volltextsuche findet Begriffe mit Umlauten nicht",
+      "sent_time": {
+        "display_value": "Nov 27, 2026 07:35 AM",
+        "value": "1795761300000"
+      },
+      "description": "<p>Hallo Team<br>Version beim Kunden ist 12.2.5, auf der aktuellen Version reproduziert. Gruss Lukas</p>",
+      "has_attachments": false
+    }
+  }
+}

@@ -27,6 +27,10 @@ import roadmapRouter from './routes/roadmap'
 import uploadsRouter from './routes/uploads'
 import searchRouter from './routes/search'
 import publicDashboardRouter from './routes/publicDashboard'
+import { ensureSupportSchema, supportRouter, publicSupportRouter, startSupportScheduler } from './support'
+
+// Support cockpit tables (idempotent) – db.ts is already loaded through the imports above
+ensureSupportSchema()
 
 const app = express()
 const PORT: string | number = process.env.PORT ?? 3001
@@ -71,6 +75,9 @@ app.get('/api/health', (_req, res) => {
 // Public rotation dashboard (cross-team, read-only, no PII — no email/notes/history)
 app.use('/api/public/dashboard', publicDashboardRouter)
 
+// Support cockpit clock for the Windows task scheduler (secret header, see OPERATIONS.md)
+app.use('/api/public/support', publicSupportRouter)
+
 // ─── Protected API Routes ─────────────────────────────────────────────────────
 // requireAuth       → valid JWT required
 // requirePageAccess → page locks are also enforced at the API level
@@ -98,6 +105,7 @@ app.use('/api/ticket-categories',    ...guard,      ticketCategoriesRouter)
 app.use('/api/dashboard',            ...guard,      dashboardRouter)
 app.use('/api/roadmap',              ...guard,      roadmapRouter)
 app.use('/api/search',               ...guard,      searchRouter)
+app.use('/api/support',              ...teamGuard,  supportRouter)
 // Uploads: file serving is public (images in markdown need no auth header),
 // CRUD routes enforce auth internally via requireAuth middleware.
 app.use('/api/uploads',              uploadsRouter)
@@ -114,6 +122,9 @@ seedIfEmpty()
 seedResponsibilityTypesForAllTeams()
 seedCapacityActivitiesForAllTeams()
 seedAdminUser()
+
+// Support cockpit: periodic sync of configured teams (SUPPORT_SYNC_ENABLED=false switches it off)
+startSupportScheduler()
 
 app.listen(PORT, () => {
   console.log(`Team Board Server running on http://localhost:${PORT}`)

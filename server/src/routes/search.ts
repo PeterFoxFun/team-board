@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { dbAll } from '../db'
+import { searchSupportCases } from '../support/publicInfo'
 
 const router = Router()
 
@@ -215,6 +216,14 @@ router.get('/', (req, res) => {
       const questions = JSON.parse(pc.questions ?? '[]').join(' ')
       const s = scoreHit(pc.title, [questions], q)
       if (s > 0) hits.push({ type: 'pulseCheck', id: pc.id, title: pc.title, url: '/pulse', score: s })
+    }
+  }
+
+  // ── Support cases (team-scoped, only with access to the support cockpit) ──
+  const supportPerm = req.user?.role === 'admin' ? 'write' : req.user?.pagePermissions?.support ?? 'none'
+  if (teamId && supportPerm !== 'none') {
+    for (const c of searchSupportCases(teamId, q)) {
+      hits.push({ type: 'supportCase', id: c.id, title: `#${c.displayId} · ${c.subject}`, subtitle: c.lane, url: `/support/cases/${c.id}`, score: scoreHit(`${c.displayId} ${c.subject}`, [], q) || 1 })
     }
   }
 

@@ -1,0 +1,64 @@
+{
+  "_meta": {
+    "anchor": "2026-11-27T08:00:00+01:00",
+    "note": "Additional mock Azure DevOps work items."
+  },
+  "workItems": [
+    {
+      "id": 4590,
+      "fields": {
+        "System.Id": 4590,
+        "System.WorkItemType": "Bug",
+        "System.Title": "[SDP 12233] Signaturfeld im PDF-Export abgeschnitten",
+        "System.State": "Resolved",
+        "System.AssignedTo": {
+          "displayName": "Max Berger"
+        },
+        "System.IterationPath": "Phoenix\\Sprint 46",
+        "Custom.SupportTicketId": "12233"
+      }
+    },
+    {
+      "id": 4733,
+      "fields": {
+        "System.Id": 4733,
+        "System.WorkItemType": "Bug",
+        "System.Title": "[SDP 12302] Import: Sonderzeichen im Dateinamen",
+        "System.State": "Active",
+        "System.AssignedTo": {
+          "displayName": "David Fischer"
+        },
+        "System.IterationPath": "Phoenix\\Sprint 48",
+        "Custom.SupportTicketId": "12302"
+      }
+    },
+    {
+      "id": 4790,
+      "fields": {
+        "System.Id": 4790,
+        "System.WorkItemType": "Product Backlog Item",
+        "System.Title": "[SDP 12333] Mehrsprachige Serienbriefe",
+        "System.State": "Done",
+        "System.AssignedTo": {
+          "displayName": "Anna Müller"
+        },
+        "System.IterationPath": "Phoenix\\Sprint 47",
+        "Custom.SupportTicketId": "12333"
+      }
+    },
+    {
+      "id": 4702,
+      "fields": {
+        "System.Id": 4702,
+        "System.WorkItemType": "Bug",
+        "System.Title": "[SDP 12260] Seitenzahl in der PDF/A-Vorschau",
+        "System.State": "Resolved",
+        "System.AssignedTo": {
+          "displayName": "Sarah Koch"
+        },
+        "System.IterationPath": "Phoenix\\Sprint 47",
+        "Custom.SupportTicketId": "12260"
+      }
+    }
+  ]
+}

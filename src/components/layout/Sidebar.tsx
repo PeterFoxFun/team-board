@@ -195,7 +195,7 @@ export default function Sidebar({ onClose, onOpenSearch, collapsed = false, onTo
               <p className="mb-1 px-2.5 section-label !text-slate-400 dark:!text-slate-500">{group.label}</p>
             )}
             <div className="space-y-0.5">
-              {group.items.map(({ to, icon: Icon, label }) => (
+              {group.items.map(({ to, icon: Icon, label, badge }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -216,6 +216,13 @@ export default function Sidebar({ onClose, onOpenSearch, collapsed = false, onTo
                         }`}
                       />
                       {!collapsed && <span className="truncate">{label}</span>}
+                      {!!badge && badge > 0 && (collapsed ? (
+                        <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" aria-hidden />
+                      ) : (
+                        <span className="ml-auto inline-flex h-[18px] min-w-[20px] items-center justify-center rounded-full bg-indigo-600 px-1.5 text-2xs font-semibold text-white">
+                          {badge > 99 ? '99+' : badge}
+                        </span>
+                      ))}
                     </>
                   )}
                 </NavLink>

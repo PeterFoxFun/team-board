@@ -21,6 +21,8 @@ export type PagePermission = 'none' | 'read' | 'write-own' | 'write'
 // ─── All controllable page keys ───────────────────────────────────────────────
 export const ALL_PAGE_KEYS = [
   'dashboard',
+  'support',
+  'support-sdp-write',
   'team',
   'kompetenzen',
   'kompetenzen-matrix',
@@ -44,6 +46,9 @@ export const ALL_PAGE_KEYS = [
 // They must be explicitly set in a permission group, even for admins.
 export const NON_BYPASSABLE_SUBS = new Set(['azure-ranking-refresh'])
 
+// Opt-in sub-permissions: 'none' even for users without groups (legacy fallback grants 'write' otherwise).
+export const OPT_IN_SUBS = new Set(['support-sdp-write'])
+
 // ─── Mapping: page key → API path prefixes ────────────────────────────────────
 // NOTE: kompetenzen-matrix must come BEFORE kompetenzen so that
 // /api/skills/member-skill is matched by the more specific prefix first.
@@ -60,6 +65,7 @@ export const PAGE_TO_API: Record<string, string[]> = {
   meetings:             ['/api/meetings'],
   tickets:              ['/api/tickets', '/api/ticket-categories'],
   roadmap:              ['/api/roadmap'],
+  support:              ['/api/support'],
 }
 
 const PERM_RANK: Record<PagePermission, number> = { none: 0, read: 1, 'write-own': 2, write: 3 }
@@ -104,7 +110,7 @@ export function computePagePermissions(
   if (groupRows.length === 0) {
     // Backward compat: forbidden_pages entries become 'none', rest 'write'
     for (const page of ALL_PAGE_KEYS) {
-      result[page] = forbiddenPages.includes(page) ? 'none' : 'write'
+      result[page] = forbiddenPages.includes(page) || OPT_IN_SUBS.has(page) ? 'none' : 'write'
     }
     return result
   }
@@ -135,7 +141,8 @@ export function computePagePermissions(
         // default to 'read' so existing groups can still trigger refreshes.
         storedPerm = 'read'
       } else {
-        // Everything else — including azure-ranking-report (annual reports are opt-in) — defaults to 'none'
+        // Everything else — including azure-ranking-report (annual reports are opt-in) and the
+        // support cockpit (support, support-sdp-write: admins grant them explicitly) — defaults to 'none'
         storedPerm = perms[page] ?? 'none'
       }
       const groupPerm = storedPerm as PagePermission
@@ -164,7 +171,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     if (!payload.pagePermissions) {
       payload.pagePermissions = {}
       for (const page of ALL_PAGE_KEYS) {
-        payload.pagePermissions[page] = payload.forbiddenPages?.includes(page) ? 'none' : 'write'
+        payload.pagePermissions[page] = payload.forbiddenPages?.includes(page) || OPT_IN_SUBS.has(page) ? 'none' : 'write'
       }
     }
     req.user = payload

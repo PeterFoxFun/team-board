@@ -1,0 +1,417 @@
+{
+  "_meta": {
+    "anchor": "2026-11-27T08:00:00+01:00",
+    "note": "Conversations of the additional demo requests."
+  },
+  "conversations": {
+    "12233": [
+      {
+        "id": "c-12233-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12233##] : Signaturfeld wird beim PDF-Export abgeschnitten",
+        "sent_time": {
+          "display_value": "2026-10-28T07:00:00.000Z",
+          "value": "1793170800000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix.</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12233-2",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12233##] : Signaturfeld wird beim PDF-Export abgeschnitten",
+        "sent_time": {
+          "display_value": "2026-11-02T07:00:00.000Z",
+          "value": "1793602800000"
+        },
+        "description": "<p>Hallo Nina<br>wir haben den Fehler als Bug 4590 erfasst. Die Lösung ist voraussichtlich in Version 12.2.5 enthalten.<br>Danke und VG<br>Max – Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12260": [
+      {
+        "id": "c-12260-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12260##] : Dokumentvorschau zeigt falsche Seitenzahl bei PDF/A",
+        "sent_time": {
+          "display_value": "2026-11-06T07:00:00.000Z",
+          "value": "1793948400000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix.</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12260-2",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12260##] : Dokumentvorschau zeigt falsche Seitenzahl bei PDF/A",
+        "sent_time": {
+          "display_value": "2026-11-13T07:00:00.000Z",
+          "value": "1794553200000"
+        },
+        "description": "<p>Hallo Lukas<br>Bug 4702 ist erfasst, die Lösung kommt voraussichtlich mit 12.3 (15.12.2026).<br>Danke und VG<br>Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12302": [
+      {
+        "id": "c-12302-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12302##] : Import von Altdaten bricht bei Sonderzeichen im Dateinamen ab",
+        "sent_time": {
+          "display_value": "2026-11-11T07:00:00.000Z",
+          "value": "1794380400000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix. Kunde braucht eine Lösung vor der Migration.</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12302-2",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12302##] : Import von Altdaten bricht bei Sonderzeichen im Dateinamen ab",
+        "sent_time": {
+          "display_value": "2026-11-21T07:00:00.000Z",
+          "value": "1795244400000"
+        },
+        "description": "<p>Hallo Nina<br>wir bauen für den Kunden einen privaten Hotfix 12.2.4-p1. Wir melden uns, sobald er bereit ist.<br>Danke und VG<br>Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12333": [
+      {
+        "id": "c-12333-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12333##] : Wunsch: Serienbriefe in mehreren Sprachen erstellen",
+        "sent_time": {
+          "display_value": "2026-11-20T07:00:00.000Z",
+          "value": "1795158000000"
+        },
+        "description": "<p>DCM wurde zur Umsetzung freigegeben. Status: Warten auf Feature.</p>",
+        "has_attachments": false
+      }
+    ],
+    "12369": [
+      {
+        "id": "c-12369-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12369##] : Falsches Datumsformat im Audit-Export",
+        "sent_time": {
+          "display_value": "2026-11-18T07:00:00.000Z",
+          "value": "1794985200000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix.</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12369-2",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12369##] : Falsches Datumsformat im Audit-Export",
+        "sent_time": {
+          "display_value": "2026-11-23T06:00:00.000Z",
+          "value": "1795413600000"
+        },
+        "description": "<p>Hallo Sara<br>das ist aus unserer Sicht kein Fehler, sondern eine Neuanforderung. Kannst du den Fall als DCM klassifizieren?<br>Danke und VG<br>Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12381": [
+      {
+        "id": "c-12381-1",
+        "type": "email",
+        "from": {
+          "id": "2002",
+          "name": "Lukas Brunner",
+          "email_id": "lukas.brunner@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [
+          {
+            "id": "2002",
+            "name": "Lukas Brunner",
+            "email_id": "lukas.brunner@firma.ch"
+          }
+        ],
+        "subject": "AW: [Request ID :##12381##] : Gilt die Aufbewahrungsfrist auch für Entwürfe?",
+        "sent_time": {
+          "display_value": "2026-11-24T08:00:00.000Z",
+          "value": "1795507200000"
+        },
+        "description": "<p>Hallo Entwicklung<br><br>Kunde fragt, ob Entwürfe ebenfalls unter die Aufbewahrungsfrist fallen.<br><br>Gruss Lukas</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12381-2",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12381##] : Gilt die Aufbewahrungsfrist auch für Entwürfe?",
+        "sent_time": {
+          "display_value": "2026-11-26T07:00:00.000Z",
+          "value": "1795676400000"
+        },
+        "description": "<p>Hallo Lukas<br>Entwürfe sind von der Aufbewahrungsfrist ausgenommen, sie werden erst ab dem Status „Abgelegt“ berücksichtigt.<br>Danke und VG<br>Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12398": [
+      {
+        "id": "c-12398-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12398##] : Benachrichtigung bei Fristablauf kommt doppelt",
+        "sent_time": {
+          "display_value": "2026-11-23T07:00:00.000Z",
+          "value": "1795417200000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix. Kunde erhält jede Fristerinnerung zweimal.</p>",
+        "has_attachments": false
+      },
+      {
+        "id": "c-12398-2",
+        "type": "email",
+        "from": {
+          "name": "Team Phoenix Support",
+          "email_id": "team-phoenix@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12398##] : Benachrichtigung bei Fristablauf kommt doppelt",
+        "sent_time": {
+          "display_value": "2026-11-25T07:00:00.000Z",
+          "value": "1795590000000"
+        },
+        "description": "<p>Hallo Lukas<br>kannst du uns das Logfile des Benachrichtigungsdienstes vom 23.11. schicken?<br>Danke und VG<br>Team Phoenix Support</p>",
+        "has_attachments": false
+      }
+    ],
+    "12412": [
+      {
+        "id": "c-12412-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12412##] : Suche nach Aktenzeichen liefert bei Bindestrich keine Treffer",
+        "sent_time": {
+          "display_value": "2026-11-25T07:00:00.000Z",
+          "value": "1795590000000"
+        },
+        "description": "<p>Zugewiesen an Entwicklung Team Phoenix. Beispiel-Export liegt im Ticket.</p>",
+        "has_attachments": true
+      },
+      {
+        "id": "c-12412-2",
+        "type": "email",
+        "from": {
+          "id": "2002",
+          "name": "Lukas Brunner",
+          "email_id": "lukas.brunner@firma.ch"
+        },
+        "to": [
+          {
+            "name": "ServiceDesk",
+            "email_id": "support@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "AW: [Request ID :##12412##] : Suche nach Aktenzeichen liefert bei Bindestrich keine Treffer",
+        "sent_time": {
+          "display_value": "2026-11-26T07:00:00.000Z",
+          "value": "1795676400000"
+        },
+        "description": "<div>Hallo zusammen<br><br>Auf 12.2.5 nachgestellt: Suche nach „AZ-2026-14“ findet nichts, „AZ 2026 14“ schon.<br><br>Gruss Lukas</div>",
+        "has_attachments": false
+      }
+    ],
+    "12422": [
+      {
+        "id": "c-12422-1",
+        "type": "notification",
+        "from": {
+          "name": "ServiceDesk",
+          "email_id": "support@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [],
+        "subject": "[Request ID :##12422##] : Druckvorschau verschiebt das Layout in Firefox",
+        "sent_time": {
+          "display_value": "2026-11-27T04:30:00.000Z",
+          "value": "1795753800000"
+        },
+        "description": "<p>Dem Team-Account Team Phoenix zugewiesen.</p>",
+        "has_attachments": false
+      }
+    ],
+    "12428": [
+      {
+        "id": "c-12428-1",
+        "type": "email",
+        "from": {
+          "id": "2003",
+          "name": "Sara Keller",
+          "email_id": "sara.keller@firma.ch"
+        },
+        "to": [
+          {
+            "name": "Entwicklung Team Phoenix",
+            "email_id": "entwicklung-phoenix@firma.ch"
+          }
+        ],
+        "cc": [
+          {
+            "id": "2003",
+            "name": "Sara Keller",
+            "email_id": "sara.keller@firma.ch"
+          }
+        ],
+        "subject": "AW: [Request ID :##12428##] : Kann man die Standard-Ablage pro Benutzer festlegen?",
+        "sent_time": {
+          "display_value": "2026-11-27T06:35:00.000Z",
+          "value": "1795761300000"
+        },
+        "description": "<p>Hallo Entwicklung<br><br>Kunde möchte, dass jeder Benutzer eine eigene Standard-Ablage hat. Geht das per Konfiguration?<br><br>Danke, Sara</p>",
+        "has_attachments": false
+      }
+    ]
+  }
+}

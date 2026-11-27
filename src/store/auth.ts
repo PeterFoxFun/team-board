@@ -8,6 +8,9 @@ const TEAM_ID_KEY = 'teamlead_team_id'
 // These permissions are checked directly in pagePermissions — never auto-granted to admins.
 const ADMIN_NON_BYPASS_KEYS = new Set(['azure-ranking-refresh'])
 
+// Opt-in pages: a key missing in an old JWT means 'none' (mirrors the support router on the server)
+const OPT_IN_KEYS = new Set(['support', 'support-sdp-write'])
+
 interface AuthState {
   user:             AppUser | null
   token:            string | null
@@ -49,8 +52,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!user) return 'none'
     // Non-bypassable sub-permissions are always read from the JWT, even for admins.
     if (user.role === 'admin' && !ADMIN_NON_BYPASS_KEYS.has(page)) return 'write'
-    // If the key is absent from pagePermissions (old JWT), fall back to 'write' (backward compat).
-    return user.pagePermissions?.[page] ?? 'write'
+    // If the key is absent from pagePermissions (old JWT), fall back to 'write' (backward compat),
+    // except for opt-in pages, which stay hidden until the user signs in again.
+    return user.pagePermissions?.[page] ?? (OPT_IN_KEYS.has(page) ? 'none' : 'write')
   },
 
   isAllowed(page) {

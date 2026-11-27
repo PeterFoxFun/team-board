@@ -34,6 +34,7 @@ team-board/
 │   ├── src/
 │   │   ├── index.ts          Server entry point, middleware, route registration
 │   │   ├── db.ts             Database initialisation (33 tables) + migrations
+│   │   ├── support/          Support cockpit (14 support_* tables, adapters, tests)
 │   │   ├── seed.ts           Demo data seeding
 │   │   ├── email.ts          Email notification helpers
 │   │   ├── middleware/
@@ -253,8 +254,25 @@ iisreset /noforce
 | `JWT_SECRET` | random on start | Secret for JWT signing – **must be set explicitly in production** |
 | `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin |
 | `APP_BASE_PATH` | (empty) | IIS sub-path prefix, e.g. `/board` |
+| `SUPPORT_SECRET_KEY` | (empty) | Support cockpit: 32-byte key (base64) for the AES-256-GCM encryption of integration credentials (ServiceDesk Plus token, Azure PAT). Required for a real connection, not for demo mode |
 
 Set via `web.config` `<appSettings>` (IIS) or a `server/.env` file (PM2 / standalone).
+
+---
+
+### Support cockpit
+
+- **Secret key:** generate once and set as `SUPPORT_SECRET_KEY` (IIS: `<add key="SUPPORT_SECRET_KEY" value="…" />` in `web.config`):
+
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+  ```
+
+  Stored credentials have the format `v1:<iv>:<authTag>:<ciphertext>`. When the key changes, enter the credentials again in the settings (no automatic re-encryption). The API only ever returns "set" and the last four characters.
+- **Permissions:** grant `support` (read/write) and, for automatic commands, `support-sdp-write` in the permission groups – both are `none` by default.
+- **Demo mode:** an admin can choose "Demo data" in the setup assistant or under Support duty → Settings. It uses fictional tickets bundled with the server and never contacts ServiceDesk Plus.
+- **Connection settings** (system, base URL, token, write switches) can only be changed by admins, because the base URL decides where the token is sent.
+- **Tests:** `cd server && npm test` runs the support cockpit tests (no database, no network).
 
 ---
 
@@ -315,6 +333,22 @@ sqlite3 server/data/teamlead.db .schema
 | `permission_groups` | Named permission groups with per-page access levels (`none` / `read` / `write-own` / `write`) |
 | `user_groups` | Many-to-many mapping of users to permission groups |
 | `dashboard_tiles` | Per-user customizable dashboard tiles |
+| `support_settings` | Support cockpit: configuration per team (JSON) and AES-256-GCM-encrypted credentials |
+| `support_cases` | Support cockpit: one case per external ticket – lane ("where is the ball?"), type, flags, next step, commitment, checklist |
+| `support_case_events` | Support cockpit: activity log, feed and basis for "new for you" (no mail contents) |
+| `support_case_reads` | Support cockpit: read state per user and case |
+| `support_case_notes` | Support cockpit: team-internal notes on a case |
+| `support_case_links` | Support cockpit: links to Azure DevOps work items, known errors, URLs |
+| `support_outbox` | Support cockpit: audit of sent mails and executed commands |
+| `support_releases` | Support cockpit: release calendar (version, type, planned date, status) |
+| `support_meetings` | Support cockpit: closed support meetings (period, notes, attendees) |
+| `support_meeting_items` | Support cockpit: notes and "discussed" flags of meeting items |
+| `support_duty_state` | Support cockpit: "deputy active" switch and handover acknowledgement per team |
+| `support_sync_state` | Support cockpit: synchronisation state, cursor, errors and lease per team and source |
+| `support_signals` | Support cockpit: de-duplication of incoming signals (e.g. conversation IDs) |
+| `support_notifications` | Support cockpit: notification queue (bundling, acute, quiet hours) |
+
+The support tables are created by `server/src/support/schema.ts` on every start (idempotent). It also adds the column `assignments.deputyMemberId` (deputy of a support duty assignment; empty = predecessor rule).
 
 ---
 
