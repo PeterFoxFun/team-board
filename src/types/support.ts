@@ -282,6 +282,8 @@ export interface SupportCasePatch {
   checklist?: { step: string; done?: boolean; checks?: Record<string, boolean> }
   /** "Take" a new case without changing anything else */
   triage?: boolean
+  /** Set/change (null = clear). Changing a communicated commitment marks it as "date moved". */
+  commitment?: { version: string; date?: string; communicated?: boolean } | null
 }
 
 // ─── Settings ─────────────────────────────────────────────────────────────────
@@ -383,7 +385,173 @@ export interface SupportSettingsResponse {
   presets: { demo: DeepPartial<SupportTeamSettings> }
   updatedAt: string | null
   updatedBy: string | null
+  /** smtp = real mails, json = dev fallback (only logged), none = mails off */
+  mailTransport: 'smtp' | 'json' | 'none'
 }
+
+// ─── Phase 2: mails, commands, templates, diagnosis, find support ───────────
+
+export type SupportMailChannel = 'outlook' | 'system' | 'internal'
+export type SupportRecipientKind = 'technician' | 'firstTechnician' | 'previousTechnician' | 'releaseNotesTeam' | 'supportTeam' | 'requester' | 'member'
+
+export interface SupportRecipientOption {
+  id: string
+  kind: SupportRecipientKind
+  name: string
+  email: string
+  external: boolean
+  preselected: boolean
+  smPo?: boolean
+}
+
+export interface SupportChannelOption { channel: SupportMailChannel; available: boolean; reason?: 'no_sdp_mailbox' | 'not_team_owned'; guided?: boolean }
+
+export interface SupportTemplateInfo { key: string; channel: 'outlook' | 'auto' | 'internal'; laneAfter: SupportLane | null; communicatesCommitment: boolean }
+
+export interface SupportMailOptions {
+  channels: SupportChannelOption[]
+  defaultChannel: SupportMailChannel
+  recipients: SupportRecipientOption[]
+  templates: SupportTemplateInfo[]
+  template: { key: string; laneAfter: SupportLane | null; communicatesCommitment: boolean; body: string; subject?: string } | null
+  from: { name?: string; email: string }
+  sdpMailbox: string
+  commitment: SupportCommitment | null
+  ownership: 'team' | 'supporter'
+}
+
+export interface SupportMailRequest {
+  channel: SupportMailChannel
+  templateKey?: string
+  recipients: string[]
+  extraAddresses?: string[]
+  subject?: string
+  body?: string
+  laneAfter?: SupportLane | null
+  saveCommitment?: { version: string; date?: string }
+  confirmExternal?: boolean
+  confirmPlaceholders?: boolean
+}
+
+export interface SupportAddress { name?: string; email: string }
+export type SupportSendBlocker = 'no_recipients' | 'invalid_address' | 'confirm_external' | 'confirm_placeholders' | 'channel_unavailable'
+
+export interface SupportMailPreview {
+  from: string
+  replyTo: string | null
+  to: SupportAddress[]
+  cc: SupportAddress[]
+  notifiedBySystem: SupportAddress[]
+  subject: string
+  body: string
+  html: string
+  channel: SupportMailChannel
+  missingPlaceholders: string[]
+  externalRecipients: string[]
+  invalidAddresses: string[]
+  warnings: string[]
+  blocker: SupportSendBlocker | null
+}
+
+export interface SupportMailSendResult { outboxId: string; status: 'sent' | 'logged' | 'manual_confirmed'; case: SupportCaseListItem }
+
+export type SupportCommandId =
+  | 'triage' | 'mark_waiting_for_dev' | 'request_info' | 'answer_inquiry' | 'take_over' | 'return_to_first_level'
+  | 'hand_to_release_notes' | 'notify_hotfix' | 'redirect_dcm' | 'escalate_acute'
+export type SupportPrecondition = 'hasCommitment' | 'hasFirstTechnician' | 'hasReleaseNotesTarget'
+
+export interface SupportCommandAvailability { id: SupportCommandId; applies: boolean; unmet: SupportPrecondition[] }
+
+export interface SupportCommandStep {
+  key: string
+  kind: 'setField' | 'assign' | 'setStatus' | 'mail' | 'local'
+  mode: 'manual' | 'board' | 'local'
+  optional: boolean
+  params: Record<string, string>
+  before?: string
+  after?: string
+  deepLink?: string
+  copyValue?: string
+  mail?: {
+    channel: SupportMailChannel
+    templateKey: string
+    to: string[]
+    subject: string
+    body: string
+    missingPlaceholders: string[]
+    externalRecipients: string[]
+    blocked?: 'no_recipients' | 'channel_unavailable'
+  }
+}
+
+export interface SupportCommandPreview {
+  commandId: SupportCommandId
+  mode: 'api' | 'manual'
+  reasonIfManual?: 'write_disabled' | 'not_supported' | 'no_permission'
+  expectedExternalUpdatedAt: string | null
+  unmet: SupportPrecondition[]
+  usesCommitment: boolean
+  next?: SupportCommandId
+  steps: SupportCommandStep[]
+  stale: boolean
+}
+
+export interface SupportCommandOverrides {
+  version?: string
+  bodies?: Record<string, string>
+  skip?: string[]
+  commitment?: { version: string; date?: string }
+}
+
+export interface SupportCommandResult {
+  results: Array<{ key: string; ok: boolean; skipped?: boolean; status?: string; error?: string }>
+  next: SupportCommandId | null
+  case: SupportCaseListItem
+}
+
+export interface SupportTemplateEntry {
+  key: string
+  channel: 'outlook' | 'auto' | 'internal'
+  recipients: string[]
+  laneAfter: SupportLane | null
+  communicatesCommitment: boolean
+  subject: string | null
+  body: string
+  defaultSubject: string | null
+  defaultBody: string
+  overridden: boolean
+}
+
+export interface SupportTemplatesResponse {
+  templates: SupportTemplateEntry[]
+  variables: string[]
+  freeTextVariables: string[]
+  example: Record<string, unknown>
+}
+
+export interface SupportDiagnosis {
+  found: boolean
+  fields: Array<{ key: string; present: boolean }>
+  udfKeys: string[]
+  conversations: { count: number; withRecipients: boolean; withCc: boolean; withContentUrl: boolean; withBody: boolean } | null
+  sources: { conversationScan: { possible: boolean; active: boolean }; marker: { possible: boolean; active: boolean } }
+}
+
+export interface SupportSupportCandidate {
+  memberId: string
+  name: string
+  avatarColor: string
+  hasEmail: boolean
+  levels: Record<string, number>
+  maxLevel: number
+  daysOff: number
+  workingDays: number
+  openCases: number
+  onDuty: boolean
+  supporting: boolean
+}
+
+export interface SupportFindSupportResponse { skills: Array<{ id: string; name: string }>; candidates: SupportSupportCandidate[] }
 
 export type SupportTestCode =
   | 'connected' | 'connected_no_group' | 'missing_base_url' | 'missing_token' | 'unauthorized'

@@ -1,5 +1,8 @@
 // System-neutral interface to a support system (ServiceDesk Plus today, a successor later).
 // Rule: nothing outside adapters/ knows SDP field names. Rules, sync and commands only use these DTOs.
+import type { RequestDiagnosis } from './sdp/sdpDiagnose'
+
+export type { RequestDiagnosis }
 
 export interface AdapterCapabilities {
   listQueue: boolean
@@ -96,7 +99,9 @@ export interface SupportSystemAdapter {
   /** Deep link into the system's web UI */
   requestUrl(externalId: string): string
   /** Field overview of a request without contents (admin diagnosis) */
-  diagnose?(displayId: string): Promise<Record<string, unknown>>
+  diagnose?(displayId: string): Promise<RequestDiagnosis>
+  /** Marker source: open requests where an extra field has a value (e.g. "development asked" = team) */
+  listByField?(q: { field: string; value: string; limit: number; closedStatuses?: string[] }): Promise<ExternalRequestSummary[]>
 }
 
 /** Error with a stable code; the message is safe to show (never contains tokens or raw responses) */

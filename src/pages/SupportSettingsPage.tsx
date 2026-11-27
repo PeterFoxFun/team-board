@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plug, Users, Mail, Lock, Settings as SettingsIcon } from 'lucide-react'
+import { Plug, Users, Mail, Lock, Settings as SettingsIcon, Search, Bell, FileText } from 'lucide-react'
 import Page from '@/components/ui/Page'
 import PageHeader from '@/components/ui/PageHeader'
 import Card from '@/components/ui/Card'
@@ -11,6 +11,9 @@ import Skeleton from '@/components/ui/Skeleton'
 import ConnectionSection from '@/components/support/settings/ConnectionSection'
 import TeamMappingSection from '@/components/support/settings/TeamMappingSection'
 import MailSection from '@/components/support/settings/MailSection'
+import InquirySection from '@/components/support/settings/InquirySection'
+import NotificationsSection from '@/components/support/settings/NotificationsSection'
+import TemplatesSection from '@/components/support/settings/TemplatesSection'
 import { useSettingsDraft } from '@/components/support/settings/draft'
 import { useSupportStore } from '@/store/support'
 import { useAuthStore } from '@/store/auth'
@@ -20,11 +23,14 @@ import { toast } from '@/store/toast'
 import { ApiError } from '@/api/client'
 import { formatDateShort } from '@/utils/date'
 
-// Sections of this phase; meeting, notifications, templates, … follow with their phases
+// Sections of phases 0–2 (meeting, checklists and retention follow with their phases)
 const SECTIONS = [
   { id: 'connection', icon: Plug },
   { id: 'team', icon: Users },
+  { id: 'inquiry', icon: Search },
   { id: 'mail', icon: Mail },
+  { id: 'notifications', icon: Bell },
+  { id: 'templates', icon: FileText },
 ] as const
 
 export default function SupportSettingsPage() {
@@ -134,9 +140,24 @@ export default function SupportSettingsPage() {
               <TeamMappingSection draft={draft} update={update} />
             </Card>
           </div>
+          <div id="support-settings-inquiry" className="scroll-mt-6">
+            <Card title={t('support.settings.sections.inquiry')} subtitle={t('support.settings.sectionHints.inquiry')} icon={<Search />}>
+              <InquirySection draft={draft} update={update} isAdmin={settings.isAdmin} />
+            </Card>
+          </div>
           <div id="support-settings-mail" className="scroll-mt-6">
             <Card title={t('support.settings.sections.mail')} subtitle={t('support.settings.sectionHints.mail')} icon={<Mail />}>
               <MailSection draft={draft} update={update} />
+            </Card>
+          </div>
+          <div id="support-settings-notifications" className="scroll-mt-6">
+            <Card title={t('support.settings.sections.notifications')} subtitle={t('support.settings.sectionHints.notifications')} icon={<Bell />}>
+              <NotificationsSection draft={draft} update={update} mailTransport={settings.mailTransport} />
+            </Card>
+          </div>
+          <div id="support-settings-templates" className="scroll-mt-6">
+            <Card title={t('support.settings.sections.templates')} subtitle={t('support.settings.sectionHints.templates')} icon={<FileText />}>
+              <TemplatesSection />
             </Card>
           </div>
         </div>

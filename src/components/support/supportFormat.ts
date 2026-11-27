@@ -130,6 +130,24 @@ export function eventText(t: TFunction, e: Pick<SupportEvent, 'kind' | 'data' | 
       const label = caseType ? t(`support.playbook.${caseType}.steps.${step}`, { defaultValue: step }) : step
       return t(d.done ? 'support.events.checklist_done' : 'support.events.checklist_undone', { step: label })
     }
+    case 'mail_sent': {
+      // "Sent as team-x@… to support@… (like Outlook) · Answer to inquiry"
+      const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').join(', ') : '')
+      const to = [list(d.to), list(d.notified)].filter(Boolean).join(' · ')
+      const tpl = typeof d.templateKey === 'string' && d.templateKey ? ` · ${t(`support.templates.${d.templateKey}`)}` : ''
+      const status = d.status === 'manual_confirmed' ? ` · ${t('support.events.mail_status.manual_confirmed')}` : d.status === 'logged' ? ` · ${t('support.events.mail_status.logged')}` : ''
+      return `${t('support.events.mail_sent_detail', { from: str(d.from), to, channel: t(`support.reply.channel.${str(d.channel) || 'outlook'}`) })}${tpl}${status}`
+    }
+    case 'command_executed':
+      return t(d.ok === false ? 'support.events.command_failed' : 'support.events.command_done', { name: t(`support.command.name.${str(d.commandId)}`) })
+    case 'commitment_set':
+      return d.version ? t('support.events.commitment_set_detail', { version: str(d.version), date: d.date ? dayMonth(String(d.date)) : '–' }) : t('support.events.commitment_cleared')
+    case 'commitment_communicated':
+      return t('support.events.commitment_communicated_detail', { version: str(d.version) })
+    case 'commitment_date_moved':
+      return t('support.events.commitment_date_moved_detail', { version: str(d.version), from: d.oldDate ? dayMonth(String(d.oldDate)) : '–', to: d.date ? dayMonth(String(d.date)) : '–' })
+    case 'commitment_due':
+      return t(d.overdue ? 'support.events.commitment_overdue' : 'support.events.commitment_due', { version: str(d.version) })
     default:
       return t(`support.events.${e.kind}`, { defaultValue: e.kind })
   }

@@ -17,12 +17,30 @@ interface ChecklistCardProps {
   onToggle: (step: string, done: boolean) => Promise<void>
   onCheck: (step: string, check: string, done: boolean) => Promise<void>
   onCreateBug: () => void
+  /** Runs a step action: compose:<template>, command:<id>, findSupport, markPrivateHotfixReady */
+  onAction: (action: string) => void
 }
 
-/** Actions that already work in this phase; others (mail, SDP commands) follow in phase 2 */
-export const SUPPORTED_STEP_ACTIONS = new Set(['azure_prefill'])
+/** Step actions the UI can run (phase 2: mails, guided commands, find support, private hotfix ready) */
+export const SUPPORTED_STEP_ACTIONS = new Set(['azure_prefill', 'compose', 'command', 'findSupport', 'markPrivateHotfixReady'])
 
-export default function ChecklistCard({ checklist, canWrite, prefillAvailable, onToggle, onCheck, onCreateBug }: ChecklistCardProps) {
+export function isSupportedAction(action?: string): action is string {
+  return !!action && SUPPORTED_STEP_ACTIONS.has(action.split(':')[0])
+}
+
+type TFn = ReturnType<typeof useTranslation>['t']
+
+/** Button label of a step action ("Answer", "Bug registered", …) */
+export function stepActionLabel(t: TFn, action: string): string {
+  const [kind, arg] = action.split(':')
+  if (kind === 'compose') return t('support.action.compose', { template: t(`support.templates.${arg}`) })
+  if (kind === 'command') return t(`support.command.name.${arg}`)
+  if (kind === 'findSupport') return t('support.findSupport.title')
+  if (kind === 'markPrivateHotfixReady') return t('support.case.hotfixReady')
+  return t('support.azure.createBug')
+}
+
+export default function ChecklistCard({ checklist, canWrite, prefillAvailable, onToggle, onCheck, onCreateBug, onAction }: ChecklistCardProps) {
   const { t } = useTranslation()
   const [showFuture, setShowFuture] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
@@ -90,7 +108,7 @@ export default function ChecklistCard({ checklist, canWrite, prefillAvailable, o
                   </ul>
                 )}
               </div>
-              <StepAside step={s} type={type} canWrite={canWrite} prefillAvailable={prefillAvailable} onCreateBug={onCreateBug} />
+              <StepAside step={s} type={type} canWrite={canWrite} prefillAvailable={prefillAvailable} onCreateBug={onCreateBug} onAction={onAction} />
             </li>
           )
         })}
@@ -134,8 +152,8 @@ function StepMarker({ step, tickable, busy, label, onToggle }: { step: SupportEv
 }
 
 /** Right side of a step: source of a completed step or the action of the current one */
-function StepAside({ step, type, canWrite, prefillAvailable, onCreateBug }: {
-  step: SupportEvaluatedStep; type: SupportCaseType; canWrite: boolean; prefillAvailable: boolean; onCreateBug: () => void
+function StepAside({ step, type, canWrite, prefillAvailable, onCreateBug, onAction }: {
+  step: SupportEvaluatedStep; type: SupportCaseType; canWrite: boolean; prefillAvailable: boolean; onCreateBug: () => void; onAction: (action: string) => void
 }) {
   const { t } = useTranslation()
   if (step.done) {
@@ -149,6 +167,10 @@ function StepAside({ step, type, canWrite, prefillAvailable, onCreateBug }: {
   }
   if (step.current && canWrite && step.action === 'azure_prefill' && prefillAvailable && type !== 'inquiry') {
     return <Button variant="subtle" size="xs" icon={<Bug />} onClick={onCreateBug}>{t('support.azure.createBug')}</Button>
+  }
+  // Current step (or an optional one with its own action): run it from here
+  if (canWrite && (step.current || step.optional) && step.action !== 'azure_prefill' && isSupportedAction(step.action)) {
+    return <Button variant="subtle" size="xs" onClick={() => onAction(step.action!)}>{stepActionLabel(t, step.action)}</Button>
   }
   return null
 }

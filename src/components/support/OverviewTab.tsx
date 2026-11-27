@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, Bell, Bug, CalendarCheck, CalendarClock, Check, CheckCircle2, ChevronRight, ClipboardCopy, GitBranch, Hourglass,
-  Inbox, ListChecks, Mail, Siren, UserCheck,
+  Inbox, ListChecks, Mail, Reply, Siren, Undo2, UserCheck,
 } from 'lucide-react'
 import Card from '@/components/ui/Card'
 import StatCard from '@/components/ui/StatCard'
@@ -133,8 +133,11 @@ function ActionRow({ c, canWrite }: { c: SupportCaseListItem; canWrite: boolean 
   const nextStep = useNextStepText()(c)
   const unread = c.unreadCount > 0
   const to = `/support/cases/${c.id}`
-  // The one quick action that works in this phase: open the prefilled Azure bug form
-  const quick = canWrite && c.nextStepSuggestion === 'azure_bug' && c.azure.length === 0
+  // Quick action of the row (hover): bug form, return or reply – the dialogs open on the case page
+  const quick: 'bug' | 'return' | 'reply' | null = !canWrite ? null
+    : c.nextStepSuggestion === 'azure_bug' && c.azure.length === 0 ? 'bug'
+      : c.lane === 'ready_to_return' ? 'return'
+        : c.newReply || c.lane === 'us' || c.lane === 'new' ? 'reply' : null
 
   async function openBugForm(e: React.MouseEvent) {
     e.stopPropagation()
@@ -181,11 +184,15 @@ function ActionRow({ c, canWrite }: { c: SupportCaseListItem; canWrite: boolean 
           <Button
             variant="subtle"
             size="xs"
-            icon={<Bug />}
+            icon={quick === 'bug' ? <Bug /> : quick === 'return' ? <Undo2 /> : <Reply />}
             className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
-            onClick={openBugForm}
+            onClick={(e) => {
+              if (quick === 'bug') return void openBugForm(e)
+              e.stopPropagation()
+              navigate(quick === 'return' ? `${to}?command=return_to_first_level` : `${to}?reply=1`)
+            }}
           >
-            {t('support.azure.createBug')}
+            {quick === 'bug' ? t('support.azure.createBug') : quick === 'return' ? t('support.overview.quickReturn') : t('support.reply.title')}
           </Button>
         ) : (
           <ChevronRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-slate-500 dark:text-slate-600" aria-hidden />

@@ -14,7 +14,15 @@ import {
   listCaseEvents, listLinks, listNotes, listTeamMembers, loadTeamSettings, markRead, readSecret, recordSignal, updateCase,
   updateNote, upsertLink,
 } from './repo'
-import { caseFromInquiry, caseFromQueueItem, isTeamOwned, laneChange, type NewEvent } from './rules'
+import { applyCommitmentInput, applyPrivateHotfixReady, caseFromInquiry, caseFromQueueItem, isTeamOwned, laneChange, type NewEvent } from './rules'
+import { canWriteSdp } from './routes'
+import { COMMANDS, commandApplies, getCommand, unmetPreconditions } from './commands'
+import { executeCommand, parseOverrides, previewCommand } from './commandService'
+import { loadMailContext, mailOptions, parseMailRequest, previewMail, sendCaseMail, type MailUser } from './mailService'
+import { kickNotifications } from './notifications'
+import { getDutyInfo } from './dutyService'
+import { memberAbsence, memberSkillLevels, teamSkills } from './repo'
+import { localDateISO } from './time'
 import { attachWorkItem, detectForCase, refreshCase } from './sync'
 import { CASE_TYPES, LANE_ORDER, type CaseType, type ChecklistState, type Lane, type SupportCase } from './types'
 
@@ -174,6 +182,20 @@ router.patch('/:id', (req, res) => {
   }
   if (body.returnTarget === 'first_level' || body.returnTarget === 'release_notes') patch.returnTarget = body.returnTarget
 
+  // Commitment: { version, date?, communicated? } or null (clear). Changing a communicated one = "date moved".
+  if (body.commitment !== undefined) {
+    const cm = body.commitment as { version?: unknown; date?: unknown; communicated?: unknown } | null
+    const dateOk = (d: unknown) => d === undefined || d === null || d === '' || (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d))
+    if (cm !== null && (typeof cm?.version !== 'string' || !cm.version.trim() || cm.version.length > 60 || !dateOk(cm.date))) {
+      return res.status(400).json({ error: 'Invalid commitment', code: 'invalid_commitment' })
+    }
+    const r = applyCommitmentInput(c, cm === null ? null : {
+      version: cm.version as string, date: (cm.date as string) || undefined, communicated: typeof cm.communicated === 'boolean' ? cm.communicated : undefined,
+    }, { actorName: userName(req), userId: userId(req) }, t)
+    Object.assign(patch, r.patch ?? {})
+    events.push(...r.events)
+  }
+
   // A single checklist step: { step, done?, checks? }
   if (body.checklist !== undefined) {
     const s = body.checklist as { step?: unknown; done?: unknown; checks?: unknown }
@@ -202,6 +224,7 @@ router.patch('/:id', (req, res) => {
   if (events.length > 0) insertEvents(req.teamId!, c.id, events, t)
   // Own changes count as read
   markRead(userId(req), c.id, t)
+  if (events.some((e) => e.kind === 'acute_set')) kickNotifications(req.teamId!)
   res.json(decorateCases(req.teamId!, settings(req), userId(req), [updated])[0])
 })
 
@@ -341,6 +364,116 @@ router.get('/:id/azure/prefill-url', (req, res) => {
   let sdpUrl = ''
   try { sdpUrl = createAdapter(req.teamId!, cfg, { sdpToken: readSecret(req.teamId!, 'sdpToken') }).requestUrl(c.externalId) } catch { /* link without SDP URL */ }
   res.json(buildPrefillUrl(cfg, target, { displayId: c.displayId, subject: c.subject, softwareVersion: c.softwareVersion, sdpUrl }))
+})
+
+// ─── Private hotfix ready (R10) ───────────────────────────────────────────────
+
+router.post('/:id/hotfix-ready', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const t = now()
+  const r = applyPrivateHotfixReady(c, { actorName: userName(req), userId: userId(req) }, t)
+  if (r.events.length === 0) return res.status(409).json({ error: 'Not a private hotfix or already reported', code: 'not_applicable' })
+  updateCase(req.teamId!, c.id, r.patch ?? {}, t)
+  insertEvents(req.teamId!, c.id, r.events, t)
+  markRead(userId(req), c.id, t)
+  res.json(decorateCases(req.teamId!, settings(req), userId(req), [getCase(req.teamId!, c.id)!])[0])
+})
+
+// ─── Mails (reply dialog) ─────────────────────────────────────────────────────
+
+const mailUser = (req: Request): MailUser => ({ userId: userId(req), name: userName(req) })
+
+router.get('/:id/mail/options', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const key = typeof req.query.templateKey === 'string' ? req.query.templateKey : undefined
+  const ctx = await loadMailContext(req.teamId!, c, settings(req), mailUser(req))
+  res.json(mailOptions(ctx, key))
+})
+
+router.post('/:id/mail/preview', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const parsed = parseMailRequest(req.body ?? {})
+  if ('error' in parsed) return res.status(400).json({ error: 'Invalid mail request', code: parsed.error })
+  const ctx = await loadMailContext(req.teamId!, c, settings(req), mailUser(req))
+  res.json(previewMail(ctx, parsed, mailUser(req)))
+})
+
+router.post('/:id/mail/send', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const parsed = parseMailRequest(req.body ?? {})
+  if ('error' in parsed) return res.status(400).json({ error: 'Invalid mail request', code: parsed.error })
+  const cfg = settings(req)
+  const r = await sendCaseMail(req.teamId!, c, cfg, mailUser(req), parsed)
+  if (r.ok) return res.json({ outboxId: r.outboxId, status: r.status, case: decorateCases(req.teamId!, cfg, userId(req), [r.case])[0] })
+  // 422: external recipients without confirmExternal, open placeholders without confirmPlaceholders, …
+  if ('blocker' in r) return res.status(422).json({ error: 'Mail cannot be sent yet', code: r.blocker, preview: r.preview })
+  res.status(r.error === 'mail_not_configured' ? 503 : 502).json({ error: 'Mail could not be sent', code: r.error, outboxId: r.outboxId })
+})
+
+// ─── Commands (guided mode; API mode follows in Phase 4) ─────────────────────
+
+const commandEnv = (req: Request) => ({ writeEnabled: settings(req).connection.writeEnabled, canWrite: canWriteSdp(req) })
+
+router.get('/:id/commands', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const cfg = settings(req)
+  res.json(COMMANDS.map((d) => ({ id: d.id, applies: commandApplies(d, c, cfg), unmet: unmetPreconditions(d, c, cfg) })))
+})
+
+router.post('/:id/commands/:commandId/preview', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const def = getCommand(req.params.commandId)
+  if (!def) return res.status(404).json({ error: 'Unknown command', code: 'unknown_command' })
+  res.json(await previewCommand(req.teamId!, c, settings(req), mailUser(req), def, parseOverrides(req.body?.overrides), commandEnv(req)))
+})
+
+router.post('/:id/commands/:commandId/execute', async (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const def = getCommand(req.params.commandId)
+  if (!def) return res.status(404).json({ error: 'Unknown command', code: 'unknown_command' })
+  if ((req.body?.mode ?? 'manual') !== 'manual') return res.status(422).json({ error: 'Only the guided mode is available', code: 'mode_unavailable' })
+  const cfg = settings(req)
+  const confirmedSteps = Array.isArray(req.body?.confirmedSteps) ? (req.body.confirmedSteps as unknown[]).filter((x): x is string => typeof x === 'string') : []
+  const r = await executeCommand(req.teamId!, c, cfg, mailUser(req), def, {
+    confirmedSteps, overrides: parseOverrides(req.body?.overrides), confirmPlaceholders: req.body?.confirmPlaceholders === true,
+  }, commandEnv(req))
+  if (r.ok) return res.json({ results: r.results, next: r.next ?? null, case: decorateCases(req.teamId!, cfg, userId(req), [r.case])[0] })
+  if (r.code === 'step_failed') return res.status(502).json({ error: 'A step failed', code: r.code, results: r.results, case: decorateCases(req.teamId!, cfg, userId(req), [r.case])[0] })
+  res.status(422).json({ error: 'Command cannot be executed yet', code: r.code, detail: r.detail })
+})
+
+// ─── Find support (skills of the team) ───────────────────────────────────────
+
+router.get('/:id/find-support', (req, res) => {
+  const c = caseOr404(req, res)
+  if (!c) return
+  const cfg = settings(req)
+  const skillIds = String(req.query.skillIds ?? '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 10)
+  const today = localDateISO()
+  const levels = memberSkillLevels(req.teamId!, skillIds)
+  const open = loadDecorated(req.teamId!, cfg, userId(req)).filter((x) => x.lane !== 'done')
+  const duty = getDutyInfo(req.teamId!, cfg)
+  const candidates = listTeamMembers(req.teamId!).filter((m) => m.isActive).map((m) => {
+    const abs = memberAbsence(req.teamId!, m.id, today)
+    const mine = levels.filter((l) => l.memberId === m.id)
+    return {
+      memberId: m.id, name: m.name, avatarColor: m.avatarColor, hasEmail: !!m.email,
+      levels: Object.fromEntries(mine.map((l) => [l.skillId, l.level])),
+      maxLevel: mine.reduce((max, l) => Math.max(max, l.level), 0),
+      daysOff: abs?.daysOff ?? 0, workingDays: abs?.workingDays ?? 0,
+      openCases: open.filter((x) => x.supportMemberIds.includes(m.id)).length,
+      onDuty: duty.current?.memberId === m.id,
+      supporting: c.supportMemberIds.includes(m.id),
+    }
+  }).sort((a, b) => b.maxLevel - a.maxLevel || a.openCases - b.openCases || a.name.localeCompare(b.name))
+  res.json({ skills: teamSkills(req.teamId!), candidates: skillIds.length > 0 ? candidates.filter((x) => x.maxLevel > 0) : candidates })
 })
 
 export default router

@@ -1,12 +1,13 @@
 // Right column of the case detail: support system data, Azure DevOps items, commitment (UX spec §7).
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bug, ExternalLink, Link2, Paperclip, Search, Sparkles, X } from 'lucide-react'
+import { Bug, CalendarClock, ExternalLink, Link2, Paperclip, Pencil, Plus, Search, Sparkles, X } from 'lucide-react'
+import CommitmentEditor from '../CommitmentEditor'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
 import IconButton from '@/components/ui/IconButton'
-import type { SupportCaseDetail, SupportCaseLink, SupportCaseListItem } from '@/types'
+import type { SupportCaseDetail, SupportCaseLink, SupportCaseListItem, SupportCasePatch } from '@/types'
 import { absolute, weekdayDate } from '../supportFormat'
 import { CommitmentChip } from '../CaseBits'
 
@@ -156,12 +157,25 @@ export function AzureCard({ detail, canWrite, onCreateBug, bugFormOpened, onDete
   )
 }
 
-export function CommitmentCard({ c }: { c: SupportCaseListItem }) {
+export function CommitmentCard({ c, canWrite, editing, onEdit, onSave, onInform }: {
+  c: SupportCaseListItem
+  canWrite: boolean
+  editing: boolean
+  onEdit: (open: boolean) => void
+  onSave: (data: NonNullable<SupportCasePatch['commitment']> | null) => Promise<void>
+  /** "Date moved" → reply dialog with the template date_changed */
+  onInform: () => void
+}) {
   const { t } = useTranslation()
   const cm = c.commitment
   return (
-    <Card title={t('support.case.commitment')}>
-      {cm ? (
+    <Card
+      title={t('support.case.commitment')}
+      action={canWrite && cm && !editing ? <Button size="xs" variant="ghost" icon={<Pencil />} onClick={() => onEdit(true)}>{t('common.edit')}</Button> : undefined}
+    >
+      {editing ? (
+        <CommitmentEditor idPrefix="side-cm" commitment={cm} onCancel={() => onEdit(false)} onSave={onSave} />
+      ) : cm ? (
         <div className="space-y-1.5 text-[13px]">
           <CommitmentChip c={c} />
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -169,9 +183,18 @@ export function CommitmentCard({ c }: { c: SupportCaseListItem }) {
               ? t('support.commitment.communicated', { date: weekdayDate(cm.communicatedAt), name: cm.communicatedBy ?? '' })
               : t('support.commitment.notCommunicated')}
           </p>
+          {cm.dateMoved && (
+            <div role="status" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+              <p className="flex items-start gap-1.5"><CalendarClock className="mt-px h-3.5 w-3.5 shrink-0" />{t('support.commitment.movedHint')}</p>
+              {canWrite && <Button size="xs" variant="secondary" className="mt-2" onClick={onInform}>{t('support.commitment.inform')}</Button>}
+            </div>
+          )}
         </div>
       ) : (
-        <p className="text-[13px] text-slate-500 dark:text-slate-400">{t('support.commitment.none')}</p>
+        <div className="space-y-2">
+          <p className="text-[13px] text-slate-500 dark:text-slate-400">{t('support.commitment.none')}</p>
+          {canWrite && <Button size="xs" variant="subtle" icon={<Plus />} onClick={() => onEdit(true)}>{t('support.commitment.set')}</Button>}
+        </div>
       )}
     </Card>
   )

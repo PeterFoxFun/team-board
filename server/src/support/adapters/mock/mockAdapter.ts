@@ -7,6 +7,7 @@ import {
   type ExternalRequestDetail, type ExternalRequestSummary, type QueueQuery, type SupportSystemAdapter,
 } from '../adapter'
 import { normalizeConversation, normalizeRequest } from '../sdp/sdpNormalize'
+import { diagnoseRaw, type RequestDiagnosis } from '../sdp/sdpDiagnose'
 import type { MockDataset } from '../../types'
 import specRequests from './fixtures/requests.json'
 import specConversations from './fixtures/conversations.json'
@@ -186,6 +187,21 @@ export class MockAdapter implements SupportSystemAdapter {
       webUrl: this.requestUrl(externalId),
     }))
   }
+
+  /** Same field overview as the real adapter, on the raw fixture data */
+  async diagnose(displayId: string): Promise<RequestDiagnosis> {
+    this.guard()
+    const raw = this.state.requests.find((r) => String(r.display_id ?? r.id) === displayId)
+    return diagnoseRaw(raw, raw ? this.state.conversations[String(raw.id)] ?? [] : null)
+  }
+
+  async listByField(q: { field: string; value: string; limit: number; closedStatuses?: string[] }): Promise<ExternalRequestSummary[]> {
+    this.guard()
+    const closed = new Set((q.closedStatuses ?? []).map(lower))
+    return this.all()
+      .filter((r) => lower(r.fields[q.field]) === lower(q.value) && !closed.has(lower(r.status)))
+      .slice(0, q.limit)
+  }
 }
 
 // ─── Simulation (dev only, POST /api/support/dev/simulate) ───────────────────
@@ -193,7 +209,7 @@ export class MockAdapter implements SupportSystemAdapter {
 
 export const SIMULATION_SCENARIOS = [
   'new_queue_request', 'inbound_reply:<displayId>', 'inquiry_mail:<displayId>', 'status_change:<displayId>:<status>',
-  'reassign_away:<displayId>', 'azure_create:<displayId>', 'azure_resolved:<workItemId>', 'sync_error_on', 'sync_error_off',
+  'reassign_away:<displayId>', 'marker_set:<displayId>:<field>=<value>', 'azure_create:<displayId>', 'azure_resolved:<workItemId>', 'sync_error_on', 'sync_error_off',
 ]
 
 const DEV_ADDRESS = { name: 'Entwicklung Team Phoenix', email_id: 'entwicklung-phoenix@firma.ch' }
@@ -264,6 +280,16 @@ export function simulate(state: MockState, scenario: string, now = Date.now()): 
       })
       touch(r, now)
       return { ok: true, message: `Inquiry mail to the development address on #${arg}` }
+    }
+
+    case 'marker_set': {
+      // The supporter marks the ticket ("development asked" = team) – picked up by the marker source
+      const r = byDisplay(arg)
+      if (!r || !arg2) return { ok: false, message: 'Usage: marker_set:<displayId>:<field>=<value>' }
+      const [field, ...rest] = arg2.split('=')
+      r.udf_fields = { ...(isObj(r.udf_fields) ? r.udf_fields : {}), [field]: rest.join('=') }
+      touch(r, now)
+      return { ok: true, message: `#${arg}: ${field} = ${rest.join('=')}` }
     }
 
     case 'status_change': {

@@ -16,6 +16,9 @@ import type {
   SupportSettingsResponse, SupportTeamSettings, SupportSecretKind, SupportConnectionTestResult, DeepPartial,
   SupportSummaryResponse, SupportOverview, SupportCaseListItem, SupportCaseDetail, SupportCasePatch, SupportEvent,
   SupportConversation, SupportNote, SupportCaseLink, SupportLookupResult, SupportCaseType, SupportSyncResult,
+  SupportMailOptions, SupportMailRequest, SupportMailPreview, SupportMailSendResult, SupportCommandAvailability, SupportCommandId,
+  SupportCommandOverrides, SupportCommandPreview, SupportCommandResult, SupportFindSupportResponse, SupportTemplatesResponse,
+  SupportDiagnosis,
 } from '@/types'
 import { getStoredToken, getStoredTeamId } from '@/store/auth'
 
@@ -617,6 +620,29 @@ export const supportApi = {
   unlink:        (id: string, linkId: string) => del(`/support/cases/${id}/links/${linkId}`),
   detectAzure:   (id: string) => post<{ linked: number; links: SupportCaseLink[] }>(`/support/cases/${id}/azure/detect`, {}),
   prefillUrl:    (id: string) => get<{ url: string; warnings: string[] }>(`/support/cases/${id}/azure/prefill-url`),
+  hotfixReady:   (id: string) => post<SupportCaseListItem>(`/support/cases/${id}/hotfix-ready`, {}),
+
+  // Mails (reply dialog); send answers 422 with { code, preview } while a confirmation is missing
+  mailOptions:   (id: string, templateKey?: string) =>
+    get<SupportMailOptions>(`/support/cases/${id}/mail/options${templateKey ? `?templateKey=${encodeURIComponent(templateKey)}` : ''}`),
+  mailPreview:   (id: string, req: SupportMailRequest) => post<SupportMailPreview>(`/support/cases/${id}/mail/preview`, req),
+  mailSend:      (id: string, req: SupportMailRequest) => post<SupportMailSendResult>(`/support/cases/${id}/mail/send`, req),
+
+  // Commands (guided mode until Phase 4)
+  commands:      (id: string) => get<SupportCommandAvailability[]>(`/support/cases/${id}/commands`),
+  commandPreview: (id: string, commandId: SupportCommandId, overrides: SupportCommandOverrides = {}) =>
+    post<SupportCommandPreview>(`/support/cases/${id}/commands/${commandId}/preview`, { overrides }),
+  commandExecute: (id: string, commandId: SupportCommandId, data: { confirmedSteps: string[]; overrides: SupportCommandOverrides; confirmPlaceholders?: boolean }) =>
+    post<SupportCommandResult>(`/support/cases/${id}/commands/${commandId}/execute`, { mode: 'manual', ...data }),
+  findSupport:   (id: string, skillIds: string[]) =>
+    get<SupportFindSupportResponse>(`/support/cases/${id}/find-support?skillIds=${skillIds.map(encodeURIComponent).join(',')}`),
+
+  // Settings: templates, diagnosis, test mail
+  templates:     () => get<SupportTemplatesResponse>('/support/templates'),
+  saveTemplate:  (key: string, body: string, subject?: string) => put<SupportTemplatesResponse>(`/support/templates/${key}`, { body, subject }),
+  resetTemplate: (key: string) => request<SupportTemplatesResponse>('DELETE', `/support/templates/${key}`),
+  diagnose:      (displayId: string) => post<SupportDiagnosis>('/support/settings/diagnose', { displayId }),
+  testMail:      () => post<{ ok: boolean; status: 'sent' | 'logged' | 'skipped'; to: string }>('/support/settings/test-mail', {}),
 
   // Demo only (mock adapter, never in production)
   simulate:      (scenario: string) => post<{ message: string }>('/support/dev/simulate', { scenario }),

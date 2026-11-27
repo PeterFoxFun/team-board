@@ -1,8 +1,11 @@
 // Case detail /support/cases/:caseId (UX spec §7): state, checklist, timeline + support system and Azure cards.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, Bug, CheckCircle2, ChevronDown, ExternalLink, MoreHorizontal, RefreshCw, SearchX, UserPlus } from 'lucide-react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  AlertTriangle, ArrowLeftRight, Bug, CalendarPlus, CheckCircle2, ChevronDown, ExternalLink, Flame, Mail, MoreHorizontal, Package,
+  Play, RefreshCw, Reply, SearchX, Undo2, UserPlus, Users, Wrench, XCircle,
+} from 'lucide-react'
 import Page from '@/components/ui/Page'
 import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
@@ -14,7 +17,11 @@ import EmptyState from '@/components/ui/EmptyState'
 import DropdownMenu from '@/components/ui/DropdownMenu'
 import ReadOnlyBanner from '@/components/ui/ReadOnlyBanner'
 import AvatarStack from '@/components/dashboard/AvatarStack'
-import ChecklistCard from '@/components/support/case/ChecklistCard'
+import ChecklistCard, { isSupportedAction, stepActionLabel } from '@/components/support/case/ChecklistCard'
+import ReplyDialog from '@/components/support/ReplyDialog'
+import CommandDialog from '@/components/support/CommandDialog'
+import FindSupportDialog from '@/components/support/FindSupportDialog'
+import CommitmentEditor from '@/components/support/CommitmentEditor'
 import TimelineCard, { type ConversationState } from '@/components/support/case/TimelineCard'
 import { AzureCard, CommitmentCard, SdpCard } from '@/components/support/case/SideCards'
 import { CaseNumber, CommitmentChip, LaneBadge, TypeAndFlags } from '@/components/support/CaseBits'
@@ -26,7 +33,22 @@ import { useAuthStore } from '@/store/auth'
 import { useSupportStore } from '@/store/support'
 import { usePagePermission } from '@/hooks/usePagePermission'
 import { toast } from '@/store/toast'
-import type { SupportCaseDetail, SupportCasePatch, SupportCaseType, SupportEvent, SupportFlag, SupportLane } from '@/types'
+import type {
+  SupportCaseDetail, SupportCasePatch, SupportCaseType, SupportCommandAvailability, SupportCommandId, SupportEvent, SupportFlag, SupportLane,
+} from '@/types'
+
+/** Commands in "more actions" (order of the UX spec §7) */
+const MENU_COMMANDS: Array<{ id: SupportCommandId; icon: typeof Mail }> = [
+  { id: 'take_over', icon: ArrowLeftRight },
+  { id: 'mark_waiting_for_dev', icon: Wrench },
+  { id: 'request_info', icon: Mail },
+  { id: 'answer_inquiry', icon: Reply },
+  { id: 'return_to_first_level', icon: Undo2 },
+  { id: 'hand_to_release_notes', icon: Package },
+  { id: 'notify_hotfix', icon: Package },
+  { id: 'redirect_dcm', icon: XCircle },
+  { id: 'escalate_acute', icon: Flame },
+]
 
 export default function SupportCasePage() {
   const { t } = useTranslation()
@@ -44,6 +66,13 @@ export default function SupportCasePage() {
   const [conversations, setConversations] = useState<ConversationState>({ kind: 'loading' })
   const [refreshing, setRefreshing] = useState(false)
   const [bugFormOpened, setBugFormOpened] = useState(false)
+  const [commands, setCommands] = useState<SupportCommandAvailability[]>([])
+  const [reply, setReply] = useState<{ open: boolean; template?: string }>({ open: false })
+  const [command, setCommand] = useState<SupportCommandId | null>(null)
+  const [findOpen, setFindOpen] = useState(false)
+  /** Where the commitment form is open: in the state card or in the side card */
+  const [cmEditor, setCmEditor] = useState<null | 'stand' | 'side'>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
   /** lastReadAt of the first load: "Neu" markers stay while the user is on the page */
   const firstReadAt = useRef<string | null | undefined>(undefined)
 
@@ -53,9 +82,10 @@ export default function SupportCasePage() {
 
   const loadDetail = useCallback(async () => {
     try {
-      const [d, ev] = await Promise.all([supportApi.caseDetail(caseId), supportApi.caseEvents(caseId)])
+      const [d, ev, cmds] = await Promise.all([supportApi.caseDetail(caseId), supportApi.caseEvents(caseId), supportApi.commands(caseId).catch(() => [])])
       setDetail(d)
       setEvents(ev)
+      setCommands(cmds)
       setError(null)
       if (firstReadAt.current === undefined) {
         firstReadAt.current = d.lastReadAt
@@ -120,6 +150,45 @@ export default function SupportCasePage() {
     }
   }
 
+  /** Runs a step action from the checklist or the header: compose:<template>, command:<id>, … */
+  function runAction(action: string) {
+    const [kind, arg] = action.split(':')
+    if (kind === 'azure_prefill') void createBug()
+    else if (kind === 'compose') setReply({ open: true, template: arg })
+    else if (kind === 'command') setCommand(arg as SupportCommandId)
+    else if (kind === 'findSupport') setFindOpen(true)
+    else if (kind === 'markPrivateHotfixReady') void hotfixReady()
+  }
+
+  async function hotfixReady() {
+    try {
+      await supportApi.hotfixReady(caseId)
+      await loadDetail()
+      toast.success(t('support.case.hotfixReadyDone'))
+    } catch {
+      toast.error(t('common.saveError'))
+    }
+  }
+
+  async function saveCommitment(data: NonNullable<SupportCasePatch['commitment']> | null) {
+    await patch({ commitment: data }, t('common.saved'))
+    setCmEditor(null)
+  }
+
+  // Deep links from the overview: ?reply=<template|1> or ?command=<id> open the dialog once
+  useEffect(() => {
+    if (!detail || !canWrite) return
+    const r = searchParams.get('reply')
+    const cmd = searchParams.get('command')
+    if (!r && !cmd) return
+    if (r) setReply({ open: true, template: r === '1' ? undefined : r })
+    if (cmd) setCommand(cmd as SupportCommandId)
+    const next = new URLSearchParams(searchParams)
+    next.delete('reply')
+    next.delete('command')
+    setSearchParams(next, { replace: true })
+  }, [detail, canWrite, searchParams, setSearchParams])
+
   function goBack() {
     // Back with the filters the user came from (board/list keep them in the URL)
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
@@ -158,8 +227,11 @@ export default function SupportCasePage() {
 
   const c = detail.case
   const current = detail.checklist.steps.find((s) => s.current)
-  // One primary action: the current checklist step – only when its action already works
-  const primaryBug = canWrite && current?.action === 'azure_prefill' && detail.azure.prefillAvailable && !c.azure.length
+  // One primary action: the action of the current checklist step (when the UI can run it)
+  const primaryAction = !canWrite || !isSupportedAction(current?.action) ? undefined
+    : current!.action === 'azure_prefill' ? (detail.azure.prefillAvailable && !c.azure.length && c.type !== 'inquiry' ? current!.action : undefined)
+      : current!.action
+  const commandState = (id: SupportCommandId) => commands.find((x) => x.id === id)
   const systemName = t(`support.system.${settings?.config.connection.kind === 'mock' ? 'mock' : 'sdp'}`)
 
   return (
@@ -184,15 +256,34 @@ export default function SupportCasePage() {
         actions={
           <>
             <DropdownMenu
-              width="w-60"
               trigger={(p) => <Button {...p} variant="secondary" size="sm" icon={<MoreHorizontal />} iconRight={<ChevronDown />}>{t('support.case.moreActions')}</Button>}
+              width="w-72"
               items={[
+                canWrite && { label: c.commitment ? t('support.commitment.change') : t('support.commitment.set'), icon: <CalendarPlus />, onClick: () => setCmEditor('stand') },
+                canWrite && { label: t('support.findSupport.title'), icon: <Users />, onClick: () => setFindOpen(true) },
+                canWrite && c.isPrivateHotfix && !c.privateHotfixReadyAt && { label: t('support.case.hotfixReady'), icon: <Package />, onClick: () => void hotfixReady() },
+                canWrite && { type: 'divider' as const },
+                ...(canWrite ? MENU_COMMANDS.filter(({ id }) => commandState(id)?.applies).map(({ id, icon: Icon }) => {
+                  const unmet = commandState(id)?.unmet ?? []
+                  return {
+                    label: t(`support.command.name.${id}`),
+                    icon: <Icon />,
+                    hint: unmet.length > 0 ? t('support.command.unmetShort') : undefined,
+                    onClick: () => setCommand(id),
+                  }
+                }) : []),
+                canWrite && { type: 'divider' as const },
                 canWrite && c.lane !== 'done' && { label: t('support.case.markDone'), icon: <CheckCircle2 />, onClick: () => void patch({ lane: 'done' }, t('support.case.markedDone')) },
                 !!detail.sdpUrl && { label: t('support.case.openInSdp'), icon: <ExternalLink />, onClick: () => window.open(detail.sdpUrl, '_blank', 'noopener') },
                 canWrite && { label: t('support.case.refresh'), icon: <RefreshCw />, onClick: () => void refresh() },
               ]}
             />
-            {primaryBug && <Button variant="primary" size="sm" icon={<Bug />} onClick={createBug}>{t('support.azure.createBug')}</Button>}
+            {canWrite && <Button variant="secondary" size="sm" icon={<Reply />} onClick={() => setReply({ open: true })}>{t('support.reply.title')}</Button>}
+            {primaryAction && (
+              <Button variant="primary" size="sm" icon={primaryAction === 'azure_prefill' ? <Bug /> : <Play />} onClick={() => runAction(primaryAction)}>
+                {stepActionLabel(t, primaryAction)}
+              </Button>
+            )}
           </>
         }
       />
@@ -210,7 +301,15 @@ export default function SupportCasePage() {
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">
-            <StandCard detail={detail} canWrite={canWrite} onPatch={patch} />
+            <StandCard
+              detail={detail}
+              canWrite={canWrite}
+              onPatch={patch}
+              editingCommitment={cmEditor === 'stand'}
+              onEditCommitment={(open) => setCmEditor(open ? 'stand' : null)}
+              onSaveCommitment={saveCommitment}
+              onFindSupport={() => setFindOpen(true)}
+            />
             <ChecklistCard
               checklist={detail.checklist}
               canWrite={canWrite}
@@ -218,6 +317,7 @@ export default function SupportCasePage() {
               onToggle={(step, done) => patch({ checklist: { step, done } })}
               onCheck={(step, check, done) => patch({ checklist: { step, checks: { [check]: done } } })}
               onCreateBug={createBug}
+              onAction={runAction}
             />
             <TimelineCard
               caseType={c.type}
@@ -275,17 +375,57 @@ export default function SupportCasePage() {
                 }
               }}
             />
-            <CommitmentCard c={c} />
+            <CommitmentCard
+              c={c}
+              canWrite={canWrite}
+              editing={cmEditor === 'side'}
+              onEdit={(open) => setCmEditor(open ? 'side' : null)}
+              onSave={saveCommitment}
+              onInform={() => setReply({ open: true, template: 'date_changed' })}
+            />
           </aside>
         </div>
       </div>
+
+      {canWrite && (
+        <>
+          <ReplyDialog
+            caseId={caseId}
+            displayId={c.displayId}
+            subject={c.subject}
+            sdpUrl={detail.sdpUrl}
+            open={reply.open}
+            initialTemplate={reply.template}
+            onClose={() => setReply({ open: false })}
+            onSent={() => { void loadDetail(); void loadConversations(true); void useSupportStore.getState().reloadAll() }}
+          />
+          <CommandDialog
+            caseId={caseId}
+            displayId={c.displayId}
+            commandId={command}
+            commitment={c.commitment ?? null}
+            onClose={() => setCommand(null)}
+            onDone={() => { void loadDetail(); void useSupportStore.getState().reloadAll() }}
+            onNext={(id) => setCommand(id)}
+          />
+          <FindSupportDialog c={c} open={findOpen} onClose={() => setFindOpen(false)} onDone={() => void loadDetail()} />
+        </>
+      )}
     </Page>
   )
 }
 
 // ─── State card ("Stand") ─────────────────────────────────────────────────────
 
-function StandCard({ detail, canWrite, onPatch }: { detail: SupportCaseDetail; canWrite: boolean; onPatch: (d: SupportCasePatch) => Promise<void> }) {
+function StandCard({ detail, canWrite, onPatch, editingCommitment, onEditCommitment, onSaveCommitment, onFindSupport }: {
+  detail: SupportCaseDetail
+  canWrite: boolean
+  onPatch: (d: SupportCasePatch) => Promise<void>
+  editingCommitment: boolean
+  onEditCommitment: (open: boolean) => void
+  onSaveCommitment: (data: NonNullable<SupportCasePatch['commitment']> | null) => Promise<void>
+  onFindSupport: () => void
+}) {
   const { t } = useTranslation()
   const members = useStore((s) => s.members)
   const c = detail.case
@@ -360,7 +500,16 @@ function StandCard({ detail, canWrite, onPatch }: { detail: SupportCaseDetail; c
 
         <div>
           <div className="section-label mb-1.5">{t('support.case.commitment')}</div>
-          {c.commitment ? <CommitmentChip c={c} /> : <span className="text-[13px] text-slate-400 dark:text-slate-500">{t('support.commitment.noneShort')}</span>}
+          {editingCommitment ? (
+            <CommitmentEditor idPrefix="stand-cm" commitment={c.commitment} onCancel={() => onEditCommitment(false)} onSave={onSaveCommitment} />
+          ) : c.commitment ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <CommitmentChip c={c} />
+              {canWrite && <Button size="xs" variant="ghost" onClick={() => onEditCommitment(true)}>{t('support.commitment.change')}</Button>}
+            </div>
+          ) : canWrite ? (
+            <Button size="xs" variant="subtle" icon={<CalendarPlus />} onClick={() => onEditCommitment(true)}>{t('support.commitment.set')}</Button>
+          ) : <span className="text-[13px] text-slate-400 dark:text-slate-500">{t('support.commitment.noneShort')}</span>}
         </div>
       </div>
 
@@ -399,6 +548,7 @@ function StandCard({ detail, canWrite, onPatch }: { detail: SupportCaseDetail; c
             }))}
           />
         )}
+        {canWrite && <Button variant="ghost" size="xs" icon={<Users />} onClick={onFindSupport}>{t('support.findSupport.title')}</Button>}
       </div>
     </section>
   )

@@ -10,6 +10,10 @@ import {
   ADMIN_ONLY_PATHS, DEMO_PRESET, changedAdminPaths, deepMerge, isConfigured, mergeSettings, sanitizeSettings, validateBaseUrl,
 } from './settings'
 import { SECRET_KINDS, type SecretKind, type SupportTeamSettings } from './types'
+import { getTransporter, sendMail } from '../email'
+import { appPublicUrl, textToHtml } from './mail'
+import { memberForUser } from './repo'
+import { defaultTemplates, exampleVars, FREE_TEXT_VARS, resolveTemplate, TEMPLATE_VARIABLES } from './templates'
 import caseRoutes from './caseRoutes'
 import cockpitRoutes from './cockpitRoutes'
 
@@ -44,6 +48,8 @@ function settingsResponse(req: Request) {
     isAdmin: isAdmin(req),
     adminOnlyPaths: ADMIN_ONLY_PATHS,
     presets: { demo: DEMO_PRESET },
+    /** smtp = real mails, json = dev fallback (only logged), none = mails switched off (production without SMTP_HOST) */
+    mailTransport: getTransporter()?.mode ?? 'none',
     updatedAt: record.updatedAt ?? null,
     updatedBy: record.updatedBy ?? null,
   }
@@ -135,6 +141,93 @@ router.post('/settings/test', async (req, res) => {
     console.error('[support] connection test failed:', (err as Error).name)
     res.json({ ok: false, code: 'error', message: 'Unexpected error' })
   }
+})
+
+// ─── Diagnosis and test mail ─────────────────────────────────────────────────
+
+/** Field overview of a known ticket without contents – decides which inquiry source can work (admin) */
+router.post('/settings/diagnose', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: 'Only admins can run the diagnosis', code: 'admin_only' })
+  const displayId = String(req.body?.displayId ?? '').trim().replace(/^#/, '')
+  if (!/^\d{1,12}$/.test(displayId)) return res.status(400).json({ error: 'Ticket number required', code: 'invalid_id' })
+  const cfg = loadTeamSettings(req.teamId!).config
+  try {
+    const adapter = createAdapter(req.teamId!, cfg, { sdpToken: readSecret(req.teamId!, 'sdpToken') })
+    if (!adapter.diagnose) return res.status(409).json({ error: 'Not supported by this system', code: 'not_supported' })
+    const diagnosis = await adapter.diagnose(displayId)
+    res.json({
+      ...diagnosis,
+      capabilities: adapter.capabilities,
+      sources: {
+        conversationScan: { possible: adapter.capabilities.conversationRecipients && !!adapter.listUpdatedSince, active: cfg.inquiryDetection.conversationScan.enabled },
+        marker: { possible: !!adapter.listByField, active: cfg.inquiryDetection.marker.enabled },
+      },
+    })
+  } catch (err) {
+    if (err instanceof AdapterError) return res.status(502).json({ error: err.message, code: err.code })
+    res.status(502).json({ error: 'Diagnosis failed', code: 'error' })
+  }
+})
+
+/** Test mail to the member linked to my account (same sender and style as the notifications) */
+router.post('/settings/test-mail', async (req, res) => {
+  const me = memberForUser(req.user!.id)
+  if (!me?.email) return res.status(422).json({ error: 'Your account is not linked to a team member with an e-mail address', code: 'no_member_email' })
+  const cfg = loadTeamSettings(req.teamId!).config
+  if (!getTransporter()) return res.status(503).json({ error: 'Mail is not configured (SMTP_HOST)', code: 'mail_not_configured' })
+  const de = cfg.language !== 'en'
+  const text = de
+    ? `Hallo ${me.name}\n\ndas ist eine Testmail des Support-Cockpits. Benachrichtigungen kommen mit diesem Absender.\n\n${appPublicUrl()}/support`
+    : `Hi ${me.name}\n\nthis is a test mail of the support cockpit. Notifications use this sender.\n\n${appPublicUrl()}/support`
+  try {
+    const from = cfg.mail.fromAddress ? (cfg.mail.fromName ? `${cfg.mail.fromName} <${cfg.mail.fromAddress}>` : cfg.mail.fromAddress) : undefined
+    const r = await sendMail({ from, to: [me.email], subject: de ? '[Team Board] Testmail Support-Dienst' : '[Team Board] Support duty test mail', text, html: textToHtml(text) })
+    res.json({ ok: true, status: r.status, to: me.email })
+  } catch (err) {
+    console.error('[support] test mail failed:', (err as Error).name)
+    res.status(502).json({ error: 'Test mail could not be sent', code: 'smtp_error' })
+  }
+})
+
+// ─── Templates (team overrides; reset = delete) ──────────────────────────────
+
+function templatesResponse(teamId: string) {
+  const cfg = loadTeamSettings(teamId).config
+  return {
+    templates: defaultTemplates(cfg.language).map((def) => {
+      const tpl = resolveTemplate(def.key, cfg.language, cfg.templates)!
+      return {
+        key: def.key, channel: def.channel, recipients: def.recipients, laneAfter: def.laneAfter, communicatesCommitment: !!def.communicatesCommitment,
+        subject: tpl.subject ?? null, body: tpl.body, defaultSubject: def.subject ?? null, defaultBody: def.body, overridden: !!cfg.templates[def.key],
+      }
+    }),
+    variables: TEMPLATE_VARIABLES,
+    freeTextVariables: FREE_TEXT_VARS,
+    example: exampleVars(cfg),
+  }
+}
+
+router.get('/templates', (req, res) => {
+  res.json(templatesResponse(req.teamId!))
+})
+
+router.put('/templates/:key', (req, res) => {
+  const rec = loadTeamSettings(req.teamId!)
+  const def = resolveTemplate(req.params.key, rec.config.language)
+  if (!def) return res.status(404).json({ error: 'Unknown template', code: 'not_found' })
+  const body = typeof req.body?.body === 'string' ? req.body.body : ''
+  if (!body.trim() || body.length > 4000) return res.status(400).json({ error: 'Template text required (max. 4000 characters)', code: 'invalid_body' })
+  const subject = typeof req.body?.subject === 'string' && def.subject !== undefined ? req.body.subject.slice(0, 500) : undefined
+  const templates = { ...rec.config.templates, [def.key]: { body, ...(subject !== undefined ? { subject } : {}) } }
+  saveTeamSettings(req.teamId!, { ...rec.config, templates }, userName(req))
+  res.json(templatesResponse(req.teamId!))
+})
+
+router.delete('/templates/:key', (req, res) => {
+  const rec = loadTeamSettings(req.teamId!)
+  const { [req.params.key]: _removed, ...templates } = rec.config.templates
+  saveTeamSettings(req.teamId!, { ...rec.config, templates }, userName(req))
+  res.json(templatesResponse(req.teamId!))
 })
 
 // ─── Cases and cockpit ────────────────────────────────────────────────────────

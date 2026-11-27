@@ -2350,12 +2350,18 @@
       "sections": {
         "connection": "Connection",
         "team": "Team mapping",
-        "mail": "Mail"
+        "mail": "Mail",
+        "inquiry": "Inquiries",
+        "notifications": "Notifications",
+        "templates": "Templates"
       },
       "sectionHints": {
         "connection": "Support system, access and connection test",
         "team": "Groups, team account, statuses and fields in the support system",
-        "mail": "Sender, SDP mailbox and signature for replies"
+        "mail": "Sender, SDP mailbox and signature for replies",
+        "inquiry": "How the board detects inquiries of other supporters",
+        "notifications": "“Look into Team Board” mails to the duty",
+        "templates": "The team's mail templates with variables"
       },
       "errors": {
         "adminOnly": "Only admins can change the connection.",
@@ -2454,6 +2460,108 @@
         "subjectPatternHint": "Placeholders {id} and {subject}. The token must match the subject of the SDP mails.",
         "idPatterns": "Ticket number patterns",
         "idPatternsHint": "One regular expression per line; the number is in the first group."
+      },
+      "inquiry": {
+        "activeSources": "Active: {{list}}. Inquiries can always be added manually as well.",
+        "noSource": "No automatic source active – inquiries are added manually (“Add case”).",
+        "sourceScan": "Conversation scan",
+        "sourceMarker": "Marker",
+        "scan": "Conversation scan",
+        "scanHint": "Finds tickets of other supporters where a mail went to the developer address. Needs recipients in the conversations (see “Check ticket”).",
+        "devAddresses": "Developer addresses",
+        "devAddressesHint": "Comma-separated, e.g. the team's distribution list",
+        "marker": "Marker in the ticket",
+        "markerHint": "Support sets a field (e.g. “development asked” = team). Needs an agreement with support.",
+        "markerField": "Field key",
+        "markerFieldHint": "Key of the extra field, e.g. udf_pick_1301",
+        "markerValue": "Value",
+        "diagnose": "Check ticket",
+        "diagnoseHint": "Shows for a known inquiry which fields the support system delivers – without contents. This tells which source can work.",
+        "ticketNumber": "Ticket number",
+        "diagnoseRun": "Check",
+        "notFound": "Ticket not found.",
+        "conversations": "Conversations",
+        "withRecipients": "Recipients in conversations: {{value}}",
+        "withCc": "Cc in conversations",
+        "withContentUrl": "Link to the content (content_url)",
+        "conversationCount_one": "{{count}} conversation",
+        "conversationCount_other": "{{count}} conversations",
+        "noConversations": "Conversations not available.",
+        "possibleSources": "Possible",
+        "fields": "Fields",
+        "udfKeys": "Extra fields",
+        "diagnoseError": {
+          "error": "Check failed.",
+          "admin_only": "Only admins can check tickets.",
+          "not_supported": "This system does not support the check.",
+          "invalid_id": "Please enter a ticket number.",
+          "unreachable": "Support system not reachable."
+        }
+      },
+      "notifications": {
+        "devTransport": "Test mode: no SMTP set up – mails are only logged in the server console.",
+        "noTransport": "No SMTP set up – no mails are sent (SMTP_HOST, see OPERATIONS.md).",
+        "enabled": "Send notifications",
+        "enabledHint": "The duty only gets a short mail “Look into Team Board” – without mail contents.",
+        "bundleMinutes": "Bundling (minutes)",
+        "bundleHint": "The first event starts the window",
+        "quietFrom": "Quiet hours from",
+        "quietTo": "Quiet hours until",
+        "workingDays": "Working days",
+        "day": {
+          "0": "Sun",
+          "1": "Mon",
+          "2": "Tue",
+          "3": "Wed",
+          "4": "Thu",
+          "5": "Fri",
+          "6": "Sat"
+        },
+        "acuteImmediate": "Acute immediately",
+        "acuteImmediateHint": "Acute cases without bundling, to duty and deputy",
+        "acuteWorkingDays": "Acute only on working days",
+        "supportMembers": "Notify supporters",
+        "supportMembersHint": "For events on cases they support",
+        "morning": "Morning summary",
+        "morningHint": "With us, commitments due, ready to return, meeting today",
+        "morningTime": "Time of the summary",
+        "deputyRule": "Deputy gets mails",
+        "deputy": {
+          "acute_or_active": "for acute or active deputy",
+          "always": "always",
+          "never": "never (only without duty)"
+        },
+        "fallback": "Fallback addresses",
+        "fallbackHint": "When neither duty nor deputy is planned",
+        "testMail": "Send test mail to me",
+        "testMailHint": "Goes to the address of your team member.",
+        "testSent": "Test mail sent to {{to}}",
+        "testLogged": "Test mail to {{to}} logged (test mode without SMTP)",
+        "testError": {
+          "smtp_error": "Test mail could not be sent.",
+          "no_member_email": "Your account is not linked to a team member with an e-mail address.",
+          "mail_not_configured": "Mail is not set up (SMTP_HOST)."
+        }
+      },
+      "templates": {
+        "list": "Templates",
+        "channel": {
+          "outlook": "Like from Outlook",
+          "auto": "Channel by ownership",
+          "internal": "Internal"
+        },
+        "laneAfter": "Afterwards: {{lane}}",
+        "communicates": "communicates the commitment",
+        "customized": "customized",
+        "variables": "Variables (click to insert)",
+        "insert": "Insert at the cursor",
+        "freeTextHint": "{{list}} are free text and stay as placeholders when replying.",
+        "preview": "Preview with an example case",
+        "save": "Save template",
+        "reset": "Reset to default",
+        "resetTitle": "Reset template?",
+        "resetMessage": "The team's change is deleted, the default text applies again.",
+        "resetDone": "Template reset"
       }
     },
     "system": {
@@ -2575,7 +2683,8 @@
       "meetingWindow": "Period since {{date}}",
       "meetingLater": "Coming soon: copy the status of our cases for the meeting in one click.",
       "commitments": "Commitments",
-      "noCommitments": "No open commitments."
+      "noCommitments": "No open commitments.",
+      "quickReturn": "Return"
     },
     "commitment": {
       "state": {
@@ -2585,10 +2694,19 @@
       },
       "moved": "Date moved",
       "noDate": "no date",
-      "none": "No commitment yet. It is set when support is informed (phase 2).",
+      "none": "No commitment yet.",
       "noneShort": "none yet",
       "communicated": "Communicated on {{date}} · {{name}}",
-      "notCommunicated": "Not communicated to support yet."
+      "notCommunicated": "Not communicated to support yet.",
+      "version": "Version",
+      "date": "Date",
+      "set": "Set commitment",
+      "change": "Change commitment",
+      "clear": "Remove commitment",
+      "alreadyCommunicated": "already communicated to support",
+      "willMove": "This commitment was already communicated. After saving, the board proposes the template “date change”.",
+      "movedHint": "Date moved – inform support?",
+      "inform": "Inform support"
     },
     "cases": {
       "searchPlaceholder": "Number, subject, requester …",
@@ -2662,7 +2780,9 @@
       "leftTeamLong": "No longer with us (now: {{now}}). The ticket was passed on in the support system – if nothing is left to do, close the case.",
       "notFound": "This case does not exist (anymore).",
       "toBoard": "To the board",
-      "loadError": "The case could not be loaded."
+      "loadError": "The case could not be loaded.",
+      "hotfixReady": "Private hotfix ready",
+      "hotfixReadyDone": "Hotfix reported as ready – case is “ready to return”"
     },
     "checklist": {
       "title": "Checklist · {{type}}",
@@ -2713,11 +2833,23 @@
       "commitment_set": "Commitment set",
       "commitment_communicated": "Commitment communicated",
       "commitment_date_moved": "Commitment date moved",
-      "commitment_due": "Commitment due",
+      "commitment_due": "Commitment {{version}} due tomorrow",
       "release_published": "Release published",
       "private_hotfix_ready": "Private hotfix ready",
       "meeting_note": "Meeting note",
-      "sync_failed": "Synchronisation failed"
+      "sync_failed": "Synchronisation failed",
+      "mail_sent_detail": "Sent as {{from}} to {{to}} ({{channel}})",
+      "mail_status": {
+        "manual_confirmed": "sent in the support system",
+        "logged": "test mode"
+      },
+      "command_done": "Command “{{name}}” completed",
+      "command_failed": "Command “{{name}}” stopped",
+      "commitment_set_detail": "Commitment {{version}} · {{date}}",
+      "commitment_cleared": "Commitment removed",
+      "commitment_communicated_detail": "Commitment {{version}} communicated to support",
+      "commitment_date_moved_detail": "Commitment {{version}} moved: {{from}} → {{to}}",
+      "commitment_overdue": "Commitment {{version}} overdue"
     },
     "timeline": {
       "title": "History",
@@ -2813,6 +2945,210 @@
       "us": "With us",
       "acute": "Acute",
       "due": "Due"
+    },
+    "action": {
+      "compose": "Write {{template}}"
+    },
+    "templates": {
+      "inquiry_answer": "Answer to inquiry",
+      "prerequisites_missing": "Missing prerequisites",
+      "bug_registered": "Bug registered",
+      "takeover": "Takeover",
+      "return_fixed": "Return (fixed)",
+      "return_release_notes": "To release notes team",
+      "hotfix_available": "Hotfix available",
+      "date_changed": "Date change",
+      "dcm_redirect": "Please classify as DCM",
+      "viewer_consent": "Ask for customer approval",
+      "duty_change": "Duty change",
+      "acute_sm_po": "Acute to SM/PO",
+      "ask_colleague": "Can you support?"
+    },
+    "reply": {
+      "title": "Reply",
+      "titleFor": "Reply · #{{id}} · {{subject}}",
+      "channelLabel": "Channel",
+      "channel": {
+        "outlook": "Like from Outlook",
+        "system": "From the support system",
+        "internal": "Internal"
+      },
+      "channelHint": {
+        "outlook": "lands in the ticket, the supporter is notified by the support system",
+        "system": "guided: copy the text, send it in the support system, mark it as sent here",
+        "internal": "mail to team members, does not land in the ticket"
+      },
+      "unavailable": {
+        "no_sdp_mailbox": "not available: no SDP mailbox in the settings (mail)",
+        "not_team_owned": "only for cases assigned to us"
+      },
+      "sentAs": "Sent as {{from}} to {{to}}",
+      "ticket": "ticket #{{id}}",
+      "viaSystem": "via the support system (guided)",
+      "toMembers": "team members",
+      "recipients": "Recipients",
+      "kind": {
+        "technician": "Supporter",
+        "firstTechnician": "First level",
+        "previousTechnician": "Previous technician",
+        "releaseNotesTeam": "Release notes team",
+        "supportTeam": "Support team",
+        "requester": "Requester / customer",
+        "member": "Colleague"
+      },
+      "addColleague": "Add colleague",
+      "addAddress": "Add address",
+      "addressPlaceholder": "name@company.com",
+      "removeAddress": "Remove address",
+      "externalWarning": "This mail goes to an external address. Please check recipients and content.",
+      "externalConfirm": "I checked recipients and content and want to send to {{list}}.",
+      "template": "Template",
+      "noTemplate": "No template",
+      "subject": "Subject",
+      "subjectAuto": "automatic with ticket number",
+      "body": "Text",
+      "bodyHint": "You replace free-text placeholders (e.g. answer) yourself – open ones are marked red in the preview.",
+      "laneAfter": "Afterwards the ball is with",
+      "laneUnchanged": "unchanged",
+      "saveCommitment": "Save commitment",
+      "toPreview": "Preview",
+      "back": "Back",
+      "send": "Send",
+      "markSent": "Mark as sent",
+      "from": "From",
+      "to": "To",
+      "cc": "Cc",
+      "replyTo": "Reply to",
+      "notified": "Notified",
+      "notifiedBySystem": "{{names}} (by the support system)",
+      "guidedHint": "This channel is guided: copy the text, reply to the ticket in the support system and then “Mark as sent” here.",
+      "copyText": "Copy text",
+      "copied": "Copied to the clipboard",
+      "replyInSdp": "Reply in the support system",
+      "placeholdersOpen_one": "{{count}} open placeholder: {{list}}.",
+      "placeholdersOpen_other": "{{count}} open placeholders: {{list}}.",
+      "placeholdersConfirm": "Send it like this anyway.",
+      "invalidAddress": "Invalid address: {{list}}",
+      "warning": {
+        "no_from_address": "No sender configured – the server sender (SMTP_FROM) is used.",
+        "no_sdp_mailbox": "No SDP mailbox configured."
+      },
+      "blocker": {
+        "no_recipients": "Please choose at least one recipient.",
+        "invalid_address": "Please correct invalid addresses.",
+        "confirm_external": "External recipients: please confirm in the preview.",
+        "confirm_placeholders": "Open placeholders: please confirm or replace them.",
+        "channel_unavailable": "This channel is not available for the case."
+      },
+      "sent": "Mail sent",
+      "logged": "Mail logged (test mode without SMTP – nothing sent)",
+      "markedSent": "Marked as sent",
+      "loadError": "Reply options could not be loaded.",
+      "previewFailed": "Preview could not be created.",
+      "sendFailed": "Mail could not be sent.",
+      "notConfigured": "Mail is not set up (SMTP). Please contact your administrator."
+    },
+    "command": {
+      "name": {
+        "triage": "Take (triage)",
+        "mark_waiting_for_dev": "Bug registered",
+        "request_info": "Ask for prerequisites",
+        "answer_inquiry": "Answer inquiry",
+        "take_over": "Take over case",
+        "return_to_first_level": "Return to first level",
+        "hand_to_release_notes": "To release notes team",
+        "notify_hotfix": "Report hotfix available",
+        "redirect_dcm": "Reject as new requirement",
+        "escalate_acute": "Escalate as acute"
+      },
+      "modeGuided": "Mode: guided",
+      "reason": {
+        "write_disabled": "Write actions in the support system are off. Do the steps there and tick them off here.",
+        "not_supported": "The support system cannot do these steps automatically yet. Do them there and tick them off here.",
+        "no_permission": "You may not write to the support system. Do the steps there and tick them off here."
+      },
+      "stale": "The support system was not reachable – the last known state is shown.",
+      "unmet": {
+        "hasCommitment": "A version is missing (commitment or “fixed in”).",
+        "hasFirstTechnician": "The first level technician is unknown.",
+        "hasReleaseNotesTarget": "The release notes team is not configured (settings → team mapping)."
+      },
+      "unmetShort": "incomplete",
+      "mode": {
+        "manual": "in the support system",
+        "board": "by the board",
+        "local": "in the board"
+      },
+      "step": {
+        "setField": "Set field “fixed in version”",
+        "assign": "Assign",
+        "setStatus": "Set status",
+        "mail": "Mail to {{to}} · template “{{template}}”",
+        "lane": "Afterwards the ball is with: {{lane}}",
+        "acute": "Mark as acute",
+        "local": "Record in the board"
+      },
+      "fixedInVersion": "Fixed in version",
+      "fixedInVersionHint": "Default: version of the commitment",
+      "editMail": "View / edit mail",
+      "copyValue": "Copy value",
+      "includeOptional": "run",
+      "stepDone": "done",
+      "placeholdersConfirm": "The mail contains open placeholders – send it like this anyway.",
+      "confirmHint_one": "{{count}} step in the support system still to tick off.",
+      "confirmHint_other": "{{count}} steps in the support system still to tick off.",
+      "blocked": {
+        "no_recipients": "There is no recipient for the mail (e.g. no member with role Scrum Master/Product Owner).",
+        "channel_unavailable": "The mail channel is not available (settings → mail)."
+      },
+      "allDone": "All steps done",
+      "execute": "Run",
+      "done": "Command completed",
+      "skipped": "skipped",
+      "status": {
+        "manual_confirmed": "confirmed",
+        "sent": "sent",
+        "logged": "logged (test mode)"
+      },
+      "error": {
+        "preconditions": "Prerequisites are missing.",
+        "steps_unconfirmed": "Please tick off all steps in the support system.",
+        "mail_blocked": "The mail cannot be sent.",
+        "confirm_placeholders": "Please confirm open placeholders.",
+        "external_in_command": "Commands never mail external addresses – please use “Reply”.",
+        "step_failed": "A step failed – the command was stopped.",
+        "mail_not_configured": "Mail is not set up.",
+        "smtp_error": "Mail server error",
+        "failed": "The command could not be run."
+      },
+      "resultLane": "The ball is now with: {{lane}}",
+      "continueWith": "Next: {{name}}",
+      "loadError": "The command could not be prepared."
+    },
+    "findSupport": {
+      "title": "Find support",
+      "skills": "Skills",
+      "searchSkill": "Search skill …",
+      "noSkills": "The skill catalog has no skills yet.",
+      "skillMissing": "Skill not found.",
+      "addToCatalog": "Add to catalog",
+      "nobody": "Nobody in the team has these skills.",
+      "alreadySupporting": "already supporting",
+      "onDuty": "on duty",
+      "openCases_one": "{{count}} open case",
+      "openCases_other": "{{count}} open cases",
+      "absent": "absent {{days}} of {{total}} days",
+      "sendMail": "Send a short mail “Can you support?”",
+      "note": "Note",
+      "notePlaceholder": "What is it about? (optional)",
+      "add_one": "Add as support",
+      "add_other": "Add {{count}} as support",
+      "addAndAsk_one": "Add and ask",
+      "addAndAsk_other": "Add {{count}} and ask",
+      "added": "Support added",
+      "mailSent": "Support added and asked",
+      "failed": "Support could not be added.",
+      "loadError": "Skills could not be loaded."
     }
   }
 }

@@ -2350,12 +2350,18 @@
       "sections": {
         "connection": "Verbindung",
         "team": "Team-Zuordnung",
-        "mail": "Mail"
+        "mail": "Mail",
+        "inquiry": "Erkundigungen",
+        "notifications": "Benachrichtigungen",
+        "templates": "Vorlagen"
       },
       "sectionHints": {
         "connection": "Support-System, Zugang und Verbindungstest",
         "team": "Gruppen, Team-Account, Status und Felder im Support-System",
-        "mail": "Absender, SDP-Postfach und Signatur für Antworten"
+        "mail": "Absender, SDP-Postfach und Signatur für Antworten",
+        "inquiry": "Wie das Board Erkundigungen anderer Supporter erkennt",
+        "notifications": "„Schau ins Team Board“-Mails an den Dienst",
+        "templates": "Mail-Vorlagen des Teams mit Variablen"
       },
       "errors": {
         "adminOnly": "Nur Admins können die Verbindung ändern.",
@@ -2454,6 +2460,108 @@
         "subjectPatternHint": "Platzhalter {id} und {subject}. Das Token muss zum Betreff der SDP-Mails passen.",
         "idPatterns": "Muster für Ticketnummern",
         "idPatternsHint": "Ein regulärer Ausdruck pro Zeile; die Nummer steht in der ersten Gruppe."
+      },
+      "inquiry": {
+        "activeSources": "Aktiv: {{list}}. Erkundigungen lassen sich jederzeit auch manuell hinzufügen.",
+        "noSource": "Keine automatische Quelle aktiv – Erkundigungen werden manuell hinzugefügt („Fall hinzufügen“).",
+        "sourceScan": "Konversations-Scan",
+        "sourceMarker": "Markierung",
+        "scan": "Konversations-Scan",
+        "scanHint": "Findet Tickets anderer Supporter, bei denen eine Mail an die Entwickler-Adresse ging. Braucht Empfänger in den Konversationen (siehe „Ticket prüfen“).",
+        "devAddresses": "Entwickler-Adressen",
+        "devAddressesHint": "Kommagetrennt, z. B. der Verteiler des Teams",
+        "marker": "Markierung im Ticket",
+        "markerHint": "Der Support setzt ein Feld (z. B. „Entwicklung angefragt“ = Team). Absprache mit dem Support nötig.",
+        "markerField": "Feld-Key",
+        "markerFieldHint": "Schlüssel des Zusatzfelds, z. B. udf_pick_1301",
+        "markerValue": "Wert",
+        "diagnose": "Ticket prüfen",
+        "diagnoseHint": "Zeigt für eine bekannte Erkundigung, welche Felder das Support-System liefert – ohne Inhalte. So lässt sich entscheiden, welche Quelle funktioniert.",
+        "ticketNumber": "Ticketnummer",
+        "diagnoseRun": "Prüfen",
+        "notFound": "Ticket nicht gefunden.",
+        "conversations": "Konversationen",
+        "withRecipients": "Empfänger in Konversationen: {{value}}",
+        "withCc": "Cc in Konversationen",
+        "withContentUrl": "Link zum Inhalt (content_url)",
+        "conversationCount_one": "{{count}} Konversation",
+        "conversationCount_other": "{{count}} Konversationen",
+        "noConversations": "Konversationen nicht abrufbar.",
+        "possibleSources": "Möglich",
+        "fields": "Felder",
+        "udfKeys": "Zusatzfelder",
+        "diagnoseError": {
+          "error": "Prüfung fehlgeschlagen.",
+          "admin_only": "Nur Admins können Tickets prüfen.",
+          "not_supported": "Dieses System unterstützt die Prüfung nicht.",
+          "invalid_id": "Bitte eine Ticketnummer eingeben.",
+          "unreachable": "Support-System nicht erreichbar."
+        }
+      },
+      "notifications": {
+        "devTransport": "Testbetrieb: Kein SMTP eingerichtet – Mails werden nur in der Server-Konsole protokolliert.",
+        "noTransport": "Kein SMTP eingerichtet – es werden keine Mails verschickt (SMTP_HOST, siehe OPERATIONS.md).",
+        "enabled": "Benachrichtigungen senden",
+        "enabledHint": "Der Dienst bekommt nur eine kurze Mail „Schau ins Team Board“ – ohne Mail-Inhalte.",
+        "bundleMinutes": "Bündelung (Minuten)",
+        "bundleHint": "Das erste Ereignis startet das Fenster",
+        "quietFrom": "Ruhezeit ab",
+        "quietTo": "Ruhezeit bis",
+        "workingDays": "Arbeitstage",
+        "day": {
+          "0": "So",
+          "1": "Mo",
+          "2": "Di",
+          "3": "Mi",
+          "4": "Do",
+          "5": "Fr",
+          "6": "Sa"
+        },
+        "acuteImmediate": "Akut sofort",
+        "acuteImmediateHint": "Akut-Fälle ohne Bündelung, an Dienst und Stellvertretung",
+        "acuteWorkingDays": "Akut nur an Arbeitstagen",
+        "supportMembers": "Unterstützer benachrichtigen",
+        "supportMembersHint": "Bei Ereignissen auf Fällen, die sie unterstützen",
+        "morning": "Morgen-Zusammenfassung",
+        "morningHint": "Bei uns, Zusagen fällig, Rückgabe bereit, Meeting heute",
+        "morningTime": "Uhrzeit der Zusammenfassung",
+        "deputyRule": "Stellvertretung bekommt Mails",
+        "deputy": {
+          "acute_or_active": "bei Akut oder aktiver Vertretung",
+          "always": "immer",
+          "never": "nie (nur ohne Dienst)"
+        },
+        "fallback": "Fallback-Adressen",
+        "fallbackHint": "Wenn weder Dienst noch Stellvertretung eingeteilt sind",
+        "testMail": "Testmail an mich senden",
+        "testMailHint": "Geht an die Adresse deines Team-Mitglieds.",
+        "testSent": "Testmail an {{to}} gesendet",
+        "testLogged": "Testmail an {{to}} protokolliert (Testbetrieb ohne SMTP)",
+        "testError": {
+          "smtp_error": "Testmail konnte nicht gesendet werden.",
+          "no_member_email": "Dein Konto ist mit keinem Team-Mitglied mit E-Mail verknüpft.",
+          "mail_not_configured": "Mailversand ist nicht eingerichtet (SMTP_HOST)."
+        }
+      },
+      "templates": {
+        "list": "Vorlagen",
+        "channel": {
+          "outlook": "Wie aus Outlook",
+          "auto": "Kanal nach Zuständigkeit",
+          "internal": "Intern"
+        },
+        "laneAfter": "Danach: {{lane}}",
+        "communicates": "teilt die Zusage mit",
+        "customized": "angepasst",
+        "variables": "Variablen (klicken zum Einfügen)",
+        "insert": "An der Cursor-Position einfügen",
+        "freeTextHint": "{{list}} sind Freitext und bleiben beim Antworten als Platzhalter stehen.",
+        "preview": "Vorschau mit Beispielfall",
+        "save": "Vorlage speichern",
+        "reset": "Auf Standard zurücksetzen",
+        "resetTitle": "Vorlage zurücksetzen?",
+        "resetMessage": "Die Anpassung des Teams wird gelöscht, es gilt wieder der Standardtext.",
+        "resetDone": "Vorlage zurückgesetzt"
       }
     },
     "system": {
@@ -2575,7 +2683,8 @@
       "meetingWindow": "Zeitraum seit {{date}}",
       "meetingLater": "Bald: den Stand unserer Fälle mit einem Klick fürs Meeting kopieren.",
       "commitments": "Zusagen",
-      "noCommitments": "Keine offenen Zusagen."
+      "noCommitments": "Keine offenen Zusagen.",
+      "quickReturn": "Rückgabe"
     },
     "commitment": {
       "state": {
@@ -2585,10 +2694,19 @@
       },
       "moved": "Termin verschoben",
       "noDate": "ohne Datum",
-      "none": "Noch keine Zusage. Sie wird mit der Info an den Support gesetzt (Phase 2).",
+      "none": "Noch keine Zusage.",
       "noneShort": "noch keine",
       "communicated": "Mitgeteilt am {{date}} · {{name}}",
-      "notCommunicated": "Noch nicht an den Support mitgeteilt."
+      "notCommunicated": "Noch nicht an den Support mitgeteilt.",
+      "version": "Version",
+      "date": "Datum",
+      "set": "Zusage setzen",
+      "change": "Zusage ändern",
+      "clear": "Zusage entfernen",
+      "alreadyCommunicated": "bereits an den Support mitgeteilt",
+      "willMove": "Die Zusage wurde schon mitgeteilt. Nach dem Speichern schlägt das Board die Vorlage „Terminänderung“ vor.",
+      "movedHint": "Termin verschoben – Support informieren?",
+      "inform": "Support informieren"
     },
     "cases": {
       "searchPlaceholder": "Nummer, Betreff, Anforderer …",
@@ -2662,7 +2780,9 @@
       "leftTeamLong": "Nicht mehr bei uns (jetzt: {{now}}). Das Ticket wurde im Support-System weitergegeben – wenn nichts mehr zu tun ist, schließe den Fall ab.",
       "notFound": "Diesen Fall gibt es nicht (mehr).",
       "toBoard": "Zum Board",
-      "loadError": "Der Fall konnte nicht geladen werden."
+      "loadError": "Der Fall konnte nicht geladen werden.",
+      "hotfixReady": "Privater Hotfix bereit",
+      "hotfixReadyDone": "Hotfix als bereit gemeldet – Fall ist „Rückgabe bereit“"
     },
     "checklist": {
       "title": "Checkliste · {{type}}",
@@ -2713,11 +2833,23 @@
       "commitment_set": "Zusage gesetzt",
       "commitment_communicated": "Zusage mitgeteilt",
       "commitment_date_moved": "Zusage-Termin verschoben",
-      "commitment_due": "Zusage fällig",
+      "commitment_due": "Zusage {{version}} morgen fällig",
       "release_published": "Release veröffentlicht",
       "private_hotfix_ready": "Privater Hotfix bereit",
       "meeting_note": "Meeting-Notiz",
-      "sync_failed": "Synchronisation fehlgeschlagen"
+      "sync_failed": "Synchronisation fehlgeschlagen",
+      "mail_sent_detail": "Gesendet als {{from}} an {{to}} ({{channel}})",
+      "mail_status": {
+        "manual_confirmed": "im Support-System gesendet",
+        "logged": "Testbetrieb"
+      },
+      "command_done": "Befehl „{{name}}“ ausgeführt",
+      "command_failed": "Befehl „{{name}}“ abgebrochen",
+      "commitment_set_detail": "Zusage {{version}} · {{date}}",
+      "commitment_cleared": "Zusage entfernt",
+      "commitment_communicated_detail": "Zusage {{version}} an den Support mitgeteilt",
+      "commitment_date_moved_detail": "Zusage {{version}} verschoben: {{from}} → {{to}}",
+      "commitment_overdue": "Zusage {{version}} überfällig"
     },
     "timeline": {
       "title": "Verlauf",
@@ -2813,6 +2945,210 @@
       "us": "Bei uns",
       "acute": "Akut",
       "due": "Zusagen fällig"
+    },
+    "action": {
+      "compose": "{{template}} schreiben"
+    },
+    "templates": {
+      "inquiry_answer": "Antwort auf Erkundigung",
+      "prerequisites_missing": "Rückfrage Voraussetzungen",
+      "bug_registered": "Bug erfasst",
+      "takeover": "Übernahme",
+      "return_fixed": "Rückgabe (behoben)",
+      "return_release_notes": "An Release-Notes-Team",
+      "hotfix_available": "Hotfix verfügbar",
+      "date_changed": "Terminänderung",
+      "dcm_redirect": "Bitte als DCM klassifizieren",
+      "viewer_consent": "Kundengenehmigung anfragen",
+      "duty_change": "Dienstwechsel",
+      "acute_sm_po": "Akut an SM/PO",
+      "ask_colleague": "Kannst du unterstützen?"
+    },
+    "reply": {
+      "title": "Antworten",
+      "titleFor": "Antworten · #{{id}} · {{subject}}",
+      "channelLabel": "Kanal",
+      "channel": {
+        "outlook": "Wie aus Outlook",
+        "system": "Aus dem Supportsystem",
+        "internal": "Intern"
+      },
+      "channelHint": {
+        "outlook": "landet im Ticket, der Supporter wird vom Support-System benachrichtigt",
+        "system": "geführt: Text kopieren, im Support-System senden, hier als gesendet markieren",
+        "internal": "Mail an Teammitglieder, landet nicht im Ticket"
+      },
+      "unavailable": {
+        "no_sdp_mailbox": "nicht verfügbar: Kein SDP-Postfach in den Einstellungen (Mail)",
+        "not_team_owned": "nur für Fälle, die uns zugewiesen sind"
+      },
+      "sentAs": "Gesendet als {{from}} an {{to}}",
+      "ticket": "Ticket #{{id}}",
+      "viaSystem": "über das Support-System (geführt)",
+      "toMembers": "Teammitglieder",
+      "recipients": "Empfänger",
+      "kind": {
+        "technician": "Supporter",
+        "firstTechnician": "Erstaufnahme",
+        "previousTechnician": "Vorheriger Techniker",
+        "releaseNotesTeam": "Release-Notes-Team",
+        "supportTeam": "Support-Team",
+        "requester": "Anforderer / Kunde",
+        "member": "Kollege"
+      },
+      "addColleague": "Kollegen hinzufügen",
+      "addAddress": "Adresse hinzufügen",
+      "addressPlaceholder": "name@firma.ch",
+      "removeAddress": "Adresse entfernen",
+      "externalWarning": "Diese Mail geht an eine externe Adresse. Bitte prüfe Empfänger und Inhalt.",
+      "externalConfirm": "Ich habe Empfänger und Inhalt geprüft und will an {{list}} senden.",
+      "template": "Vorlage",
+      "noTemplate": "Ohne Vorlage",
+      "subject": "Betreff",
+      "subjectAuto": "automatisch mit Ticketnummer",
+      "body": "Text",
+      "bodyHint": "Freitext-Platzhalter (z. B. answer) ersetzt du selbst – offene werden in der Vorschau rot markiert.",
+      "laneAfter": "Danach liegt der Ball bei",
+      "laneUnchanged": "unverändert",
+      "saveCommitment": "Zusage speichern",
+      "toPreview": "Vorschau",
+      "back": "Zurück",
+      "send": "Senden",
+      "markSent": "Als gesendet markieren",
+      "from": "Von",
+      "to": "An",
+      "cc": "Cc",
+      "replyTo": "Antwort an",
+      "notified": "Benachrichtigt",
+      "notifiedBySystem": "{{names}} (durch das Support-System)",
+      "guidedHint": "Dieser Kanal läuft geführt: Text kopieren, im Support-System beim Ticket antworten und danach hier „Als gesendet markieren“.",
+      "copyText": "Text kopieren",
+      "copied": "In die Zwischenablage kopiert",
+      "replyInSdp": "Im Support-System antworten",
+      "placeholdersOpen_one": "{{count}} Platzhalter offen: {{list}}.",
+      "placeholdersOpen_other": "{{count}} Platzhalter offen: {{list}}.",
+      "placeholdersConfirm": "Trotzdem so senden.",
+      "invalidAddress": "Ungültige Adresse: {{list}}",
+      "warning": {
+        "no_from_address": "Kein Absender eingestellt – es wird der Server-Absender (SMTP_FROM) verwendet.",
+        "no_sdp_mailbox": "Kein SDP-Postfach eingestellt."
+      },
+      "blocker": {
+        "no_recipients": "Bitte mindestens einen Empfänger wählen.",
+        "invalid_address": "Bitte ungültige Adressen korrigieren.",
+        "confirm_external": "Externe Empfänger: bitte in der Vorschau bestätigen.",
+        "confirm_placeholders": "Offene Platzhalter: bitte bestätigen oder ersetzen.",
+        "channel_unavailable": "Dieser Kanal ist für den Fall nicht verfügbar."
+      },
+      "sent": "Mail gesendet",
+      "logged": "Mail protokolliert (Testbetrieb ohne SMTP – nichts verschickt)",
+      "markedSent": "Als gesendet vermerkt",
+      "loadError": "Antwort-Optionen konnten nicht geladen werden.",
+      "previewFailed": "Vorschau konnte nicht erstellt werden.",
+      "sendFailed": "Mail konnte nicht gesendet werden.",
+      "notConfigured": "Mailversand ist nicht eingerichtet (SMTP). Bitte an die Administration wenden."
+    },
+    "command": {
+      "name": {
+        "triage": "Übernehmen (triagieren)",
+        "mark_waiting_for_dev": "Bug erfasst",
+        "request_info": "Rückfrage Voraussetzungen",
+        "answer_inquiry": "Erkundigung beantworten",
+        "take_over": "Fall übernehmen",
+        "return_to_first_level": "Rückgabe an Erstaufnahme",
+        "hand_to_release_notes": "An Release-Notes-Team",
+        "notify_hotfix": "Hotfix verfügbar melden",
+        "redirect_dcm": "Als Neuanforderung zurückweisen",
+        "escalate_acute": "Akut eskalieren"
+      },
+      "modeGuided": "Modus: Geführt",
+      "reason": {
+        "write_disabled": "Schreibaktionen im Support-System sind aus. Erledige die Schritte dort und hake sie hier ab.",
+        "not_supported": "Das Support-System kann diese Schritte noch nicht automatisch. Erledige sie dort und hake sie hier ab.",
+        "no_permission": "Du hast kein Recht für Schreibaktionen im Support-System. Erledige die Schritte dort und hake sie hier ab."
+      },
+      "stale": "Das Support-System war nicht erreichbar – angezeigt wird der letzte Stand.",
+      "unmet": {
+        "hasCommitment": "Es fehlt eine Version (Zusage oder „Gefixt ab“).",
+        "hasFirstTechnician": "Die Erstaufnahme ist nicht bekannt.",
+        "hasReleaseNotesTarget": "Das Release-Notes-Team ist nicht eingestellt (Einstellungen → Team-Zuordnung)."
+      },
+      "unmetShort": "unvollständig",
+      "mode": {
+        "manual": "im Support-System",
+        "board": "durch das Board",
+        "local": "im Board"
+      },
+      "step": {
+        "setField": "Feld „Gefixt ab Version“ setzen",
+        "assign": "Zuweisen",
+        "setStatus": "Status setzen",
+        "mail": "Mail an {{to}} · Vorlage „{{template}}“",
+        "lane": "Ball liegt danach bei: {{lane}}",
+        "acute": "Als akut markieren",
+        "local": "Im Board vermerken"
+      },
+      "fixedInVersion": "Gefixt ab Version",
+      "fixedInVersionHint": "Standard: Version der Zusage",
+      "editMail": "Mail ansehen / bearbeiten",
+      "copyValue": "Wert kopieren",
+      "includeOptional": "ausführen",
+      "stepDone": "erledigt",
+      "placeholdersConfirm": "Die Mail enthält offene Platzhalter – trotzdem so senden.",
+      "confirmHint_one": "Noch {{count}} Schritt im Support-System abhaken.",
+      "confirmHint_other": "Noch {{count}} Schritte im Support-System abhaken.",
+      "blocked": {
+        "no_recipients": "Für die Mail gibt es keinen Empfänger (z. B. kein Mitglied mit Rolle Scrum Master/Product Owner).",
+        "channel_unavailable": "Der Mail-Kanal ist nicht verfügbar (Einstellungen → Mail)."
+      },
+      "allDone": "Alle Schritte erledigt",
+      "execute": "Ausführen",
+      "done": "Befehl ausgeführt",
+      "skipped": "übersprungen",
+      "status": {
+        "manual_confirmed": "bestätigt",
+        "sent": "gesendet",
+        "logged": "protokolliert (Testbetrieb)"
+      },
+      "error": {
+        "preconditions": "Voraussetzungen fehlen.",
+        "steps_unconfirmed": "Bitte alle Schritte im Support-System abhaken.",
+        "mail_blocked": "Die Mail kann nicht gesendet werden.",
+        "confirm_placeholders": "Bitte offene Platzhalter bestätigen.",
+        "external_in_command": "Befehle senden nicht an externe Adressen – bitte „Antworten“ verwenden.",
+        "step_failed": "Ein Schritt ist fehlgeschlagen – der Befehl wurde abgebrochen.",
+        "mail_not_configured": "Mailversand ist nicht eingerichtet.",
+        "smtp_error": "Mailserver-Fehler",
+        "failed": "Befehl konnte nicht ausgeführt werden."
+      },
+      "resultLane": "Ball liegt jetzt bei: {{lane}}",
+      "continueWith": "Weiter: {{name}}",
+      "loadError": "Befehl konnte nicht vorbereitet werden."
+    },
+    "findSupport": {
+      "title": "Unterstützung finden",
+      "skills": "Fähigkeiten",
+      "searchSkill": "Fähigkeit suchen …",
+      "noSkills": "Im Kompetenz-Katalog sind noch keine Fähigkeiten erfasst.",
+      "skillMissing": "Fähigkeit nicht gefunden.",
+      "addToCatalog": "Im Katalog ergänzen",
+      "nobody": "Niemand im Team hat diese Fähigkeiten eingetragen.",
+      "alreadySupporting": "unterstützt schon",
+      "onDuty": "im Dienst",
+      "openCases_one": "{{count}} offener Fall",
+      "openCases_other": "{{count}} offene Fälle",
+      "absent": "{{days}} von {{total}} Tagen abwesend",
+      "sendMail": "Kurze Mail „Kannst du unterstützen?“ senden",
+      "note": "Notiz",
+      "notePlaceholder": "Worum geht es? (optional)",
+      "add_one": "Als Unterstützung eintragen",
+      "add_other": "{{count}} als Unterstützung eintragen",
+      "addAndAsk_one": "Eintragen und fragen",
+      "addAndAsk_other": "{{count}} eintragen und fragen",
+      "added": "Unterstützung eingetragen",
+      "mailSent": "Unterstützung eingetragen und angefragt",
+      "failed": "Unterstützung konnte nicht eingetragen werden.",
+      "loadError": "Kompetenzen konnten nicht geladen werden."
     }
   }
 }

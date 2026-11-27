@@ -4,7 +4,7 @@
 // POST /sync ("Refresh"), POST /api/public/support/tick (Windows task scheduler under IIS).
 //
 // Flow per team: lease → team queue (create/update, R1/R8/R9) → conversation metadata of changed
-// tickets (R3) → inquiry scan (R2) → [first run in demo mode: demo seed] → Azure (R5).
+// tickets (R3) → inquiry scan + marker (R2) → [first run in demo mode: demo seed] → Azure (R5).
 // Rules are pure functions (rules.ts); this file only fetches, compares and persists.
 import crypto from 'crypto'
 import { AdapterError, type ExternalConversation, type ExternalRequestDetail, type ExternalRequestSummary, type SupportSystemAdapter } from './adapters/adapter'
@@ -17,9 +17,10 @@ import {
   setSyncState, teamsWithSettings, updateCase, upsertLink,
 } from './repo'
 import {
-  applyAzureState, applyExternalUpdate, applyInboundMail, caseFromInquiry, caseFromQueueItem, classifyConversation,
+  applyAzureState, applyExternalUpdate, applyInboundMail, applyInquirySignal, caseFromInquiry, caseFromQueueItem, classifyConversation, isTeamOwned,
   type NewEvent, type RuleContext, type RuleResult,
 } from './rules'
+import { notificationTick, notificationTickAll } from './notifications'
 import { isConfigured } from './settings'
 import type { SupportCase, SupportTeamSettings } from './types'
 
@@ -205,6 +206,33 @@ async function syncInquiries(teamId: string, adapter: SupportSystemAdapter, ctx:
   setSyncState(teamId, 'inquiry_scan', { cursor: ctx.now, lastRunAt: ctx.now, lastSuccessAt: ctx.now })
 }
 
+// ─── Marker source (R2) ───────────────────────────────────────────────────────
+
+/**
+ * The supporter sets an extra field on the ticket (e.g. pick list "development asked" = team).
+ * Every marked open request becomes an inquiry case once (dedup per ticket in support_signals).
+ */
+async function syncMarker(teamId: string, adapter: SupportSystemAdapter, ctx: RuleContext, stats: Stats) {
+  const m = ctx.cfg.inquiryDetection.marker
+  if (!m.enabled || !m.field || !m.value || !adapter.listByField) return
+  const list = await adapter.listByField({ field: m.field, value: m.value, limit: ctx.cfg.inquiryDetection.conversationScan.maxRequestsPerRun, closedStatuses: ctx.cfg.queue.closedStatuses })
+  for (const r of list) {
+    if (isTeamOwnedRequest(r, ctx)) continue // already a team case via the queue
+    const existing = findCaseByExternal(teamId, adapter.system, r.externalId)
+    if (!recordSignal(teamId, 'marker', `${r.externalId}:${r.updatedAt ?? ''}`, existing?.id ?? null, ctx.now)) continue
+    const res = applyInquirySignal(existing ?? null, r, ctx, { system: adapter.system, source: 'marker', signal: m.field })
+    if (existing) { persist(teamId, existing, res, ctx.now); continue }
+    const c = insertCase(teamId, { ...res.create!, firstTechnicianName: r.technician?.name, firstTechnicianEmail: r.technician?.email }, ctx.now)
+    insertEvents(teamId, c.id, res.events, ctx.now)
+    await seedConversations(teamId, c, adapter, ctx, ctx.now)
+    stats.created++
+    stats.createdIds.push(c.id)
+  }
+  setSyncState(teamId, 'marker', { lastRunAt: ctx.now, lastSuccessAt: ctx.now })
+}
+
+const isTeamOwnedRequest = (r: ExternalRequestSummary, ctx: RuleContext) => isTeamOwned(r, ctx.cfg)
+
 // ─── Azure DevOps (R5) ────────────────────────────────────────────────────────
 
 /** Links a work item to a case (auto-detected or manual) and applies R5 */
@@ -296,11 +324,13 @@ async function runTeamInner(teamId: string, opts: RunOptions): Promise<SyncOutco
     const initial = countCases(teamId, adapter.system) === 0
     await syncQueue(teamId, adapter, ctx, stats, { initial, reconcile: !!opts.reconcile })
     await syncInquiries(teamId, adapter, ctx, stats, initial)
+    await syncMarker(teamId, adapter, ctx, stats)
     if (initial && adapter.kind === 'mock' && stats.created > 0) applyDemoSeed(teamId, cfg, nowDate)
     await syncAzure(teamId, cfg, adapter.system, ctx, initial || !!opts.forceAzure)
     if (initial) finishInitialImport(teamId, adapter.system, stats.createdIds)
 
     setSyncState(teamId, 'all', { lastRunAt: ctx.now, lastSuccessAt: ctx.now, error: undefined, errorSince: undefined, runCount: (all?.runCount ?? 0) + 1 })
+    if (!opts.now) void notificationTick(teamId).catch(() => undefined)
     return { ran: true, ok: true, created: stats.created, updated: stats.updated }
   } catch (err) {
     const message = safeMessage(err)
@@ -373,7 +403,11 @@ let timer: NodeJS.Timeout | null = null
 
 export function startSupportScheduler(): void {
   if (process.env.SUPPORT_SYNC_ENABLED === 'false' || timer) return
-  const tick = () => { runDueTeams('scheduler').catch((err) => console.error('[support] scheduler failed:', (err as Error).name)) }
+  const tick = () => {
+    runDueTeams('scheduler')
+      .then(() => notificationTickAll())
+      .catch((err) => console.error('[support] scheduler failed:', (err as Error).name))
+  }
   timer = setInterval(tick, 60_000)
   timer.unref()
   setTimeout(tick, 5_000).unref()

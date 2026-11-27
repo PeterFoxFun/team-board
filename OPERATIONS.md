@@ -258,6 +258,9 @@ iisreset /noforce
 | `SUPPORT_TICK_SECRET` | (empty) | Support cockpit: shared secret for `POST /api/public/support/tick` (external clock, see below). Without it the route answers 404 |
 | `SUPPORT_SYNC_ENABLED` | `true` | Support cockpit: `false` switches the built-in 60-s sync scheduler off (e.g. on a second instance) |
 | `TZ` | system | Time zone of the server process, e.g. `Europe/Zurich`. The support cockpit uses server-local time for "today", the duty period and the meeting time |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | (empty) | Mail server (mentions, support cockpit replies and notifications). Without `SMTP_HOST` and outside production, mails go to a development transport that only logs recipients and subject in the console (outbox status `logged`); in production without `SMTP_HOST` no mails are sent |
+| `APP_PUBLIC_URL` | `http://localhost:5173` | Absolute URL of the board, used for links in support cockpit mails, e.g. `https://intranet-server/board` |
+| `SUPPORT_MAIL_LOG` | `true` | `false` silences the console line of the development mail transport |
 
 Set via `web.config` `<appSettings>` (IIS) or a `server/.env` file (PM2 / standalone).
 
@@ -278,6 +281,8 @@ Set via `web.config` `<appSettings>` (IIS) or a `server/.env` file (PM2 / standa
 - **Tests:** `cd server && npm test` runs the support cockpit tests (no database, no network).
 - **Synchronisation:** the server syncs every configured team in a 60-second cycle (lease per team, so two processes never sync the same team at once). "Refresh" in the cockpit runs a sync at once (throttled to 30 s). Errors show a banner with the time of the first failure; the last state stays visible.
 - **Read state** (`POST /api/support/cases/:id/read`, `/read-all`) only needs read access – it is personal and changes nothing for others.
+- **Mails from the cockpit:** "Like from Outlook" sends via SMTP to the SDP mailbox (setting *Mail → SDP mailbox*) with the ticket number in the subject; "From the support system" is guided until write access to SDP exists (copy text, send in SDP, mark as sent). Every address outside *Mail → internal domains* (team members excepted) needs an explicit confirmation; the requester is never preselected. Every mail is stored in `support_outbox` (our own text only).
+- **Notifications:** the duty gets bundled "look into Team Board" mails (default 15 minutes), acute cases immediately, nothing during quiet hours (default 19:00–07:00, weekends) – those wait until the next working day. Without duty: deputy, otherwise the fallback addresses. Settings → Notifications has a test mail; the user's account must be linked to a team member with an e-mail address. Notifications need a running process (see below).
 
 #### Keep the server running (IIS)
 

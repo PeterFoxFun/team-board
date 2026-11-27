@@ -165,3 +165,25 @@ export function renderTemplate(tpl: Pick<MailTemplate, 'subject' | 'body'>, vars
 export function remainingPlaceholders(text: string): string[] {
   return [...new Set([...text.matchAll(PLACEHOLDER)].map((m) => m[1]))]
 }
+
+/**
+ * Fictional example case for the live preview in the template editor (settings). Uses the team's
+ * signature, everything else is made up, so the preview never shows real ticket data.
+ */
+export function exampleVars(cfg: { language: 'de' | 'en'; mail: { signature: string; fromName: string } }): Record<string, unknown> {
+  const de = cfg.language !== 'en'
+  return {
+    ticket: { id: '12401', subject: de ? 'Wirkt sich Option X auf die Archivierung aus?' : 'Does option X affect archiving?', url: 'https://servicedesk.example.invalid/12401', requester: 'Peter Kunde', account: 'Muster AG', softwareVersion: '12.2.4' },
+    technician: { name: 'Nina Weber', firstName: 'Nina' },
+    firstTechnician: { name: 'Nina Weber', firstName: 'Nina' },
+    previousTechnician: { name: 'Lukas Brunner', firstName: 'Lukas' },
+    bug: { id: '4711', url: 'https://devops.example.invalid/_workitems/edit/4711', title: 'Export-Timeout', state: 'Active' },
+    commitment: { version: '12.3', date: '15.12.2026', oldDate: '01.12.2026' },
+    me: { name: 'Anna Müller', firstName: 'Anna' },
+    team: { name: 'Team Phoenix', signature: cfg.mail.signature || cfg.mail.fromName || 'Team Phoenix Support' },
+    duty: { name: 'Anna Müller', until: '11.12.2026' },
+    deputy: { name: 'David Fischer' },
+    caseUrl: 'https://board.example.invalid/support/cases/1',
+    publicDashboardUrl: 'https://board.example.invalid/public-dashboard',
+  }
+}

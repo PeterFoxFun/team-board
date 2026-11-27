@@ -259,3 +259,109 @@ export function applyAzureState(
   const change = laneChange(c, target, 'R5', ctx.now)
   return { patch: change.patch, events: [...events, ...change.events] }
 }
+
+// ─── R2: inquiry signal on an already known case ─────────────────────────────
+
+/**
+ * Unknown ticket → new inquiry case (caseFromInquiry). Known ticket: an open case is left alone
+ * (the signal is a duplicate); a closed inquiry is opened again in lane new.
+ */
+export function applyInquirySignal(
+  c: Pick<SupportCase, 'lane' | 'type'> | null,
+  r: ExternalRequestSummary,
+  ctx: RuleContext,
+  opts: { system: string; source: CaseSource; signal?: string },
+): RuleResult {
+  if (!c) return caseFromInquiry(r, ctx, opts)
+  if (c.lane !== 'done' || c.type !== 'inquiry') return { events: [] }
+  const reopened: RuleResult = { patch: { closedAt: undefined }, events: [system('reopened', { fromLane: c.lane, source: opts.source })] }
+  return merge(reopened, laneChange(c, 'new', 'R2', ctx.now))
+}
+
+// ─── Commitments (version as free text + date) ───────────────────────────────
+
+export interface CommitmentInput { version: string; date?: string; communicated?: boolean }
+interface UserActor { actorName: string; userId?: string }
+const user = (a: UserActor, kind: SupportEventKind, data: Record<string, unknown>): NewEvent => ({ kind, actorType: 'user', actorName: a.actorName, userId: a.userId, data })
+
+/**
+ * Sets, changes or clears the commitment. Changing version or date of a commitment that was already
+ * communicated marks it as "date moved": the board then proposes the template date_changed.
+ */
+export function applyCommitmentInput(c: Pick<SupportCase, 'commitment'>, input: CommitmentInput | null, actor: UserActor, now: string): RuleResult {
+  const prev = c.commitment
+  if (!input) return prev ? { patch: { commitment: undefined }, events: [user(actor, 'commitment_set', { version: null })] } : { events: [] }
+  const version = input.version.trim()
+  const date = input.date || undefined
+  const events: NewEvent[] = []
+  const changed = !prev || prev.version !== version || (prev.date ?? '') !== (date ?? '')
+  let communicatedAt = prev?.communicatedAt
+  let communicatedBy = prev?.communicatedBy
+  let dateMoved = prev?.dateMoved ?? false
+
+  if (changed) {
+    events.push(user(actor, 'commitment_set', { version, date: date ?? null }))
+    if (prev?.communicatedAt) {
+      dateMoved = true
+      events.push(user(actor, 'commitment_date_moved', { version, date: date ?? null, oldVersion: prev.version, oldDate: prev.date ?? null }))
+    }
+  }
+  if (input.communicated === true && !communicatedAt) {
+    communicatedAt = now
+    communicatedBy = actor.actorName
+    dateMoved = false
+    events.push(user(actor, 'commitment_communicated', { version, date: date ?? null }))
+  } else if (input.communicated === false && communicatedAt) {
+    communicatedAt = undefined
+    communicatedBy = undefined
+    dateMoved = false
+  }
+  if (!changed && events.length === 0 && communicatedAt === prev?.communicatedAt) return { events: [] }
+  return { patch: { commitment: { version, date, communicatedAt, communicatedBy, dateMoved } }, events }
+}
+
+/** The commitment reached the supporter (mail with a commitment template or a confirmed command step) */
+export function markCommitmentCommunicated(c: Pick<SupportCase, 'commitment'>, actor: UserActor, now: string): RuleResult {
+  const cm = c.commitment
+  if (!cm) return { events: [] }
+  return {
+    patch: { commitment: { ...cm, communicatedAt: now, communicatedBy: actor.actorName, dateMoved: false } },
+    events: [user(actor, 'commitment_communicated', { version: cm.version, date: cm.date ?? null })],
+  }
+}
+
+// ─── R4: mail sent through the board ─────────────────────────────────────────
+
+export interface MailSentInfo {
+  channel: 'outlook' | 'system' | 'internal'
+  templateKey?: string
+  /** Lane chosen in the reply dialog ("Afterwards the ball is with"); null = unchanged */
+  laneAfter: Lane | null
+  communicatesCommitment: boolean
+  /** Display data for the timeline (addresses/names only, never the text) */
+  display: Record<string, unknown>
+}
+
+/** Lane after sending as chosen in the dialog (default from the template) + communicated commitment */
+export function applyMailSent(c: Pick<SupportCase, 'lane' | 'commitment'>, mail: MailSentInfo, actor: UserActor, now: string): RuleResult {
+  const results: RuleResult[] = [{
+    events: [user(actor, 'mail_sent', { channel: mail.channel, templateKey: mail.templateKey ?? null, ...mail.display })],
+  }]
+  if (mail.communicatesCommitment) results.push(markCommitmentCommunicated(c, actor, now))
+  if (mail.laneAfter) {
+    const change = laneChange(c, mail.laneAfter, 'R4', now)
+    results.push({ patch: change.patch, events: change.events.map((e) => ({ ...e, actorType: 'user', actorName: actor.actorName, userId: actor.userId })) })
+  }
+  return merge(...results)
+}
+
+// ─── R10: private hotfix reported as ready ───────────────────────────────────
+
+export function applyPrivateHotfixReady(c: Pick<SupportCase, 'lane' | 'isPrivateHotfix' | 'privateHotfixReadyAt'>, actor: UserActor, now: string): RuleResult {
+  if (!c.isPrivateHotfix || c.privateHotfixReadyAt) return { events: [] }
+  const change = laneChange(c, 'ready_to_return', 'R10', now)
+  return {
+    patch: { privateHotfixReadyAt: now, ...change.patch },
+    events: [user(actor, 'private_hotfix_ready', { by: actor.actorName }), ...change.events.map((e) => ({ ...e, actorType: 'user' as const, actorName: actor.actorName, userId: actor.userId }))],
+  }
+}

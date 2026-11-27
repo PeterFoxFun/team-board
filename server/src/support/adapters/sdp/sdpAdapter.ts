@@ -1,12 +1,15 @@
 // ServiceDesk Plus (on-prem, REST v3) adapter – read part (Phase 0/1).
 // All ⚠ details from 05_INTEGRATIONEN.md are configurable or tolerant and marked with TODO(verify).
 // Writing (setStatus/assign/setField/sendReply) follows in Phase 4; capabilities say "no" until then.
+// Phase 2: diagnose() and listByField() (marker source). The inquiry scan stays off until the diagnosis
+// shows that conversations carry recipients (capabilities.conversationRecipients).
 import {
   AdapterError, type AdapterCapabilities, type ConnectionTestResult, type ExternalConversation,
   type ExternalRequestDetail, type ExternalRequestSummary, type QueueQuery, type SupportSystemAdapter,
 } from '../adapter'
 import { SdpClient, type SdpClientOptions } from './sdpClient'
 import { normalizeConversation, normalizeRequest } from './sdpNormalize'
+import { diagnoseRaw, type RequestDiagnosis } from './sdpDiagnose'
 
 type Raw = Record<string, unknown>
 type Criterion = { field: string; condition: string; value: string; logical_operator?: 'AND' | 'OR' }
@@ -134,6 +137,32 @@ export class SdpAdapter implements SupportSystemAdapter {
     const data = await this.client.get<Raw>(`/requests/${encodeURIComponent(externalId)}/conversations`)
     const list = Array.isArray(data.conversations) ? data.conversations : []
     return list.map((c) => normalizeConversation(c, { metadataOnly: opts.metadataOnly ?? true }))
+  }
+
+  /** Admin diagnosis: which fields exist for a known ticket – values are never returned */
+  async diagnose(displayId: string): Promise<RequestDiagnosis> {
+    let raw: Raw | undefined
+    try {
+      raw = (await this.client.get<Raw>(`/requests/${encodeURIComponent(displayId)}`)).request as Raw | undefined
+    } catch (err) {
+      if (!(err instanceof AdapterError) || err.code !== 'not_found') throw err
+      raw = (await this.listPage([{ field: 'display_id', condition: 'is', value: displayId }], 1)).rows[0]
+    }
+    if (!raw) return diagnoseRaw(null, null)
+    let convs: Raw[] | null = null
+    try {
+      const data = await this.client.get<Raw>(`/requests/${encodeURIComponent(String(raw.id))}/conversations`)
+      convs = Array.isArray(data.conversations) ? (data.conversations as Raw[]) : []
+    } catch { /* conversations endpoint not available → null */ }
+    return diagnoseRaw(raw, convs)
+  }
+
+  /** Marker source: open requests with udf_fields.<field> = value */
+  async listByField(q: { field: string; value: string; limit: number; closedStatuses?: string[] }): Promise<ExternalRequestSummary[]> {
+    // TODO(verify): search criteria on UDF fields ('udf_fields.<key>' vs. '<key>') and pick-list values (08_KLAERUNGEN.md)
+    const { rows } = await this.listPage([{ field: `udf_fields.${q.field}`, condition: 'is', value: q.value }], 1, { row_count: Math.min(q.limit, PAGE_SIZE) })
+    const closed = new Set((q.closedStatuses ?? []).map((s) => s.toLowerCase()))
+    return rows.map((raw) => normalizeRequest(raw)).filter((r) => !r.status || !closed.has(r.status.toLowerCase()))
   }
 
   async testConnection(q: QueueQuery): Promise<ConnectionTestResult> {

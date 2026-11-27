@@ -38,6 +38,60 @@ function buildTransporter() {
   })
 }
 
+// ─── Shared sending (support cockpit) ─────────────────────────────────────────
+
+export type MailTransportMode = 'smtp' | 'json'
+
+/**
+ * SMTP transport from SMTP_*; without SMTP_HOST outside production a jsonTransport (nothing leaves
+ * the machine, the mail is only logged). In production without SMTP_HOST: null (mail disabled).
+ */
+export function getTransporter(): { transporter: nodemailer.Transporter; mode: MailTransportMode } | null {
+  const smtp = buildTransporter()
+  if (smtp) return { transporter: smtp, mode: 'smtp' }
+  if (process.env.NODE_ENV === 'production') return null
+  return { transporter: nodemailer.createTransport({ jsonTransport: true }), mode: 'json' }
+}
+
+export interface SendMailOptions {
+  from?: string
+  replyTo?: string
+  to: string[]
+  cc?: string[]
+  subject: string
+  text: string
+  html?: string
+}
+
+/** 'sent' = handed to SMTP, 'logged' = dev fallback (console only), 'skipped' = no mail configured */
+export type SendMailResult = { status: 'sent' | 'logged' | 'skipped'; messageId?: string }
+
+export function defaultFrom(): string {
+  return process.env.SMTP_FROM ?? process.env.SMTP_USER ?? 'noreply@team-board'
+}
+
+export async function sendMail(opts: SendMailOptions): Promise<SendMailResult> {
+  const t = getTransporter()
+  if (!t) return { status: 'skipped' }
+  const info = await t.transporter.sendMail({
+    from: opts.from || defaultFrom(),
+    replyTo: opts.replyTo || undefined,
+    to: opts.to.join(', '),
+    cc: opts.cc && opts.cc.length > 0 ? opts.cc.join(', ') : undefined,
+    subject: opts.subject,
+    text: opts.text,
+    html: opts.html,
+  })
+  if (t.mode === 'json') {
+    // Dev fallback: show what would have been sent (addresses and subject only, no body)
+    if (process.env.SUPPORT_MAIL_LOG !== 'false') {
+      console.log(`[email] (dev, not sent) to=${opts.to.join(', ')}${opts.cc?.length ? ` cc=${opts.cc.join(', ')}` : ''} subject="${opts.subject}"`)
+    }
+    return { status: 'logged', messageId: info.messageId }
+  }
+  return { status: 'sent', messageId: info.messageId }
+}
+
 // ─── Send mention notifications ───────────────────────────────────────────────
 
 export async function sendMentionNotifications(opts: {

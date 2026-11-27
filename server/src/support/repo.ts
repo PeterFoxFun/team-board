@@ -569,3 +569,148 @@ export function deleteTeamCases(teamId: string, system: string): number {
   dbRun('DELETE FROM support_case_events WHERE teamId = ? AND caseId IS NULL', [teamId])
   return ids.length
 }
+
+// ─── Outbox (mails and command steps, audit) ─────────────────────────────────
+
+export type OutboxKind = 'mail_outlook' | 'mail_system' | 'mail_internal' | 'command_step' | 'notification'
+export type OutboxStatus = 'pending' | 'sent' | 'logged' | 'failed' | 'dry_run' | 'manual_confirmed'
+
+export interface OutboxRow {
+  id: string
+  caseId?: string
+  kind: OutboxKind
+  status: OutboxStatus
+  commandId?: string
+  stepKey?: string
+  /** Without secrets; mails: from/to/cc/subject/body (our own text) */
+  payload: Record<string, unknown>
+  error?: string
+  userId?: string
+  userName?: string
+  createdAt: string
+  executedAt?: string
+}
+
+export function insertOutbox(teamId: string, row: Omit<OutboxRow, 'id' | 'createdAt'>, now: string): OutboxRow {
+  const id = uid()
+  dbRun(
+    `INSERT INTO support_outbox (id, teamId, caseId, kind, status, commandId, stepKey, payload, error, userId, userName, createdAt, executedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, teamId, row.caseId ?? null, row.kind, row.status, row.commandId ?? null, row.stepKey ?? null, JSON.stringify(row.payload ?? {}),
+      row.error ?? null, row.userId ?? null, row.userName ?? null, now, row.executedAt ?? null],
+  )
+  return { ...row, id, createdAt: now }
+}
+
+export function listOutbox(teamId: string, caseId: string): OutboxRow[] {
+  return dbAll<Row>('SELECT * FROM support_outbox WHERE teamId = ? AND caseId = ? ORDER BY createdAt DESC', [teamId, caseId]).map((r) => ({
+    id: String(r.id), caseId: str(r.caseId), kind: r.kind as OutboxKind, status: r.status as OutboxStatus, commandId: str(r.commandId),
+    stepKey: str(r.stepKey), payload: parseJson(r.payload as string, {}), error: str(r.error), userId: str(r.userId),
+    userName: str(r.userName), createdAt: String(r.createdAt), executedAt: str(r.executedAt),
+  }))
+}
+
+// ─── Notification queue (bundling) ───────────────────────────────────────────
+
+export type NotificationPriority = 'normal' | 'acute' | 'summary'
+export type NotificationStatus = 'queued' | 'sent' | 'failed' | 'skipped'
+
+export interface NotificationRow {
+  id: string
+  teamId: string
+  recipientEmail: string
+  recipientName?: string
+  priority: NotificationPriority
+  eventIds: string[]
+  status: NotificationStatus
+  dueAt: string
+  sentAt?: string
+  error?: string
+  createdAt: string
+}
+
+function toNotification(r: Row): NotificationRow {
+  return {
+    id: String(r.id), teamId: String(r.teamId), recipientEmail: String(r.recipientEmail), recipientName: str(r.recipientName),
+    priority: r.priority as NotificationPriority, eventIds: parseJson<string[]>(r.eventIds as string, []), status: r.status as NotificationStatus,
+    dueAt: String(r.dueAt), sentAt: str(r.sentAt), error: str(r.error), createdAt: String(r.createdAt),
+  }
+}
+
+/** Open normal bundle of a recipient (case-insensitive address) */
+export function findOpenBundle(teamId: string, email: string): NotificationRow | undefined {
+  const r = dbGet<Row>(
+    "SELECT * FROM support_notifications WHERE teamId = ? AND lower(recipientEmail) = lower(?) AND status = 'queued' AND priority = 'normal' ORDER BY createdAt LIMIT 1",
+    [teamId, email],
+  )
+  return r ? toNotification(r) : undefined
+}
+
+export function insertNotification(n: Omit<NotificationRow, 'id' | 'status' | 'sentAt' | 'error'>): NotificationRow {
+  const id = uid()
+  dbRun(
+    'INSERT INTO support_notifications (id, teamId, recipientEmail, recipientName, priority, eventIds, status, dueAt, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [id, n.teamId, n.recipientEmail, n.recipientName ?? null, n.priority, JSON.stringify(n.eventIds), 'queued', n.dueAt, n.createdAt],
+  )
+  return { ...n, id, status: 'queued' }
+}
+
+export function appendToBundle(id: string, eventIds: string[]): void {
+  dbRun('UPDATE support_notifications SET eventIds = ? WHERE id = ?', [JSON.stringify(eventIds), id])
+}
+
+export function dueNotifications(teamId: string, nowIso: string): NotificationRow[] {
+  return dbAll<Row>("SELECT * FROM support_notifications WHERE teamId = ? AND status = 'queued' AND dueAt <= ? ORDER BY dueAt", [teamId, nowIso]).map(toNotification)
+}
+
+export function listNotifications(teamId: string): NotificationRow[] {
+  return dbAll<Row>('SELECT * FROM support_notifications WHERE teamId = ? ORDER BY createdAt', [teamId]).map(toNotification)
+}
+
+export function setNotificationStatus(id: string, status: NotificationStatus, at: string, error?: string): void {
+  dbRun('UPDATE support_notifications SET status = ?, sentAt = ?, error = ? WHERE id = ?', [status, at, error ?? null, id])
+}
+
+/** Events of a team after a rowid (cursor of the notification pass) */
+export function eventsAfter(teamId: string, rowid: number, limit = 500): Array<SupportEvent & { rowid: number }> {
+  return dbAll<Row>('SELECT rowid AS _rowid, * FROM support_case_events WHERE teamId = ? AND rowid > ? ORDER BY rowid LIMIT ?', [teamId, rowid, limit])
+    .map((r) => ({ ...toEvent(r), rowid: Number(r._rowid) }))
+}
+
+export function maxEventRowid(teamId: string): number {
+  return Number(dbGet<{ m: number | null }>('SELECT MAX(rowid) AS m FROM support_case_events WHERE teamId = ?', [teamId])?.m ?? 0)
+}
+
+export function eventsByIds(ids: string[]): SupportEvent[] {
+  if (ids.length === 0) return []
+  return dbAll<Row>(`SELECT * FROM support_case_events WHERE id IN (${ids.map(() => '?').join(', ')}) ORDER BY createdAt`, ids).map(toEvent)
+}
+
+/** E-mail of the member linked to a user account (own actions never notify oneself) */
+export function memberEmailForUser(userId: string): string | undefined {
+  return str(dbGet<Row>('SELECT m.email AS email FROM users u JOIN members m ON m.id = u.member_id WHERE u.id = ?', [userId])?.email)
+}
+
+export function memberForUser(userId: string): { id: string; name: string; email: string } | undefined {
+  const r = dbGet<Row>('SELECT m.id AS id, m.name AS name, m.email AS email FROM users u JOIN members m ON m.id = u.member_id WHERE u.id = ?', [userId])
+  return r ? { id: String(r.id), name: String(r.name), email: String(r.email ?? '') } : undefined
+}
+
+export function teamName(teamId: string): string {
+  return String(dbGet<Row>('SELECT name FROM teams WHERE id = ?', [teamId])?.name ?? '')
+}
+
+// ─── Skills (dialog "find support") ──────────────────────────────────────────
+
+export function teamSkills(teamId: string): Array<{ id: string; name: string }> {
+  return dbAll<Row>('SELECT id, name FROM skills WHERE teamId = ? ORDER BY name', [teamId]).map((r) => ({ id: String(r.id), name: String(r.name) }))
+}
+
+export function memberSkillLevels(teamId: string, skillIds: string[]): Array<{ memberId: string; skillId: string; level: number }> {
+  if (skillIds.length === 0) return []
+  return dbAll<Row>(
+    `SELECT ms.memberId AS memberId, ms.skillId AS skillId, ms.level AS level FROM member_skills ms JOIN members m ON m.id = ms.memberId
+     WHERE m.teamId = ? AND ms.skillId IN (${skillIds.map(() => '?').join(', ')})`,
+    [teamId, ...skillIds],
+  ).map((r) => ({ memberId: String(r.memberId), skillId: String(r.skillId), level: Number(r.level ?? 0) }))
+}
