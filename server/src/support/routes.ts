@@ -7,7 +7,7 @@ import { createAdapter } from './adapters/registry'
 import { getSecretKey, SecretKeyError } from './crypto'
 import { loadTeamSettings, maskedSecrets, readSecret, saveTeamSettings, storeSecret } from './repo'
 import {
-  ADMIN_ONLY_PATHS, DEMO_PRESET, changedAdminPaths, deepMerge, isConfigured, mergeSettings, sanitizeSettings, validateBaseUrl,
+  DEMO_PRESET, TEAM_EDITABLE_PATHS, changedAdminPaths, deepMerge, isConfigured, mergeSettings, sanitizeSettings, validateBaseUrl,
 } from './settings'
 import { SECRET_KINDS, type SecretKind, type SupportTeamSettings } from './types'
 import { getTransporter, sendMail } from '../email'
@@ -46,7 +46,8 @@ function settingsResponse(req: Request) {
     secretKeyConfigured: !!getSecretKey(),
     writeAllowedForMe: canWriteSdp(req),
     isAdmin: isAdmin(req),
-    adminOnlyPaths: ADMIN_ONLY_PATHS,
+    /** Deny-by-default: every other settings path is admin-only (empty = only admins change settings) */
+    teamEditablePaths: TEAM_EDITABLE_PATHS,
     presets: { demo: DEMO_PRESET },
     /** smtp = real mails, json = dev fallback (only logged), none = mails switched off (production without SMTP_HOST) */
     mailTransport: getTransporter()?.mode ?? 'none',
@@ -63,7 +64,7 @@ function applyDraft(req: Request, draft: unknown): { ok: true; next: SupportTeam
   const next = mergeSettings(deepMerge(current, sanitized))
   const adminPaths = changedAdminPaths(current, next)
   if (adminPaths.length > 0 && !isAdmin(req)) {
-    return { ok: false, status: 403, body: { error: 'Only admins can change the connection settings', code: 'admin_only', paths: adminPaths } }
+    return { ok: false, status: 403, body: { error: 'Only admins can change the support settings', code: 'admin_only', paths: adminPaths } }
   }
   if (!validateBaseUrl(next.connection.baseUrl)) {
     return { ok: false, status: 422, body: { error: 'Invalid base URL', code: 'invalid_base_url' } }
@@ -189,7 +190,7 @@ router.post('/settings/test-mail', async (req, res) => {
   }
 })
 
-// ─── Templates (team overrides; reset = delete) ──────────────────────────────
+// ─── Templates (team overrides; reset = delete; admin-only like all settings) ───────────
 
 function templatesResponse(teamId: string) {
   const cfg = loadTeamSettings(teamId).config
@@ -212,6 +213,7 @@ router.get('/templates', (req, res) => {
 })
 
 router.put('/templates/:key', (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: 'Only admins can change templates', code: 'admin_only' })
   const rec = loadTeamSettings(req.teamId!)
   const def = resolveTemplate(req.params.key, rec.config.language)
   if (!def) return res.status(404).json({ error: 'Unknown template', code: 'not_found' })
@@ -224,6 +226,7 @@ router.put('/templates/:key', (req, res) => {
 })
 
 router.delete('/templates/:key', (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: 'Only admins can change templates', code: 'admin_only' })
   const rec = loadTeamSettings(req.teamId!)
   const { [req.params.key]: _removed, ...templates } = rec.config.templates
   saveTeamSettings(req.teamId!, { ...rec.config, templates }, userName(req))

@@ -2329,7 +2329,8 @@
     "settings": {
       "title": "Einstellungen · Support-Dienst",
       "noPermission": "Keine Berechtigung",
-      "noPermissionHint": "Die Einstellungen des Support-Cockpits können nur Mitglieder mit Schreibrecht ändern.",
+      "noPermissionHint": "Die Einstellungen des Support-Cockpits sehen nur Mitglieder mit Schreibrecht; ändern können sie nur Admins.",
+      "adminOnlyNote": "Nur Admins können die Einstellungen des Support-Cockpits ändern. Du bearbeitest im Cockpit die Fälle – Absender, Gruppen, Sync, Vorlagen usw. siehst du hier nur lesend.",
       "lastChanged": "Zuletzt geändert von {{name}} am {{date}}",
       "notSavedYet": "Noch nicht gespeichert",
       "discard": "Verwerfen",
@@ -2354,7 +2355,7 @@
         "meeting": "Support-Meeting: für „Meeting heute“ und „seit dem letzten Termin“"
       },
       "errors": {
-        "adminOnly": "Nur Admins können die Verbindung ändern.",
+        "adminOnly": "Nur Admins können die Einstellungen ändern.",
         "invalidBaseUrl": "Die Basis-URL ist ungültig (https://…, ohne Benutzer, Parameter oder #)."
       },
       "connection": {

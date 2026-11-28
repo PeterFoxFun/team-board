@@ -1,6 +1,6 @@
 // Mail templates (UX spec §15.8): list, editor with variable chips, live preview on a fictional example
 // case, reset to default. Templates are saved on their own (not with the page's "Save"), because they
-// live in their own endpoints (PUT/DELETE /support/templates/:key).
+// live in their own endpoints (PUT/DELETE /support/templates/:key, admin-only). Non-admins can browse them read-only.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotateCcw } from 'lucide-react'
@@ -26,7 +26,7 @@ function renderExample(text: string, vars: Record<string, unknown>, freeText: st
   })
 }
 
-export default function TemplatesSection() {
+export default function TemplatesSection({ readOnly = false }: { readOnly?: boolean }) {
   const { t } = useTranslation()
   const [data, setData] = useState<SupportTemplatesResponse | null>(null)
   const [key, setKey] = useState('')
@@ -124,17 +124,17 @@ export default function TemplatesSection() {
 
           {tpl.subject !== null && (
             <Field label={t('support.reply.subject')} htmlFor="st-subject">
-              <input id="st-subject" className="form-input font-mono text-xs" value={subject} maxLength={500} onChange={(e) => setSubject(e.target.value)} />
+              <input id="st-subject" className="form-input font-mono text-xs" value={subject} maxLength={500} readOnly={readOnly} onChange={(e) => setSubject(e.target.value)} />
             </Field>
           )}
           <Field label={t('support.reply.body')} htmlFor="st-body">
-            <textarea id="st-body" ref={textRef} rows={10} className="form-textarea font-mono text-xs" value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} />
+            <textarea id="st-body" ref={textRef} rows={10} className="form-textarea font-mono text-xs" value={body} maxLength={4000} readOnly={readOnly} onChange={(e) => setBody(e.target.value)} />
           </Field>
 
           <div>
             <div className="section-label mb-1.5">{t('support.settings.templates.variables')}</div>
             <div className="flex flex-wrap gap-1">
-              {data.variables.map((v) => <Chip key={v} size="sm" onClick={() => insert(v)} title={t('support.settings.templates.insert')}><span className="font-mono">{v}</span></Chip>)}
+              {data.variables.map((v) => <Chip key={v} size="sm" onClick={() => insert(v)} disabled={readOnly} className="disabled:pointer-events-none" title={readOnly ? undefined : t('support.settings.templates.insert')}><span className="font-mono">{v}</span></Chip>)}
             </div>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t('support.settings.templates.freeTextHint', { list: data.freeTextVariables.join(', ') })}</p>
           </div>
@@ -147,13 +147,13 @@ export default function TemplatesSection() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {!readOnly && <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" loading={busy} disabled={!dirty || !body.trim()} onClick={save}>{t('support.settings.templates.save')}</Button>
             {dirty && <Button size="sm" variant="ghost" onClick={() => select(data, key)}>{t('support.settings.discard')}</Button>}
             <Button size="sm" variant="ghost" icon={<RotateCcw />} className="ml-auto" disabled={!tpl.overridden || busy} onClick={() => setConfirmReset(true)}>
               {t('support.settings.templates.reset')}
             </Button>
-          </div>
+          </div>}
         </div>
       )}
 

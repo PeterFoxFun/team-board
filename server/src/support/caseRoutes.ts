@@ -55,6 +55,8 @@ function adapterError(res: Response, err: unknown) {
 async function lookup(req: Request) {
   const cfg = settings(req)
   const input = typeof req.body?.input === 'string' ? req.body.input.slice(0, 20_000) : ''
+  // A bare number is accepted from the whole input; patterns only search the first MAX_DETECT_INPUT (2 000)
+  // characters (ReDoS bound, SEC-07) – an ID further down in a long pasted mail is not detected.
   const displayId = detectTicketId(input, cfg.mail.idPatterns)
   if (!displayId) return { cfg, displayId: null }
   const existing = findCaseByDisplayId(req.teamId!, systemOf(cfg), displayId)

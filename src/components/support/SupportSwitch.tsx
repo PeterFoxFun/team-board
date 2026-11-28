@@ -19,8 +19,9 @@ export default function SupportSwitch({ checked, onChange, label, hint, disabled
   const wrapper = variant === 'bordered'
     ? 'flex cursor-pointer select-none items-start gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/40'
     : 'inline-flex cursor-pointer select-none items-center gap-2'
+  // has-[:disabled]: also dims the switch when a surrounding <fieldset disabled> disables the input
   return (
-    <label htmlFor={id} className={`${wrapper} ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}>
+    <label htmlFor={id} className={`${wrapper} ${disabled ? 'cursor-not-allowed opacity-60' : ''} has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60`}>
       <span className={`relative inline-flex shrink-0 ${variant === 'bordered' ? 'mt-0.5' : ''}`}>
         <input
           id={id}

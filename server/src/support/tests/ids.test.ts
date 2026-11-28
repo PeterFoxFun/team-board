@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildSubject, detectTicketId, extractTicketIds } from '../ids'
+import { MAX_DETECT_INPUT, buildSubject, detectTicketId, extractTicketIds, isSafeIdPattern } from '../ids'
 import { DEFAULT_SETTINGS } from '../settings'
 
 const { idPatterns, subjectPattern } = DEFAULT_SETTINGS.mail
@@ -30,6 +30,28 @@ describe('ids', () => {
 
   test('invalid configured patterns are skipped instead of throwing', () => {
     assert.deepEqual(extractTicketIds('##12345##', ['(unclosed', '##(\\d+)##']), ['12345'])
+  })
+
+  test('ReDoS guard: default patterns are safe, nested quantifiers are not (SEC-07)', () => {
+    for (const p of idPatterns) assert.equal(isSafeIdPattern(p), true, p)
+    for (const p of ['^(a+)+$', '(a*)*', '((a+))+', '(a|aa)+', '(?:\\d+)*', '(\\d+){2,}', 'x'.repeat(201), '(']) {
+      assert.equal(isSafeIdPattern(p), false, p)
+    }
+    assert.equal(isSafeIdPattern('\\(a+\\)+'), true) // escaped parentheses are no group
+    assert.equal(isSafeIdPattern('([a+]+)'), true) // quantifier characters inside a class are literal
+  })
+
+  test('detectTicketId on 20 000 characters stays fast; an unsafe pattern is skipped at runtime', () => {
+    const long = 'a'.repeat(20_000) + '!'
+    let start = performance.now()
+    assert.equal(detectTicketId(long, idPatterns), null)
+    assert.ok(performance.now() - start < 100, 'default patterns on 20 000 chars')
+    start = performance.now()
+    assert.equal(detectTicketId(`${'a'.repeat(40)}!`, ['^(a+)+$']), null)
+    assert.ok(performance.now() - start < 100, 'unsafe stored pattern is not executed')
+    // the number is still found when it is near the start of a long pasted text
+    assert.equal(detectTicketId(`AW: [Request ID :##12401##] : Frage\n${'x'.repeat(20_000)}`, idPatterns), '12401')
+    assert.equal(detectTicketId(`${'x'.repeat(MAX_DETECT_INPUT)} ##12401##`, idPatterns), null)
   })
 
   test('buildSubject fills the configured pattern', () => {

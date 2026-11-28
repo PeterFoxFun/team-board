@@ -2,8 +2,48 @@
 // Patterns come from the team settings (mail.idPatterns), so
 // a different support system only needs other patterns, not other code.
 
-/** Compiles a configured pattern; invalid patterns are skipped instead of crashing the request */
+export const MAX_ID_PATTERN_LENGTH = 200
+export const MAX_ID_PATTERNS = 10
+/** Pattern search only looks at the start of a pasted text (bounds the regex work per request) */
+export const MAX_DETECT_INPUT = 2000
+
+/**
+ * ReDoS guard (heuristic, SEC-07): rejects invalid patterns, overly long ones and groups that contain a
+ * quantifier or an alternation and are themselves repeated (`(a+)+`, `((a+))*`, `(a|aa)+`, `(\d+){2,}`).
+ * These are the shapes with exponential backtracking. Polynomial cases such as `.*.*.*` are not detected;
+ * they are bounded by MAX_DETECT_INPUT, and only admins can change the patterns.
+ */
+export function isSafeIdPattern(pattern: string): boolean {
+  if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_ID_PATTERN_LENGTH) return false
+  try {
+    new RegExp(pattern, 'gi')
+  } catch {
+    return false
+  }
+  const groups: boolean[] = [] // per open group: contains a quantifier/alternation
+  let inClass = false
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i]
+    if (c === '\\') { i++; continue }
+    if (inClass) { if (c === ']') inClass = false; continue }
+    if (c === '[') { inClass = true; continue }
+    if (c === '(') { groups.push(false); continue }
+    if (c === ')') {
+      const risky = groups.pop() ?? false
+      const next = pattern[i + 1]
+      const repeated = next === '+' || next === '*' || next === '{'
+      if (risky && repeated) return false
+      if ((risky || repeated) && groups.length > 0) groups[groups.length - 1] = true
+      continue
+    }
+    if ((c === '+' || c === '*' || c === '{' || c === '|') && groups.length > 0) groups[groups.length - 1] = true
+  }
+  return true
+}
+
+/** Compiles a configured pattern; invalid or unsafe patterns are skipped instead of crashing the request */
 function compile(pattern: string): RegExp | null {
+  if (!isSafeIdPattern(pattern)) return null
   try {
     return new RegExp(pattern, 'gi')
   } catch {
@@ -40,11 +80,13 @@ export function extractTicketIds(text: string, patterns: string[]): string[] {
 /**
  * Best single ticket ID for the "add case" dialog: a bare number wins,
  * otherwise the earliest match of the configured patterns.
+ * Only the first MAX_DETECT_INPUT characters are searched: a number further down in a long pasted
+ * mail is not found (the subject line with the ID is normally at the top).
  */
 export function detectTicketId(input: string, patterns: string[]): string | null {
   const trimmed = input.trim().replace(/^#/, '')
   if (/^\d{3,}$/.test(trimmed)) return trimmed
-  return extractTicketIds(input, patterns)[0] ?? null
+  return extractTicketIds(input.slice(0, MAX_DETECT_INPUT), patterns)[0] ?? null
 }
 
 /** Fills `{id}` and `{subject}` in the configured subject pattern */

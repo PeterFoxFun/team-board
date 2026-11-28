@@ -8,6 +8,7 @@ import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import Skeleton from '@/components/ui/Skeleton'
+import ReadOnlyBanner from '@/components/ui/ReadOnlyBanner'
 import ConnectionSection from '@/components/support/settings/ConnectionSection'
 import TeamMappingSection from '@/components/support/settings/TeamMappingSection'
 import MailSection from '@/components/support/settings/MailSection'
@@ -93,6 +94,9 @@ export default function SupportSettingsPage() {
     )
   }
 
+  // Deny-by-default on the server (settings.ts TEAM_EDITABLE_PATHS is empty): only admins change settings,
+  // team members with write access see them read-only and work on the cases.
+  const readOnly = !settings.isAdmin
   const subtitle = settings.updatedAt
     ? t('support.settings.lastChanged', { name: settings.updatedBy ?? '–', date: formatDateShort(settings.updatedAt) })
     : t('support.settings.notSavedYet')
@@ -104,13 +108,15 @@ export default function SupportSettingsPage() {
         icon={SettingsIcon}
         title={t('support.settings.title')}
         subtitle={subtitle}
-        actions={
+        actions={readOnly ? undefined : (
           <>
             {dirty && <Button variant="secondary" size="sm" onClick={reset}>{t('support.settings.discard')}</Button>}
             <Button variant="primary" size="sm" loading={saving} disabled={!dirty} onClick={save}>{t('common.save')}</Button>
           </>
-        }
+        )}
       />
+
+      {readOnly && <ReadOnlyBanner className="mb-6" note={t('support.settings.adminOnlyNote')} />}
 
       <div className="grid gap-6 lg:grid-cols-[190px_minmax(0,1fr)]">
         <nav aria-label={t('support.settings.sectionsLabel')} className="hidden lg:block">
@@ -131,40 +137,43 @@ export default function SupportSettingsPage() {
         </nav>
 
         <div className="space-y-6">
-          <div id="support-settings-connection" className="scroll-mt-6">
-            <Card title={t('support.settings.sections.connection')} subtitle={t('support.settings.sectionHints.connection')} icon={<Plug />}>
-              <ConnectionSection draft={draft} update={update} applyPartial={applyPartial} settings={settings}
-                onSecretStored={() => { if (teamId) void loadSettings(teamId) }} />
-            </Card>
-          </div>
-          <div id="support-settings-team" className="scroll-mt-6">
-            <Card title={t('support.settings.sections.team')} subtitle={t('support.settings.sectionHints.team')} icon={<Users />}>
-              <TeamMappingSection draft={draft} update={update} />
-            </Card>
-          </div>
-          <div id="support-settings-inquiry" className="scroll-mt-6">
-            <Card title={t('support.settings.sections.inquiry')} subtitle={t('support.settings.sectionHints.inquiry')} icon={<Search />}>
-              <InquirySection draft={draft} update={update} isAdmin={settings.isAdmin} />
-            </Card>
-          </div>
-          <div id="support-settings-mail" className="scroll-mt-6">
-            <Card title={t('support.settings.sections.mail')} subtitle={t('support.settings.sectionHints.mail')} icon={<Mail />}>
-              <MailSection draft={draft} update={update} />
-            </Card>
-          </div>
-          <div id="support-settings-meeting" className="scroll-mt-6">
-            <Card title={t('support.settings.sections.meeting')} subtitle={t('support.settings.sectionHints.meeting')} icon={<CalendarClock />}>
-              <MeetingSection draft={draft} update={update} />
-            </Card>
-          </div>
-          <div id="support-settings-notifications" className="scroll-mt-6">
-            <Card title={t('support.settings.sections.notifications')} subtitle={t('support.settings.sectionHints.notifications')} icon={<Bell />}>
-              <NotificationsSection draft={draft} update={update} mailTransport={settings.mailTransport} />
-            </Card>
-          </div>
+          {/* A disabled fieldset disables every control of the sections at once (read-only for non-admins) */}
+          <fieldset disabled={readOnly} className="min-w-0 space-y-6">
+            <div id="support-settings-connection" className="scroll-mt-6">
+              <Card title={t('support.settings.sections.connection')} subtitle={t('support.settings.sectionHints.connection')} icon={<Plug />}>
+                <ConnectionSection draft={draft} update={update} applyPartial={applyPartial} settings={settings}
+                  onSecretStored={() => { if (teamId) void loadSettings(teamId) }} />
+              </Card>
+            </div>
+            <div id="support-settings-team" className="scroll-mt-6">
+              <Card title={t('support.settings.sections.team')} subtitle={t('support.settings.sectionHints.team')} icon={<Users />}>
+                <TeamMappingSection draft={draft} update={update} disabled={readOnly} />
+              </Card>
+            </div>
+            <div id="support-settings-inquiry" className="scroll-mt-6">
+              <Card title={t('support.settings.sections.inquiry')} subtitle={t('support.settings.sectionHints.inquiry')} icon={<Search />}>
+                <InquirySection draft={draft} update={update} isAdmin={settings.isAdmin} />
+              </Card>
+            </div>
+            <div id="support-settings-mail" className="scroll-mt-6">
+              <Card title={t('support.settings.sections.mail')} subtitle={t('support.settings.sectionHints.mail')} icon={<Mail />}>
+                <MailSection draft={draft} update={update} disabled={readOnly} />
+              </Card>
+            </div>
+            <div id="support-settings-meeting" className="scroll-mt-6">
+              <Card title={t('support.settings.sections.meeting')} subtitle={t('support.settings.sectionHints.meeting')} icon={<CalendarClock />}>
+                <MeetingSection draft={draft} update={update} />
+              </Card>
+            </div>
+            <div id="support-settings-notifications" className="scroll-mt-6">
+              <Card title={t('support.settings.sections.notifications')} subtitle={t('support.settings.sectionHints.notifications')} icon={<Bell />}>
+                <NotificationsSection draft={draft} update={update} mailTransport={settings.mailTransport} />
+              </Card>
+            </div>
+          </fieldset>
           <div id="support-settings-templates" className="scroll-mt-6">
             <Card title={t('support.settings.sections.templates')} subtitle={t('support.settings.sectionHints.templates')} icon={<FileText />}>
-              <TemplatesSection />
+              <TemplatesSection readOnly={readOnly} />
             </Card>
           </div>
         </div>

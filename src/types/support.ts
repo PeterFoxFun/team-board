@@ -438,7 +438,8 @@ export interface SupportSettingsResponse {
   secretKeyConfigured: boolean
   writeAllowedForMe: boolean
   isAdmin: boolean
-  adminOnlyPaths: string[]
+  /** Deny-by-default: settings paths non-admins may change (currently none) */
+  teamEditablePaths: string[]
   presets: { demo: DeepPartial<SupportTeamSettings> }
   updatedAt: string | null
   updatedBy: string | null

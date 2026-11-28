@@ -2329,7 +2329,8 @@
     "settings": {
       "title": "Settings · Support duty",
       "noPermission": "No permission",
-      "noPermissionHint": "Only members with write access can change the support cockpit settings.",
+      "noPermissionHint": "Only members with write access can view the support cockpit settings; only admins can change them.",
+      "adminOnlyNote": "Only admins can change the support cockpit settings. You work on the cases in the cockpit – sender, groups, sync, templates etc. are shown here read-only.",
       "lastChanged": "Last changed by {{name}} on {{date}}",
       "notSavedYet": "Not saved yet",
       "discard": "Discard",
@@ -2354,7 +2355,7 @@
         "meeting": "Support meeting: for \"meeting today\" and \"since the last meeting\""
       },
       "errors": {
-        "adminOnly": "Only admins can change the connection.",
+        "adminOnly": "Only admins can change the settings.",
         "invalidBaseUrl": "The base URL is invalid (https://…, without user, parameters or #)."
       },
       "connection": {

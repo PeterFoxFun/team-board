@@ -3,6 +3,7 @@
 // Why deep merge: stored configs are only the values a team changed at some point. New options added
 // in later versions get their default automatically, because the stored JSON is merged over DEFAULTS.
 import type { SupportTeamSettings } from './types'
+import { isSafeIdPattern, MAX_ID_PATTERNS } from './ids'
 
 export const DEFAULT_SETTINGS: SupportTeamSettings = {
   enabled: true,
@@ -140,15 +141,37 @@ const ENUMS: Record<string, readonly string[]> = {
 const MAX_STRING = 4000
 const MAX_ARRAY = 200
 
+/**
+ * Value ranges, clamped (not dropped). They bound the load on the support system with the team token
+ * and keep a sync run within its lease (SEC-04/SEC-22).
+ */
+const RANGES: Record<string, readonly [number, number]> = {
+  'sync.intervalMinutes': [1, 1440],
+  'sync.azureIntervalMinutes': [1, Number.MAX_SAFE_INTEGER],
+  'sync.initialLookbackDays': [0, 90],
+  'sync.inquiryLookbackDays': [0, 30],
+  'sync.reconcileEveryRuns': [1, Number.MAX_SAFE_INTEGER],
+  'inquiryDetection.conversationScan.maxRequestsPerRun': [0, 500],
+  'connection.timeoutMs': [1000, 60_000],
+  'connection.maxRequestsPerSecond': [0.1, 10],
+}
+
+/** Only safe, compilable patterns (SEC-07); a list whose patterns are all rejected keeps the previous value */
+function sanitizeIdPatterns(list: string[]): string[] | undefined {
+  const ok = list.filter(isSafeIdPattern).slice(0, MAX_ID_PATTERNS)
+  return ok.length > 0 || list.length === 0 ? ok : undefined
+}
+
 function sanitizeValue(def: unknown, input: unknown, path: string): unknown {
   if (input === undefined || input === null) return undefined
   if (Array.isArray(def)) {
     if (!Array.isArray(input)) return undefined
     const itemDef = def.length > 0 ? def[0] : ''
-    return input
+    const items = input
       .slice(0, MAX_ARRAY)
       .map((item) => (isPlainObject(itemDef) ? sanitizeObject(itemDef, item, `${path}[]`, true) : sanitizeValue(itemDef, item, `${path}[]`)))
       .filter((item) => item !== undefined && item !== '')
+    return path === 'mail.idPatterns' ? sanitizeIdPatterns(items as string[]) : items
   }
   if (isPlainObject(def)) return sanitizeObject(def, input, path, false)
   if (typeof def === 'string') {
@@ -157,7 +180,11 @@ function sanitizeValue(def: unknown, input: unknown, path: string): unknown {
     const allowed = ENUMS[path]
     return allowed && !allowed.includes(value) ? undefined : value
   }
-  if (typeof def === 'number') return typeof input === 'number' && Number.isFinite(input) ? input : undefined
+  if (typeof def === 'number') {
+    if (typeof input !== 'number' || !Number.isFinite(input)) return undefined
+    const range = RANGES[path]
+    return range ? Math.min(range[1], Math.max(range[0], input)) : input
+  }
   if (typeof def === 'boolean') return typeof input === 'boolean' ? input : undefined
   return undefined
 }
@@ -195,17 +222,39 @@ export function sanitizeSettings(input: unknown): DeepPartial<SupportTeamSetting
 }
 
 /**
- * Settings paths only admins may change. The connection decides where the SDP token is sent;
- * if anyone with write access could change the base URL, the token could be redirected to a foreign host.
+ * Deny-by-default (SEC-04): every settings path is admin-only except the ones listed here
+ * (a listed path covers its sub-paths). Decision 28.11.2026: only admins configure the cockpit
+ * (sender, domains, queue, sync, connection, Azure defaults …, and the templates via their endpoints);
+ * team members with `support: write` work on the cases. Kept as a list so single paths can be
+ * opened later without touching the diff logic.
  */
-export const ADMIN_ONLY_PATHS = ['connection', 'azure.useRankingConfig', 'azure.baseUrl', 'azure.mock', 'azure.organization', 'azure.project', 'inquiryDetection.mailbox']
+export const TEAM_EDITABLE_PATHS: readonly string[] = []
+
+const isTeamEditable = (path: string) => TEAM_EDITABLE_PATHS.some((p) => path === p || path.startsWith(`${p}.`))
+
+/** All leaf paths of an object; arrays and primitives are leaves (compared as a whole) */
+function leafPaths(obj: unknown, prefix = '', out = new Set<string>()): Set<string> {
+  if (!isPlainObject(obj)) {
+    if (prefix) out.add(prefix)
+    return out
+  }
+  for (const [k, v] of Object.entries(obj)) leafPaths(v, prefix ? `${prefix}.${k}` : k, out)
+  return out
+}
 
 const getPath = (obj: unknown, path: string): unknown =>
   path.split('.').reduce<unknown>((o, k) => (isPlainObject(o) ? o[k] : undefined), obj)
 
-/** Admin-only paths whose value differs between the current and the new settings */
+/**
+ * Every changed leaf path outside TEAM_EDITABLE_PATHS. `templates` is skipped: it is managed by its own
+ * (admin-only) endpoints and never taken from a settings draft.
+ */
 export function changedAdminPaths(current: SupportTeamSettings, next: SupportTeamSettings): string[] {
-  return ADMIN_ONLY_PATHS.filter((p) => JSON.stringify(getPath(current, p)) !== JSON.stringify(getPath(next, p)))
+  const paths = leafPaths(next, '', leafPaths(current))
+  return [...paths]
+    .filter((p) => p !== 'templates' && !p.startsWith('templates.') && !isTeamEditable(p))
+    .filter((p) => JSON.stringify(getPath(current, p)) !== JSON.stringify(getPath(next, p)))
+    .sort()
 }
 
 /**
