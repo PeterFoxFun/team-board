@@ -616,6 +616,68 @@ export function deleteTeamCases(teamId: string, system: string): number {
   return ids.length
 }
 
+// ─── Retention of done cases (SEC-15, see retention.ts) ──────────────────────
+
+const EXPIRED_DONE = "lane = 'done' AND COALESCE(closedAt, laneChangedAt) < ?"
+
+/**
+ * Done cases of a team whose end (closedAt, else laneChangedAt) lies before the cutoff.
+ * A case that holds the newest row of support_case_events waits for the next run: deleting the row
+ * with the highest rowid lets SQLite hand that rowid out again, and the notification cursor (rowid,
+ * notifications.ts) would then skip the next event.
+ */
+export function expiredDoneCaseIds(teamId: string, cutoffIso: string): string[] {
+  return dbAll<{ id: string }>(
+    `SELECT id FROM support_cases WHERE teamId = ? AND ${EXPIRED_DONE}
+     AND NOT EXISTS (SELECT 1 FROM support_case_events e WHERE e.teamId = support_cases.teamId AND e.caseId = support_cases.id
+       AND e.rowid = (SELECT MAX(rowid) FROM support_case_events))
+     ORDER BY id`,
+    [teamId, cutoffIso],
+  ).map((r) => r.id)
+}
+
+/**
+ * Deletes one expired done case with everything that belongs to it, in one transaction. Every statement
+ * names the team and the case (tables without teamId check it via the case row, which goes last).
+ * Notification bundles have no caseId: the case's event ids are removed from them, emptied bundles go.
+ * false = the case no longer qualifies (reopened or not found) – nothing is deleted.
+ */
+export function deleteExpiredCase(teamId: string, caseId: string, cutoffIso: string): boolean {
+  dbRun('BEGIN')
+  try {
+    if (!dbGet(`SELECT 1 FROM support_cases WHERE teamId = ? AND id = ? AND ${EXPIRED_DONE}`, [teamId, caseId, cutoffIso])) {
+      dbRun('ROLLBACK')
+      return false
+    }
+    const eventIds = new Set(
+      dbAll<{ id: string }>('SELECT id FROM support_case_events WHERE teamId = ? AND caseId = ?', [teamId, caseId]).map((r) => r.id),
+    )
+    if (eventIds.size > 0) {
+      const bundles = dbAll<{ id: string; eventIds: string }>("SELECT id, eventIds FROM support_notifications WHERE teamId = ? AND eventIds <> '[]'", [teamId])
+      for (const b of bundles) {
+        const ids = parseJson<string[]>(b.eventIds, [])
+        const rest = ids.filter((id) => !eventIds.has(id))
+        if (rest.length === ids.length) continue
+        if (rest.length === 0) dbRun('DELETE FROM support_notifications WHERE teamId = ? AND id = ?', [teamId, b.id])
+        else dbRun('UPDATE support_notifications SET eventIds = ? WHERE teamId = ? AND id = ?', [JSON.stringify(rest), teamId, b.id])
+      }
+    }
+    const ofCase = 'caseId = ? AND EXISTS (SELECT 1 FROM support_cases WHERE id = ? AND teamId = ?)'
+    dbRun('DELETE FROM support_case_events WHERE teamId = ? AND caseId = ?', [teamId, caseId])
+    dbRun('DELETE FROM support_case_notes WHERE teamId = ? AND caseId = ?', [teamId, caseId])
+    dbRun(`DELETE FROM support_case_links WHERE ${ofCase}`, [caseId, caseId, teamId])
+    dbRun(`DELETE FROM support_case_reads WHERE ${ofCase}`, [caseId, caseId, teamId])
+    dbRun('DELETE FROM support_outbox WHERE teamId = ? AND caseId = ?', [teamId, caseId])
+    dbRun('DELETE FROM support_signals WHERE teamId = ? AND caseId = ?', [teamId, caseId])
+    dbRun(`DELETE FROM support_cases WHERE teamId = ? AND id = ? AND ${EXPIRED_DONE}`, [teamId, caseId, cutoffIso])
+    dbRun('COMMIT')
+    return true
+  } catch (err) {
+    dbRun('ROLLBACK')
+    throw err
+  }
+}
+
 // ─── Outbox (mails and command steps, audit) ─────────────────────────────────
 
 export type OutboxKind = 'mail_outlook' | 'mail_system' | 'mail_internal' | 'command_step' | 'notification'

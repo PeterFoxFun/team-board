@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plug, Users, Mail, Lock, Settings as SettingsIcon, Search, Bell, FileText, CalendarClock } from 'lucide-react'
+import { Plug, Users, Mail, Lock, Settings as SettingsIcon, Search, Bell, FileText, CalendarClock, Archive } from 'lucide-react'
 import Page from '@/components/ui/Page'
 import PageHeader from '@/components/ui/PageHeader'
 import Card from '@/components/ui/Card'
@@ -16,6 +16,7 @@ import InquirySection from '@/components/support/settings/InquirySection'
 import NotificationsSection from '@/components/support/settings/NotificationsSection'
 import MeetingSection from '@/components/support/settings/MeetingSection'
 import TemplatesSection from '@/components/support/settings/TemplatesSection'
+import RetentionSection from '@/components/support/settings/RetentionSection'
 import { useSettingsDraft } from '@/components/support/settings/draft'
 import { useSupportStore } from '@/store/support'
 import { useAuthStore } from '@/store/auth'
@@ -25,7 +26,7 @@ import { toast } from '@/store/toast'
 import { ApiError } from '@/api/client'
 import { formatDateShort } from '@/utils/date'
 
-// Sections of phases 0–3 (checklists and retention follow with their phases)
+// Sections of phases 0–4 plus retention (SEC-15); checklists follow with their phase
 const SECTIONS = [
   { id: 'connection', icon: Plug },
   { id: 'team', icon: Users },
@@ -33,6 +34,7 @@ const SECTIONS = [
   { id: 'mail', icon: Mail },
   { id: 'meeting', icon: CalendarClock },
   { id: 'notifications', icon: Bell },
+  { id: 'retention', icon: Archive },
   { id: 'templates', icon: FileText },
 ] as const
 
@@ -169,6 +171,11 @@ export default function SupportSettingsPage() {
             <div id="support-settings-notifications" className="scroll-mt-6">
               <Card title={t('support.settings.sections.notifications')} subtitle={t('support.settings.sectionHints.notifications')} icon={<Bell />}>
                 <NotificationsSection draft={draft} update={update} mailTransport={settings.mailTransport} />
+              </Card>
+            </div>
+            <div id="support-settings-retention" className="scroll-mt-6">
+              <Card title={t('support.settings.sections.retention')} subtitle={t('support.settings.sectionHints.retention')} icon={<Archive />}>
+                <RetentionSection draft={draft} update={update} lastRun={settings.retentionRun} />
               </Card>
             </div>
           </fieldset>

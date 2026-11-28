@@ -447,6 +447,8 @@ export interface SupportSettingsResponse {
   mailTransport: 'smtp' | 'json' | 'none'
   /** Secrets removed by this save because their address changed – enter them again */
   secretsCleared?: Array<'sdpToken' | 'azurePat'>
+  /** Last daily retention run: when, and how many done cases it deleted; null = never ran */
+  retentionRun?: { lastRunAt: string; day: string; deleted: number } | null
 }
 
 // ─── Phase 2: mails, commands, templates, diagnosis, find support ───────────

@@ -14,6 +14,7 @@ import { SECRET_KINDS, type SecretKind, type SupportTeamSettings } from './types
 import { getTransporter, sendMail } from '../email'
 import { appLinkBase, textToHtml } from './mail'
 import { memberForUser } from './repo'
+import { lastRetentionRun } from './retention'
 import { defaultTemplates, exampleVars, FREE_TEXT_VARS, resolveTemplate, TEMPLATE_VARIABLES } from './templates'
 import caseRoutes from './caseRoutes'
 import cockpitRoutes from './cockpitRoutes'
@@ -76,6 +77,8 @@ function settingsResponse(req: Request, secretsCleared: TargetedSecret[] = []) {
     updatedBy: record.updatedBy ?? null,
     /** Secrets removed by this save because their address changed (SEC-08) – the UI asks to re-enter them */
     secretsCleared,
+    /** Last daily retention run (SEC-15): when, and how many done cases it deleted; null = never ran */
+    retentionRun: lastRetentionRun(teamId),
   }
 }
 

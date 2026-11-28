@@ -154,6 +154,8 @@ const RANGES: Record<string, readonly [number, number]> = {
   'inquiryDetection.conversationScan.maxRequestsPerRun': [0, 500],
   'connection.timeoutMs': [1000, 60_000],
   'connection.maxRequestsPerSecond': [0.1, 10],
+  // SEC-15: at least 30 days (time to look things up), at most 10 years
+  'retention.doneCaseDays': [30, 3650],
 }
 
 /** Only safe, compilable patterns (SEC-07); a list whose patterns are all rejected keeps the previous value */

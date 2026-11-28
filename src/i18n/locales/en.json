@@ -2343,7 +2343,8 @@
         "inquiry": "Inquiries",
         "notifications": "Notifications",
         "templates": "Templates",
-        "meeting": "Meeting"
+        "meeting": "Meeting",
+        "retention": "Retention"
       },
       "sectionHints": {
         "connection": "Support system, access and connection test",
@@ -2352,7 +2353,8 @@
         "inquiry": "How the board detects inquiries of other supporters",
         "notifications": "“Look into Team Board” mails to the duty",
         "templates": "The team's mail templates with variables",
-        "meeting": "Support meeting: for \"meeting today\" and \"since the last meeting\""
+        "meeting": "Support meeting: for \"meeting today\" and \"since the last meeting\"",
+        "retention": "How long done cases stay in the board"
       },
       "errors": {
         "adminOnly": "Only admins can change the settings.",
@@ -2576,6 +2578,15 @@
         "graceHours": "Counts as running (h)",
         "graceHint": "For this long after its start the meeting still counts as the current one.",
         "noDays": "Without a weekday there is no meeting hint and no \"new/changed\" mark."
+      },
+      "retention": {
+        "days": "Delete done cases after (days)",
+        "daysHint": "30 to 3650 days, counted from when the case was closed (otherwise from its last column change).",
+        "explain": "Once a day the board deletes older done cases – with history, notes, links, own mails and notifications. The tickets in the support system stay unchanged.",
+        "backupNote": "Database backups (kept for 30 days) still contain deleted cases for up to 30 more days.",
+        "lastRun_one": "Last retention run: {{date}} · {{count}} case deleted",
+        "lastRun_other": "Last retention run: {{date}} · {{count}} cases deleted",
+        "neverRun": "No retention run yet – it runs automatically once a day."
       }
     },
     "system": {

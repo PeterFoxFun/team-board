@@ -2,6 +2,7 @@
 //
 // Triggers (all end in runTeam): in-process scheduler (60 s), syncIfStale() from overview/summary,
 // POST /sync ("Refresh"), POST /api/public/support/tick (Windows task scheduler under IIS).
+// Scheduler and tick also run the daily retention of done cases afterwards (retention.ts, SEC-15).
 //
 // Flow per team: lease → team queue (create/update, R1/R8/R9) → conversation metadata of changed
 // tickets (R3) → inquiry scan + marker (R2) → [first run in demo mode: demo seed] → Azure (R5).
@@ -26,6 +27,7 @@ import {
   type NewEvent, type RuleContext, type RuleResult,
 } from './rules'
 import { notificationTick, notificationTickAll } from './notifications'
+import { runRetentionAll } from './retention'
 import { isConfigured } from './settings'
 import type { SupportCase, SupportTeamSettings } from './types'
 
@@ -436,6 +438,7 @@ export function startSupportScheduler(): void {
   if (process.env.SUPPORT_SYNC_ENABLED === 'false' || timer) return
   const tick = () => {
     runDueTeams('scheduler')
+      .then(() => { runRetentionAll() })
       .then(() => notificationTickAll())
       .catch((err) => console.error('[support] scheduler failed:', (err as Error).name))
   }

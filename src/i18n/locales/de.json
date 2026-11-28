@@ -2343,7 +2343,8 @@
         "inquiry": "Erkundigungen",
         "notifications": "Benachrichtigungen",
         "templates": "Vorlagen",
-        "meeting": "Meeting"
+        "meeting": "Meeting",
+        "retention": "Aufbewahrung"
       },
       "sectionHints": {
         "connection": "Support-System, Zugang und Verbindungstest",
@@ -2352,7 +2353,8 @@
         "inquiry": "Wie das Board Erkundigungen anderer Supporter erkennt",
         "notifications": "„Schau ins Team Board“-Mails an den Dienst",
         "templates": "Mail-Vorlagen des Teams mit Variablen",
-        "meeting": "Support-Meeting: für „Meeting heute“ und „seit dem letzten Termin“"
+        "meeting": "Support-Meeting: für „Meeting heute“ und „seit dem letzten Termin“",
+        "retention": "Wie lange erledigte Fälle im Board bleiben"
       },
       "errors": {
         "adminOnly": "Nur Admins können die Einstellungen ändern.",
@@ -2576,6 +2578,15 @@
         "graceHours": "Gilt als laufend (Std.)",
         "graceHint": "So lange nach Beginn zählt der Termin noch als aktuelles Meeting.",
         "noDays": "Ohne Wochentag gibt es keinen Meeting-Hinweis und keine Markierung „neu/geändert“."
+      },
+      "retention": {
+        "days": "Erledigte Fälle löschen nach (Tagen)",
+        "daysHint": "30 bis 3650 Tage, gezählt ab Abschluss des Falls (sonst ab dem letzten Wechsel der Spalte).",
+        "explain": "Einmal täglich löscht das Board erledigte Fälle, die älter sind – mit Verlauf, Notizen, Verknüpfungen, eigenen Mails und Benachrichtigungen. Die Tickets im Support-System bleiben unverändert.",
+        "backupNote": "Datenbank-Backups (30 Tage aufbewahrt) enthalten gelöschte Fälle noch bis zu 30 Tage länger.",
+        "lastRun_one": "Letzter Lösch-Lauf: {{date}} · {{count}} Fall gelöscht",
+        "lastRun_other": "Letzter Lösch-Lauf: {{date}} · {{count}} Fälle gelöscht",
+        "neverRun": "Noch kein Lösch-Lauf – er läuft einmal täglich automatisch."
       }
     },
     "system": {
