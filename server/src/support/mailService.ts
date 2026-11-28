@@ -181,7 +181,7 @@ export async function sendCaseMail(teamId: string, c: SupportCase, cfg: SupportT
     const r = recordSentMail(teamId, c, m, 'manual_confirmed', user, now, { laneAfter, commitmentResult })
     return { ok: true, status: 'manual_confirmed', ...r }
   }
-  const d = await deliver(m)
+  const d = await deliver(m, cfg)
   if (d.status === 'failed') {
     const out = insertOutbox(teamId, {
       caseId: c.id, kind: OUTBOX_KIND[m.channel], status: 'failed', error: d.error,

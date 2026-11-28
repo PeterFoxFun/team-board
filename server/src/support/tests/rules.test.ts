@@ -10,8 +10,8 @@ import type { SupportCase } from '../types'
 
 const cfg = deepMerge(DEFAULT_SETTINGS, DEMO_PRESET)
 const ctx: RuleContext = { cfg, now: '2026-11-27T08:00:00.000Z' }
-const TEAM = { name: 'Team Phoenix', email: 'team-phoenix@firma.ch' }
-const NINA = { name: 'Nina Weber', email: 'nina.weber@firma.ch' }
+const TEAM = { name: 'Team Phoenix', email: 'team-phoenix@firma.example' }
+const NINA = { name: 'Nina Weber', email: 'nina.weber@firma.example' }
 
 const req = (over: Partial<ExternalRequestSummary> = {}): ExternalRequestSummary => ({
   externalId: '1', displayId: '1', subject: 'Test', status: 'Open', priority: 'Normal', groupName: 'Entwicklung Team Phoenix',
@@ -89,10 +89,10 @@ describe('R3 – inbound mail', () => {
   })
 
   test('our own mails and notifications are no answers', () => {
-    assert.equal(classifyConversation({ direction: 'in', from: { name: 'Team', email: 'team-phoenix@firma.ch' } }, cfg), 'own')
-    assert.equal(classifyConversation({ direction: 'system', from: { name: 'SD', email: 'support@firma.ch' } }, cfg), 'system')
+    assert.equal(classifyConversation({ direction: 'in', from: { name: 'Team', email: 'team-phoenix@firma.example' } }, cfg), 'own')
+    assert.equal(classifyConversation({ direction: 'system', from: { name: 'SD', email: 'support@firma.example' } }, cfg), 'system')
     assert.equal(classifyConversation({ direction: 'in', from: NINA }, cfg), 'support')
-    assert.equal(classifyConversation({ direction: 'in', from: { name: 'K', email: 'k@kunde.ch' } }, cfg), 'customer')
+    assert.equal(classifyConversation({ direction: 'in', from: { name: 'K', email: 'k@kunde.example' } }, cfg), 'customer')
   })
 })
 

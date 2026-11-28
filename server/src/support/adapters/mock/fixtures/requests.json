@@ -26,12 +26,12 @@
       "technician": {
         "id": "9001",
         "name": "Team Phoenix",
-        "email_id": "team-phoenix@firma.ch"
+        "email_id": "team-phoenix@firma.example"
       },
       "requester": {
         "id": "r-12388",
         "name": "Peter Kunde",
-        "email_id": "peter.kunde@muster-ag.ch",
+        "email_id": "peter.kunde@muster-ag.example",
         "department": {
           "name": "Muster AG"
         }
@@ -39,7 +39,7 @@
       "created_by": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "created_time": {
         "display_value": "Nov 27, 2026 05:30 AM",
@@ -74,12 +74,12 @@
       "technician": {
         "id": "9001",
         "name": "Team Phoenix",
-        "email_id": "team-phoenix@firma.ch"
+        "email_id": "team-phoenix@firma.example"
       },
       "requester": {
         "id": "r-12345",
         "name": "Laura Meier",
-        "email_id": "laura.meier@stadtwerke-beispiel.ch",
+        "email_id": "laura.meier@stadtwerke-beispiel.example",
         "department": {
           "name": "Stadtwerke Beispiel"
         }
@@ -87,7 +87,7 @@
       "created_by": {
         "id": "2002",
         "name": "Lukas Brunner",
-        "email_id": "lukas.brunner@firma.ch"
+        "email_id": "lukas.brunner@firma.example"
       },
       "created_time": {
         "display_value": "Nov 18, 2026 08:00 AM",
@@ -121,12 +121,12 @@
       "technician": {
         "id": "9001",
         "name": "Team Phoenix",
-        "email_id": "team-phoenix@firma.ch"
+        "email_id": "team-phoenix@firma.example"
       },
       "requester": {
         "id": "r-12177",
         "name": "Marco Rossi",
-        "email_id": "m.rossi@rossi-treuhand.ch",
+        "email_id": "m.rossi@rossi-treuhand.example",
         "department": {
           "name": "Rossi Treuhand"
         }
@@ -134,7 +134,7 @@
       "created_by": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "created_time": {
         "display_value": "Nov 11, 2026 08:00 AM",
@@ -168,12 +168,12 @@
       "technician": {
         "id": "9001",
         "name": "Team Phoenix",
-        "email_id": "team-phoenix@firma.ch"
+        "email_id": "team-phoenix@firma.example"
       },
       "requester": {
         "id": "r-12290",
         "name": "Claudia Frei",
-        "email_id": "c.frei@gemeinde-beispiel.ch",
+        "email_id": "c.frei@gemeinde-beispiel.example",
         "department": {
           "name": "Gemeinde Beispiel"
         }
@@ -181,7 +181,7 @@
       "created_by": {
         "id": "2003",
         "name": "Sara Keller",
-        "email_id": "sara.keller@firma.ch"
+        "email_id": "sara.keller@firma.example"
       },
       "created_time": {
         "display_value": "Oct 28, 2026 08:00 AM",
@@ -215,12 +215,12 @@
       "technician": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "requester": {
         "id": "r-12401",
         "name": "Thomas Huber",
-        "email_id": "t.huber@huber-partner.ch",
+        "email_id": "t.huber@huber-partner.example",
         "department": {
           "name": "Huber & Partner"
         }
@@ -228,7 +228,7 @@
       "created_by": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "created_time": {
         "display_value": "Nov 26, 2026 12:00 PM",
@@ -262,12 +262,12 @@
       "technician": {
         "id": "9001",
         "name": "Team Phoenix",
-        "email_id": "team-phoenix@firma.ch"
+        "email_id": "team-phoenix@firma.example"
       },
       "requester": {
         "id": "r-12410",
         "name": "Sandra Graf",
-        "email_id": "s.graf@graf-immobilien.ch",
+        "email_id": "s.graf@graf-immobilien.example",
         "department": {
           "name": "Graf Immobilien"
         }
@@ -275,7 +275,7 @@
       "created_by": {
         "id": "2002",
         "name": "Lukas Brunner",
-        "email_id": "lukas.brunner@firma.ch"
+        "email_id": "lukas.brunner@firma.example"
       },
       "created_time": {
         "display_value": "Nov 22, 2026 08:00 AM",
@@ -309,12 +309,12 @@
       "technician": {
         "id": "9001",
         "name": "Team Phoenix",
-        "email_id": "team-phoenix@firma.ch"
+        "email_id": "team-phoenix@firma.example"
       },
       "requester": {
         "id": "r-12355",
         "name": "Beat Kälin",
-        "email_id": "beat.kaelin@kaelin-bau.ch",
+        "email_id": "beat.kaelin@kaelin-bau.example",
         "department": {
           "name": "Kälin Bau AG"
         }
@@ -322,7 +322,7 @@
       "created_by": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "created_time": {
         "display_value": "Nov 26, 2026 05:00 AM",
@@ -356,12 +356,12 @@
       "technician": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "requester": {
         "id": "r-12102",
         "name": "Eva Steiner",
-        "email_id": "eva.steiner@steiner-ag.ch",
+        "email_id": "eva.steiner@steiner-ag.example",
         "department": {
           "name": "Steiner AG"
         }
@@ -369,7 +369,7 @@
       "created_by": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "created_time": {
         "display_value": "Nov 06, 2026 08:00 AM",
@@ -403,12 +403,12 @@
       "technician": {
         "id": "2002",
         "name": "Lukas Brunner",
-        "email_id": "lukas.brunner@firma.ch"
+        "email_id": "lukas.brunner@firma.example"
       },
       "requester": {
         "id": "r-12415",
         "name": "Martin Wyss",
-        "email_id": "m.wyss@wyss-logistik.ch",
+        "email_id": "m.wyss@wyss-logistik.example",
         "department": {
           "name": "Wyss Logistik"
         }
@@ -416,7 +416,7 @@
       "created_by": {
         "id": "2002",
         "name": "Lukas Brunner",
-        "email_id": "lukas.brunner@firma.ch"
+        "email_id": "lukas.brunner@firma.example"
       },
       "created_time": {
         "display_value": "Nov 26, 2026 01:00 PM",
@@ -450,12 +450,12 @@
       "technician": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "requester": {
         "id": "r-12416",
         "name": "Julia Brand",
-        "email_id": "j.brand@brand-design.ch",
+        "email_id": "j.brand@brand-design.example",
         "department": {
           "name": "Brand Design"
         }
@@ -463,7 +463,7 @@
       "created_by": {
         "id": "2001",
         "name": "Nina Weber",
-        "email_id": "nina.weber@firma.ch"
+        "email_id": "nina.weber@firma.example"
       },
       "created_time": {
         "display_value": "Nov 27, 2026 03:00 AM",
@@ -499,12 +499,12 @@
       "technician": {
         "id": "9001",
         "name": "Team Phoenix",
-        "email_id": "team-phoenix@firma.ch"
+        "email_id": "team-phoenix@firma.example"
       },
       "requester": {
         "id": "r-12420",
         "name": "Reto Bachmann",
-        "email_id": "r.bachmann@bachmann-recht.ch",
+        "email_id": "r.bachmann@bachmann-recht.example",
         "department": {
           "name": "Bachmann Recht"
         }
@@ -512,7 +512,7 @@
       "created_by": {
         "id": "2002",
         "name": "Lukas Brunner",
-        "email_id": "lukas.brunner@firma.ch"
+        "email_id": "lukas.brunner@firma.example"
       },
       "created_time": {
         "display_value": "Nov 27, 2026 08:00 AM",

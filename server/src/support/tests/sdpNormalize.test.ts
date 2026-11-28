@@ -16,13 +16,13 @@ describe('sdpNormalize – requests (fixtures)', () => {
     assert.equal(r.status, 'Open')
     assert.equal(r.priority, 'Hoch')
     assert.equal(r.groupName, 'Entwicklung Team Phoenix')
-    assert.deepEqual(r.technician, { name: 'Team Phoenix', email: 'team-phoenix@firma.ch' })
-    assert.deepEqual(r.requester, { name: 'Peter Kunde', email: 'peter.kunde@muster-ag.ch', org: 'Muster AG' })
+    assert.deepEqual(r.technician, { name: 'Team Phoenix', email: 'team-phoenix@firma.example' })
+    assert.deepEqual(r.requester, { name: 'Peter Kunde', email: 'peter.kunde@muster-ag.example', org: 'Muster AG' })
     assert.equal(r.createdAt, '2026-11-27T04:30:00.000Z')
     assert.equal(r.updatedAt, '2026-11-27T06:00:00.000Z')
     assert.equal(r.hasAttachments, true)
     assert.deepEqual(r.fields, { udf_sline_1201: '12.2.4' }) // null UDF dropped
-    assert.deepEqual(r.firstTechnician, { name: 'Nina Weber', email: 'nina.weber@firma.ch' })
+    assert.deepEqual(r.firstTechnician, { name: 'Nina Weber', email: 'nina.weber@firma.example' })
   })
 
   test('without display_id the id is the display number', () => {
@@ -63,9 +63,9 @@ describe('sdpNormalize – conversations (fixtures)', () => {
   test('notification from SDP is a system entry with recipients', () => {
     const c = normalizeConversation(convs['12401'][0])
     assert.equal(c.direction, 'system')
-    assert.equal(c.from?.email, 'support@firma.ch')
-    assert.deepEqual(c.to.map((p) => p.email), ['entwicklung-phoenix@firma.ch'])
-    assert.deepEqual(c.cc.map((p) => p.email), ['nina.weber@firma.ch'])
+    assert.equal(c.from?.email, 'support@firma.example')
+    assert.deepEqual(c.to.map((p) => p.email), ['entwicklung-phoenix@firma.example'])
+    assert.deepEqual(c.cc.map((p) => p.email), ['nina.weber@firma.example'])
     assert.equal(c.sentAt, '2026-11-27T06:20:00.000Z')
   })
 

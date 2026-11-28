@@ -17,7 +17,7 @@ import {
   listCases, listTeamMembers, loadTeamSettings, maskedSecrets, maxEventRowid, memberEmailForUser, recordSignal, setNotificationStatus,
   setSyncState, teamsWithSettings, type NotificationPriority,
 } from './repo'
-import { isConfigured } from './settings'
+import { isConfigured, mailLogOnly } from './settings'
 import { addDaysISO, localDateISO, parseTimeOfDay } from './time'
 import type { DutyInfo, SupportCase, SupportEvent, SupportTeamSettings } from './types'
 
@@ -262,13 +262,14 @@ export async function flushDue(teamId: string, cfg: SupportTeamSettings, now: Da
     if (item.priority === 'summary') continue // summaries are sent directly
     const events = eventsByIds(item.eventIds)
     if (events.length === 0 || !cfg.notifications.enabled) { setNotificationStatus(item.id, 'skipped', at); continue }
-    if (!getTransporter()) { setNotificationStatus(item.id, 'skipped', at, 'mail_not_configured'); continue }
+    const logOnly = mailLogOnly(cfg)
+    if (!getTransporter({ logOnly })) { setNotificationStatus(item.id, 'skipped', at, 'mail_not_configured'); continue }
     const cases = new Map<string, SupportCase>()
     for (const e of events) if (e.caseId && !cases.has(e.caseId)) { const c = getCase(teamId, e.caseId); if (c) cases.set(c.id, c) }
     const mail = buildNotificationMail(events, cases, cfg, appLinkBase())
     try {
-      await sendMail({ from: senderOf(cfg), to: [item.recipientEmail], subject: mail.subject, text: mail.text, html: mail.html })
-      setNotificationStatus(item.id, 'sent', at)
+      const r = await sendMail({ from: senderOf(cfg), to: [item.recipientEmail], subject: mail.subject, text: mail.text, html: mail.html, logOnly })
+      setNotificationStatus(item.id, r.status === 'logged' ? 'logged' : 'sent', at)
       sent++
     } catch (err) {
       setNotificationStatus(item.id, 'failed', at, 'smtp_error')
@@ -318,7 +319,8 @@ export async function sendMorningSummary(teamId: string, cfg: SupportTeamSetting
   if (us + due + ready === 0 && !meetingToday) return false
 
   const recipients = recipientsForEvent({ kind: 'case_created' }, 'normal', cfg, { duty: getDutyInfo(teamId, cfg, now), supportMembers: [] })
-  if (recipients.length === 0 || !getTransporter()) return false
+  const logOnly = mailLogOnly(cfg)
+  if (recipients.length === 0 || !getTransporter({ logOnly })) return false
   const tx = TEXTS[cfg.language] ?? TEXTS.de
   const lines = [tx.summaryIntro, '', `${tx.summaryLines.us}: ${us}`, `${tx.summaryLines.due}: ${due}`, `${tx.summaryLines.ready}: ${ready}`]
   if (meetingToday) lines.push(`${tx.summaryLines.meeting} ${cfg.meeting.time}`)
@@ -328,8 +330,8 @@ export async function sendMorningSummary(teamId: string, cfg: SupportTeamSetting
   for (const r of recipients) {
     const item = insertNotification({ teamId, recipientEmail: r.email, recipientName: r.name, priority: 'summary', eventIds: [], dueAt: now.toISOString(), createdAt: now.toISOString() })
     try {
-      await sendMail({ from: senderOf(cfg), to: [r.email], subject, text, html: textToHtml(text) })
-      setNotificationStatus(item.id, 'sent', now.toISOString())
+      const sent = await sendMail({ from: senderOf(cfg), to: [r.email], subject, text, html: textToHtml(text), logOnly })
+      setNotificationStatus(item.id, sent.status === 'logged' ? 'logged' : 'sent', now.toISOString())
     } catch {
       setNotificationStatus(item.id, 'failed', now.toISOString(), 'smtp_error')
     }

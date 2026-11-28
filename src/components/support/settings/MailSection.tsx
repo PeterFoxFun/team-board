@@ -36,7 +36,7 @@ export default function MailSection({ draft, update, disabled }: Props) {
             onChange={(e) => update((d) => { d.mail.sdpMailbox = e.target.value.trim() })} />
         </Field>
         <Field label={t(`${k}.internalDomains`)} hint={t(`${k}.internalDomainsHint`)}>
-          <ListInput disabled={disabled} value={m.internalDomains} placeholder="firma.ch"
+          <ListInput disabled={disabled} value={m.internalDomains} placeholder="firma.example"
             onChange={(v) => update((d) => { d.mail.internalDomains = v })} />
         </Field>
         <Field label={t(`${k}.supportTeamAddress`)} htmlFor="sm-team" optional hint={t(`${k}.supportTeamAddressHint`)}>

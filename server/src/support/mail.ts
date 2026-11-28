@@ -12,6 +12,7 @@
 // for known roles), the requester is never preselected, every address outside mail.internalDomains
 // needs confirmExternal.
 import { defaultFrom, getTransporter, sendMail } from '../email'
+import { mailLogOnly } from './settings'
 import type { ExternalPerson } from './adapters/adapter'
 import { isTeamOwned } from './rules'
 import { remainingPlaceholders, renderTemplate, resolveTemplate, type MailTemplate } from './templates'
@@ -303,9 +304,13 @@ export function sendBlocker(ctx: Pick<MailContext, 'c' | 'cfg'>, m: ComposedMail
 /** Addresses only (for outbox and timeline) */
 export const formatAddress = (a: Address) => (a.name ? `${a.name} <${a.email}>` : a.email)
 
-/** Hands an outlook/internal mail to SMTP (or the dev fallback). System channel mails are never sent here. */
-export async function deliver(m: ComposedMail): Promise<{ status: 'sent' | 'logged' | 'failed'; error?: string }> {
-  if (!getTransporter()) return { status: 'failed', error: 'mail_not_configured' }
+/**
+ * Hands an outlook/internal mail to SMTP (or the dev fallback). System channel mails are never sent here.
+ * Demo mode (mock adapter) only logs it, even with SMTP_HOST set (SEC-23).
+ */
+export async function deliver(m: ComposedMail, cfg: Pick<SupportTeamSettings, 'connection'>): Promise<{ status: 'sent' | 'logged' | 'failed'; error?: string }> {
+  const logOnly = mailLogOnly(cfg)
+  if (!getTransporter({ logOnly })) return { status: 'failed', error: 'mail_not_configured' }
   try {
     const r = await sendMail({
       from: formatAddress(m.from),
@@ -315,6 +320,7 @@ export async function deliver(m: ComposedMail): Promise<{ status: 'sent' | 'logg
       subject: m.subject,
       text: m.body,
       html: m.html,
+      logOnly,
     })
     return { status: r.status === 'sent' ? 'sent' : r.status === 'logged' ? 'logged' : 'failed', ...(r.status === 'skipped' ? { error: 'mail_not_configured' } : {}) }
   } catch (err) {

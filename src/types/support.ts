@@ -444,8 +444,8 @@ export interface SupportSettingsResponse {
   presets: { demo: DeepPartial<SupportTeamSettings> }
   updatedAt: string | null
   updatedBy: string | null
-  /** smtp = real mails, json = dev fallback (only logged), none = mails off */
-  mailTransport: 'smtp' | 'json' | 'none'
+  /** smtp = real mails, json = dev fallback (only logged), demo = demo mode, mails are only logged even with SMTP, none = mails off */
+  mailTransport: 'smtp' | 'json' | 'demo' | 'none'
   /** Secrets removed by this save because their address changed – enter them again */
   secretsCleared?: Array<'sdpToken' | 'azurePat'>
   /** Last daily retention run: when, and how many done cases it deleted; null = never ran */

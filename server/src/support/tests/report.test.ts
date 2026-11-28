@@ -130,7 +130,7 @@ describe('report – acceptance phase 3 (mock)', () => {
 
   before(async () => {
     ensureSupportSchema()
-    team = setupTeam({ settings: { mail: { supportTeamAddress: 'support@firma.ch', internalDomains: ['firma.ch'] } } })
+    team = setupTeam({ settings: { mail: { supportTeamAddress: 'support@firma.example', internalDomains: ['firma.example'] } } })
     const r = await runTeam(team.teamId, { reason: 'test' })
     assert.equal(r.ok, true, r.error)
   })
@@ -190,7 +190,7 @@ describe('report – acceptance phase 3 (mock)', () => {
   })
 
   test('duty change mail: external address needs confirmExternal; channel cannot be switched', async () => {
-    const blocked = await sendHandoverMail(team.teamId, team.cfg, anna(), req({ recipients: ['supportTeam'], extraAddresses: ['kunde@extern.com'] }))
+    const blocked = await sendHandoverMail(team.teamId, team.cfg, anna(), req({ recipients: ['supportTeam'], extraAddresses: ['kunde@extern.example'] }))
     assert.equal(blocked.ok, false)
     assert.equal('blocker' in blocked && blocked.blocker, 'confirm_external')
     const sent = await sendHandoverMail(team.teamId, team.cfg, anna(), req({ channel: 'outlook', recipients: ['supportTeam'] }))

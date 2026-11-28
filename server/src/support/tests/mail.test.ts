@@ -12,15 +12,15 @@ import { setupTeam, type TestTeam } from './teamSetup'
 
 describe('mail – pure', () => {
   test('external check: domain, subdomain, none configured', () => {
-    assert.equal(isExternalAddress('nina.weber@firma.ch', ['firma.ch']), false)
-    assert.equal(isExternalAddress('x@mail.firma.ch', ['firma.ch']), false)
-    assert.equal(isExternalAddress('peter@muster-ag.ch', ['firma.ch']), true)
-    assert.equal(isExternalAddress('nina.weber@firma.ch', []), true)
+    assert.equal(isExternalAddress('nina.weber@firma.example', ['firma.example']), false)
+    assert.equal(isExternalAddress('x@mail.firma.example', ['firma.example']), false)
+    assert.equal(isExternalAddress('peter@muster-ag.example', ['firma.example']), true)
+    assert.equal(isExternalAddress('nina.weber@firma.example', []), true)
   })
   test('team members count as internal', () => {
-    const check = externalChecker({ cfg: { mail: { internalDomains: ['firma.ch'] } } as MailContext['cfg'], members: [{ id: '1', name: 'Anna', email: 'anna@team.de', roles: [], isActive: true }] })
-    assert.equal(check('anna@team.de'), false)
-    assert.equal(check('other@team.de'), true)
+    const check = externalChecker({ cfg: { mail: { internalDomains: ['firma.example'] } } as MailContext['cfg'], members: [{ id: '1', name: 'Anna', email: 'anna@team.example', roles: [], isActive: true }] })
+    assert.equal(check('anna@team.example'), false)
+    assert.equal(check('other@team.example'), true)
   })
   test('ticket subject pattern', () => {
     assert.equal(ticketSubject('AW: [Request ID :##{id}##] : {subject}', { displayId: '12401', subject: 'Option X' }), 'AW: [Request ID :##12401##] : Option X')
@@ -53,8 +53,8 @@ describe('mail – acceptance phase 2 (mock)', () => {
     assert.equal(requester!.preselected, false)
     assert.equal(requester!.external, true)
     const m = composeMail(ctx, { channel: 'outlook', templateKey: 'inquiry_answer', recipientIds: [nina.id] })
-    assert.equal(m.from.email, 'team-phoenix@firma.ch')
-    assert.deepEqual(m.to.map((a) => a.email), ['support@firma.ch'])
+    assert.equal(m.from.email, 'team-phoenix@firma.example')
+    assert.deepEqual(m.to.map((a) => a.email), ['support@firma.example'])
     assert.deepEqual(m.notifiedBySystem.map((a) => a.name), ['Nina Weber'])
     assert.match(m.subject, /##12401##/)
     assert.deepEqual(m.missingPlaceholders, ['answer'])

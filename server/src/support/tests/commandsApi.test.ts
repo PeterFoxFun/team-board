@@ -18,7 +18,7 @@ const cfgWith = (base: SupportTeamSettings, patch: object) => mergeSettings(deep
 
 describe('commands – API mode, pure parts', () => {
   const cfg = mergeSettings(deepMerge(DEFAULT_SETTINGS, DEMO_PRESET))
-  const c = { firstTechnicianName: 'Nina Weber', firstTechnicianEmail: 'nina.weber@firma.ch' } as SupportCase
+  const c = { firstTechnicianName: 'Nina Weber', firstTechnicianEmail: 'nina.weber@firma.example' } as SupportCase
 
   test('write targets come from the settings; missing configuration → null', () => {
     assert.deepEqual(writeTarget({ kind: 'setStatus', status: 'open' }, c, cfg, ''), { kind: 'setStatus', status: 'Open' })
@@ -26,18 +26,18 @@ describe('commands – API mode, pure parts', () => {
     assert.equal(writeTarget({ kind: 'setField', field: 'fixedInVersion' }, c, cfg, ''), null, 'no version')
     assert.equal(writeTarget({ kind: 'setField', field: 'fixedInVersion' }, c, cfgWith(cfg, { fields: { fixedInVersion: '' } }), '12.3'), null, 'no field key')
     assert.deepEqual(writeTarget({ kind: 'assign', to: 'firstTechnician' }, c, cfg, ''),
-      { kind: 'assign', groupName: '1st Level Support', technician: { name: 'Nina Weber', email: 'nina.weber@firma.ch' } })
+      { kind: 'assign', groupName: '1st Level Support', technician: { name: 'Nina Weber', email: 'nina.weber@firma.example' } })
     assert.equal(writeTarget({ kind: 'assign', to: 'firstTechnician' }, {} as SupportCase, cfg, ''), null)
     assert.deepEqual(writeTarget({ kind: 'assign', to: 'teamAccount' }, c, cfg, ''),
-      { kind: 'assign', groupName: 'Entwicklung Team Phoenix', technician: { name: 'Team Phoenix', email: 'team-phoenix@firma.ch' } })
+      { kind: 'assign', groupName: 'Entwicklung Team Phoenix', technician: { name: 'Team Phoenix', email: 'team-phoenix@firma.example' } })
     assert.deepEqual(writeTarget({ kind: 'assign', to: 'releaseNotes' }, c, cfg, ''), { kind: 'assign', groupName: 'Release Notes' })
   })
 
   test('post-check compares case-insensitively; assign checks group and technician', () => {
-    const r = { status: 'open', groupName: '1st level support', technician: { name: 'Nina', email: 'NINA.WEBER@firma.ch' }, fields: { udf_sline_1234: '12.3 ' } }
+    const r = { status: 'open', groupName: '1st level support', technician: { name: 'Nina', email: 'NINA.WEBER@firma.example' }, fields: { udf_sline_1234: '12.3 ' } }
     assert.equal(verifyWrite({ kind: 'setStatus', status: 'Open' }, r), true)
     assert.equal(verifyWrite({ kind: 'setField', fieldKey: 'udf_sline_1234', value: '12.3' }, r), true)
-    assert.equal(verifyWrite({ kind: 'assign', groupName: '1st Level Support', technician: { name: 'Nina Weber', email: 'nina.weber@firma.ch' } }, r), true)
+    assert.equal(verifyWrite({ kind: 'assign', groupName: '1st Level Support', technician: { name: 'Nina Weber', email: 'nina.weber@firma.example' } }, r), true)
     assert.equal(verifyWrite({ kind: 'assign', groupName: 'Release Notes' }, r), false)
     assert.equal(verifyWrite({ kind: 'setStatus', status: 'Warten auf Entwicklung' }, r), false)
   })
@@ -67,12 +67,12 @@ describe('commands – API mode, pure parts', () => {
     const a = new MockAdapter(state)
     const before = await a.getRequest('12177')
     await a.setStatus('12177', 'Open')
-    await a.assign('12177', { groupName: '1st Level Support', technician: { name: 'Nina Weber', email: 'nina.weber@firma.ch' } })
+    await a.assign('12177', { groupName: '1st Level Support', technician: { name: 'Nina Weber', email: 'nina.weber@firma.example' } })
     await a.setField('12177', 'udf_sline_1234', '12.2.6')
     const after = await a.getRequest('12177')
     assert.equal(after.status, 'Open')
     assert.equal(after.groupName, '1st Level Support')
-    assert.equal(after.technician?.email, 'nina.weber@firma.ch')
+    assert.equal(after.technician?.email, 'nina.weber@firma.example')
     assert.equal(after.fields.udf_sline_1234, '12.2.6')
     assert.ok(Date.parse(after.updatedAt!) > Date.parse(before.updatedAt!))
     assert.equal(simulate(state, 'write_fault:setStatus:fail').ok, true)
@@ -197,7 +197,7 @@ describe('commands – API mode (mock, acceptance phase 4)', () => {
     const t = await new MockAdapter(getMockState(team.teamId, 'spec')).getRequest('12177')
     assert.equal(t.status, 'Open')
     assert.equal(t.groupName, '1st Level Support')
-    assert.equal(t.technician?.email, 'nina.weber@firma.ch')
+    assert.equal(t.technician?.email, 'nina.weber@firma.example')
     assert.equal(t.fields.udf_sline_1234, '12.2.6')
     const c = caseOf('12177')
     assert.equal(c.lane, 'done')

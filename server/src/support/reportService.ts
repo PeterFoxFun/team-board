@@ -93,7 +93,7 @@ export async function sendHandoverMail(teamId: string, cfg: SupportTeamSettings,
   const m = composeMail(ctx, req)
   const blocker = sendBlocker(ctx, m, { external: req.confirmExternal, placeholders: req.confirmPlaceholders })
   if (blocker) return { ok: false, blocker, preview: previewMail(ctx, req, user) }
-  const d = await deliver(m)
+  const d = await deliver(m, cfg)
   const payload = { channel: m.channel, templateKey: TEMPLATE, from: formatAddress(m.from), to: m.to.map(formatAddress), cc: m.cc.map(formatAddress), subject: m.subject }
   if (d.status === 'failed') {
     const out = insertOutbox(teamId, { kind: 'mail_internal', status: 'failed', error: d.error, payload, userId: user.userId, userName: user.name, executedAt: now }, now)

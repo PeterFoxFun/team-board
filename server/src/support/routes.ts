@@ -7,7 +7,7 @@ import { createAdapter } from './adapters/registry'
 import { getSecretKey, SecretKeyError } from './crypto'
 import { loadTeamSettings, maskedSecrets, readSecret, saveTeamSettings, storeSecret } from './repo'
 import {
-  DEMO_PRESET, TEAM_EDITABLE_PATHS, changedAdminPaths, deepMerge, devEndpointsEnabled, isConfigured, mergeSettings, sanitizeSettings, secretsToReset, validateBaseUrl,
+  DEMO_PRESET, TEAM_EDITABLE_PATHS, changedAdminPaths, deepMerge, devEndpointsEnabled, isConfigured, mailLogOnly, mergeSettings, sanitizeSettings, secretsToReset, validateBaseUrl,
   type TargetedSecret,
 } from './settings'
 import { SECRET_KINDS, type SecretKind, type SupportTeamSettings } from './types'
@@ -71,8 +71,11 @@ function settingsResponse(req: Request, secretsCleared: TargetedSecret[] = []) {
     /** Deny-by-default: every other settings path is admin-only (empty = only admins change settings) */
     teamEditablePaths: TEAM_EDITABLE_PATHS,
     presets: { demo: DEMO_PRESET },
-    /** smtp = real mails, json = dev fallback (only logged), none = mails switched off (production without SMTP_HOST) */
-    mailTransport: getTransporter()?.mode ?? 'none',
+    /**
+     * smtp = real mails, json = dev fallback (only logged), demo = mock adapter, every mail is only logged
+     * even with SMTP_HOST (SEC-23), none = mails switched off (production without SMTP_HOST)
+     */
+    mailTransport: mailLogOnly(record.config) ? 'demo' : getTransporter()?.mode ?? 'none',
     updatedAt: record.updatedAt ?? null,
     updatedBy: record.updatedBy ?? null,
     /** Secrets removed by this save because their address changed (SEC-08) – the UI asks to re-enter them */
@@ -222,14 +225,15 @@ router.post('/settings/test-mail', async (req, res) => {
   const me = memberForUser(req.user!.id)
   if (!me?.email) return res.status(422).json({ error: 'Your account is not linked to a team member with an e-mail address', code: 'no_member_email' })
   const cfg = loadTeamSettings(req.teamId!).config
-  if (!getTransporter()) return res.status(503).json({ error: 'Mail is not configured (SMTP_HOST)', code: 'mail_not_configured' })
+  const logOnly = mailLogOnly(cfg)
+  if (!getTransporter({ logOnly })) return res.status(503).json({ error: 'Mail is not configured (SMTP_HOST)', code: 'mail_not_configured' })
   const de = cfg.language !== 'en'
   const text = de
     ? `Hallo ${me.name}\n\ndas ist eine Testmail des Support-Cockpits. Benachrichtigungen kommen mit diesem Absender.\n\n${appLinkBase()}/support`
     : `Hi ${me.name}\n\nthis is a test mail of the support cockpit. Notifications use this sender.\n\n${appLinkBase()}/support`
   try {
     const from = cfg.mail.fromAddress ? (cfg.mail.fromName ? `${cfg.mail.fromName} <${cfg.mail.fromAddress}>` : cfg.mail.fromAddress) : undefined
-    const r = await sendMail({ from, to: [me.email], subject: de ? '[Team Board] Testmail Support-Dienst' : '[Team Board] Support duty test mail', text, html: textToHtml(text) })
+    const r = await sendMail({ from, to: [me.email], subject: de ? '[Team Board] Testmail Support-Dienst' : '[Team Board] Support duty test mail', text, html: textToHtml(text), logOnly })
     res.json({ ok: true, status: r.status, to: me.email })
   } catch (err) {
     console.error('[support] test mail failed:', (err as Error).name)

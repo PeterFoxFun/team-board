@@ -10,12 +10,12 @@
         "type": "notification",
         "from": {
           "name": "ServiceDesk",
-          "email_id": "support@firma.ch"
+          "email_id": "support@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [],
@@ -32,12 +32,12 @@
         "type": "email",
         "from": {
           "name": "Team Phoenix Support",
-          "email_id": "team-phoenix@firma.ch"
+          "email_id": "team-phoenix@firma.example"
         },
         "to": [
           {
             "name": "ServiceDesk",
-            "email_id": "support@firma.ch"
+            "email_id": "support@firma.example"
           }
         ],
         "cc": [],
@@ -56,12 +56,12 @@
         "type": "notification",
         "from": {
           "name": "ServiceDesk",
-          "email_id": "support@firma.ch"
+          "email_id": "support@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [],
@@ -78,12 +78,12 @@
         "type": "email",
         "from": {
           "name": "Team Phoenix Support",
-          "email_id": "team-phoenix@firma.ch"
+          "email_id": "team-phoenix@firma.example"
         },
         "to": [
           {
             "name": "ServiceDesk",
-            "email_id": "support@firma.ch"
+            "email_id": "support@firma.example"
           }
         ],
         "cc": [],
@@ -102,12 +102,12 @@
         "type": "notification",
         "from": {
           "name": "ServiceDesk",
-          "email_id": "support@firma.ch"
+          "email_id": "support@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [],
@@ -124,12 +124,12 @@
         "type": "email",
         "from": {
           "name": "Team Phoenix Support",
-          "email_id": "team-phoenix@firma.ch"
+          "email_id": "team-phoenix@firma.example"
         },
         "to": [
           {
             "name": "ServiceDesk",
-            "email_id": "support@firma.ch"
+            "email_id": "support@firma.example"
           }
         ],
         "cc": [],
@@ -148,12 +148,12 @@
         "type": "notification",
         "from": {
           "name": "ServiceDesk",
-          "email_id": "support@firma.ch"
+          "email_id": "support@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [],
@@ -172,12 +172,12 @@
         "type": "notification",
         "from": {
           "name": "ServiceDesk",
-          "email_id": "support@firma.ch"
+          "email_id": "support@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [],
@@ -194,12 +194,12 @@
         "type": "email",
         "from": {
           "name": "Team Phoenix Support",
-          "email_id": "team-phoenix@firma.ch"
+          "email_id": "team-phoenix@firma.example"
         },
         "to": [
           {
             "name": "ServiceDesk",
-            "email_id": "support@firma.ch"
+            "email_id": "support@firma.example"
           }
         ],
         "cc": [],
@@ -219,19 +219,19 @@
         "from": {
           "id": "2002",
           "name": "Lukas Brunner",
-          "email_id": "lukas.brunner@firma.ch"
+          "email_id": "lukas.brunner@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [
           {
             "id": "2002",
             "name": "Lukas Brunner",
-            "email_id": "lukas.brunner@firma.ch"
+            "email_id": "lukas.brunner@firma.example"
           }
         ],
         "subject": "AW: [Request ID :##12381##] : Gilt die Aufbewahrungsfrist auch für Entwürfe?",
@@ -247,12 +247,12 @@
         "type": "email",
         "from": {
           "name": "Team Phoenix Support",
-          "email_id": "team-phoenix@firma.ch"
+          "email_id": "team-phoenix@firma.example"
         },
         "to": [
           {
             "name": "ServiceDesk",
-            "email_id": "support@firma.ch"
+            "email_id": "support@firma.example"
           }
         ],
         "cc": [],
@@ -271,12 +271,12 @@
         "type": "notification",
         "from": {
           "name": "ServiceDesk",
-          "email_id": "support@firma.ch"
+          "email_id": "support@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [],
@@ -293,12 +293,12 @@
         "type": "email",
         "from": {
           "name": "Team Phoenix Support",
-          "email_id": "team-phoenix@firma.ch"
+          "email_id": "team-phoenix@firma.example"
         },
         "to": [
           {
             "name": "ServiceDesk",
-            "email_id": "support@firma.ch"
+            "email_id": "support@firma.example"
           }
         ],
         "cc": [],
@@ -317,12 +317,12 @@
         "type": "notification",
         "from": {
           "name": "ServiceDesk",
-          "email_id": "support@firma.ch"
+          "email_id": "support@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [],
@@ -340,12 +340,12 @@
         "from": {
           "id": "2002",
           "name": "Lukas Brunner",
-          "email_id": "lukas.brunner@firma.ch"
+          "email_id": "lukas.brunner@firma.example"
         },
         "to": [
           {
             "name": "ServiceDesk",
-            "email_id": "support@firma.ch"
+            "email_id": "support@firma.example"
           }
         ],
         "cc": [],
@@ -364,12 +364,12 @@
         "type": "notification",
         "from": {
           "name": "ServiceDesk",
-          "email_id": "support@firma.ch"
+          "email_id": "support@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [],
@@ -389,19 +389,19 @@
         "from": {
           "id": "2003",
           "name": "Sara Keller",
-          "email_id": "sara.keller@firma.ch"
+          "email_id": "sara.keller@firma.example"
         },
         "to": [
           {
             "name": "Entwicklung Team Phoenix",
-            "email_id": "entwicklung-phoenix@firma.ch"
+            "email_id": "entwicklung-phoenix@firma.example"
           }
         ],
         "cc": [
           {
             "id": "2003",
             "name": "Sara Keller",
-            "email_id": "sara.keller@firma.ch"
+            "email_id": "sara.keller@firma.example"
           }
         ],
         "subject": "AW: [Request ID :##12428##] : Kann man die Standard-Ablage pro Benutzer festlegen?",

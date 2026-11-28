@@ -61,7 +61,7 @@ describe('mock adapter', () => {
     await assert.rejects(a.getRequest('99999'), { code: 'not_found' })
     const convs = await a.getConversations('12410', { metadataOnly: true })
     assert.equal(convs.length, 2)
-    assert.equal(convs[1].from?.email, 'team-phoenix@firma.ch')
+    assert.equal(convs[1].from?.email, 'team-phoenix@firma.example')
     assert.equal(convs[1].bodyText, undefined)
   })
 

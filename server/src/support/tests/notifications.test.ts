@@ -47,26 +47,26 @@ describe('notifications – pure', () => {
   })
 
   const duty = {
-    current: { memberId: 'a', name: 'Anna', avatarColor: '', email: 'anna@team.de', assignmentId: 'x', startDate: '', endDate: '' },
-    deputy: { memberId: 'd', name: 'David', avatarColor: '', email: 'david@team.de', auto: true, mostlyAbsent: false },
+    current: { memberId: 'a', name: 'Anna', avatarColor: '', email: 'anna@team.example', assignmentId: 'x', startDate: '', endDate: '' },
+    deputy: { memberId: 'd', name: 'David', avatarColor: '', email: 'david@team.example', auto: true, mostlyAbsent: false },
     deputyActive: false,
   }
   const emails = (r: Array<{ email: string }>) => r.map((x) => x.email)
   test('duty gets it; deputy only for acute or active deputy', () => {
-    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', cfg, { duty, supportMembers: [] })), ['anna@team.de'])
-    assert.deepEqual(emails(recipientsForEvent({ kind: 'acute_set' }, 'acute', cfg, { duty, supportMembers: [] })), ['anna@team.de', 'david@team.de'])
-    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', cfg, { duty: { ...duty, deputyActive: true }, supportMembers: [] })), ['anna@team.de', 'david@team.de'])
+    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', cfg, { duty, supportMembers: [] })), ['anna@team.example'])
+    assert.deepEqual(emails(recipientsForEvent({ kind: 'acute_set' }, 'acute', cfg, { duty, supportMembers: [] })), ['anna@team.example', 'david@team.example'])
+    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', cfg, { duty: { ...duty, deputyActive: true }, supportMembers: [] })), ['anna@team.example', 'david@team.example'])
   })
   test('own actions never notify', () => {
-    assert.deepEqual(recipientsForEvent({ kind: 'acute_set' }, 'normal', cfg, { duty: { ...duty, deputy: undefined }, supportMembers: [], actorEmail: 'ANNA@team.de' }), [])
+    assert.deepEqual(recipientsForEvent({ kind: 'acute_set' }, 'normal', cfg, { duty: { ...duty, deputy: undefined }, supportMembers: [], actorEmail: 'ANNA@team.example' }), [])
   })
   test('no duty → deputy, otherwise fallback addresses', () => {
-    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', cfg, { duty: { ...duty, current: undefined }, supportMembers: [] })), ['david@team.de'])
-    const fb = mergeSettings(deepMerge(cfg, { notifications: { fallbackEmails: ['support-lead@firma.ch'] } }))
-    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', fb, { duty: { deputyActive: false }, supportMembers: [] })), ['support-lead@firma.ch'])
+    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', cfg, { duty: { ...duty, current: undefined }, supportMembers: [] })), ['david@team.example'])
+    const fb = mergeSettings(deepMerge(cfg, { notifications: { fallbackEmails: ['support-lead@firma.example'] } }))
+    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', fb, { duty: { deputyActive: false }, supportMembers: [] })), ['support-lead@firma.example'])
   })
   test('supporters of the case get events of their cases', () => {
-    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', cfg, { duty, supportMembers: [{ email: 'max@team.de' }] })), ['anna@team.de', 'max@team.de'])
+    assert.deepEqual(emails(recipientsForEvent({ kind: 'inbound_mail' }, 'normal', cfg, { duty, supportMembers: [{ email: 'max@team.example' }] })), ['anna@team.example', 'max@team.example'])
   })
   test('mail text: counts in the subject, grouped by case, no contents', () => {
     const cases = new Map([['c1', { id: 'c1', displayId: '12401', subject: 'Option X' }]])

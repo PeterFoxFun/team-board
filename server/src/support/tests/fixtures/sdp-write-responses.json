@@ -12,7 +12,7 @@
         "subject": "Archivierung: Metadaten gehen beim Import verloren",
         "status": { "id": "2", "name": "Open" },
         "group": { "id": "301", "name": "Entwicklung Team Phoenix" },
-        "technician": { "id": "9001", "name": "Team Phoenix", "email_id": "team-phoenix@firma.ch" },
+        "technician": { "id": "9001", "name": "Team Phoenix", "email_id": "team-phoenix@firma.example" },
         "last_updated_time": { "display_value": "Nov 27, 2026 10:31 AM", "value": "1795771860000" }
       },
       "response_status": { "status_code": 2000, "status": "success" }
@@ -99,7 +99,7 @@
         "status": { "id": "2", "name": "Open" },
         "priority": { "id": "p-normal", "name": "Normal" },
         "group": { "id": "101", "name": "1st Level Support" },
-        "technician": { "id": "2001", "name": "Nina Weber", "email_id": "nina.weber@firma.ch" },
+        "technician": { "id": "2001", "name": "Nina Weber", "email_id": "nina.weber@firma.example" },
         "created_time": { "display_value": "Nov 11, 2026 08:00 AM", "value": "1794380400000" },
         "last_updated_time": { "display_value": "Nov 27, 2026 10:31 AM", "value": "1795771860000" },
         "has_attachments": false,

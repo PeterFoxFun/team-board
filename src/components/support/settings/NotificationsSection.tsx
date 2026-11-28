@@ -47,7 +47,7 @@ export default function NotificationsSection({ draft, update, mailTransport }: P
       {mailTransport !== 'smtp' && (
         <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
           <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
-          {t(mailTransport === 'json' ? `${k}.devTransport` : `${k}.noTransport`)}
+          {t(mailTransport === 'demo' ? `${k}.demoTransport` : mailTransport === 'json' ? `${k}.devTransport` : `${k}.noTransport`)}
         </p>
       )}
 
@@ -97,7 +97,7 @@ export default function NotificationsSection({ draft, update, mailTransport }: P
               </Select>
             </Field>
             <Field label={t(`${k}.fallback`)} hint={t(`${k}.fallbackHint`)}>
-              <ListInput value={n.fallbackEmails} placeholder="support-lead@firma.ch" onChange={(v) => update((d) => { d.notifications.fallbackEmails = v })} />
+              <ListInput value={n.fallbackEmails} placeholder="support-lead@firma.example" onChange={(v) => update((d) => { d.notifications.fallbackEmails = v })} />
             </Field>
           </div>
         </>

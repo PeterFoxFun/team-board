@@ -13,7 +13,7 @@
       "nextStep": "An Erstaufnahme (Nina Weber) zurückgeben",
       "firstTechnician": {
         "name": "Nina Weber",
-        "email": "nina.weber@firma.ch"
+        "email": "nina.weber@firma.example"
       },
       "checklistDone": [
         "read",

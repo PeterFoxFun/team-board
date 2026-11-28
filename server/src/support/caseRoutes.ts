@@ -7,6 +7,7 @@ import { createAdapter } from './adapters/registry'
 import { azureLinkTarget, azureProviderFor } from './azure/azureSupport'
 import { buildPrefillUrl } from './azure/prefill'
 import { detectTicketId } from './ids'
+import { mailLogOnly } from './settings'
 import { decorateCases, loadDecorated, systemOf } from './overview'
 import { evaluateChecklist } from './playbooks'
 import {
@@ -283,7 +284,10 @@ router.post('/:id/notes', (req, res) => {
   // @mentions: only members of this team are notified (the note may contain case details)
   const teamEmails = new Set(listTeamMembers(req.teamId!).map((m) => m.email.toLowerCase()))
   const mentioned = findMentionedMembers(content).filter((m) => teamEmails.has(m.email.toLowerCase()))
-  void sendMentionNotifications({ mentionedMembers: mentioned, authorName: userName(req), content, contextTitle: `#${c.displayId} · ${c.subject}`, contextType: 'supportCase' })
+  // Demo mode never sends mail (SEC-23); the board's mention mailer has no log-only mode, so skip it
+  if (mailLogOnly(settings(req))) {
+    if (mentioned.length > 0 && process.env.SUPPORT_MAIL_LOG !== 'false') console.log(`[email] (demo, not sent) mention recipients=${mentioned.length}`)
+  } else void sendMentionNotifications({ mentionedMembers: mentioned, authorName: userName(req), content, contextTitle: `#${c.displayId} · ${c.subject}`, contextType: 'supportCase' })
   res.status(201).json(note)
 })
 

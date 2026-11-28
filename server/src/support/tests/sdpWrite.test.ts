@@ -78,9 +78,9 @@ describe('SDP adapter – writes (recorded responses)', () => {
 
   test('assign: PUT /requests/{id}/assign, technician by email_id, group by name', async () => {
     const { adapter, calls } = fakeSdp(r.assignOk, r.assignOk)
-    await adapter.assign('12177', { groupName: '1st Level Support', technician: { name: 'Nina Weber', email: 'nina.weber@firma.ch' } })
+    await adapter.assign('12177', { groupName: '1st Level Support', technician: { name: 'Nina Weber', email: 'nina.weber@firma.example' } })
     assert.equal(calls[0].url, 'https://servicedesk.example.invalid/api/v3/requests/12177/assign')
-    assert.deepEqual(calls[0].inputData, { request: { group: { name: '1st Level Support' }, technician: { email_id: 'nina.weber@firma.ch' } } })
+    assert.deepEqual(calls[0].inputData, { request: { group: { name: '1st Level Support' }, technician: { email_id: 'nina.weber@firma.example' } } })
     await adapter.assign('12177', { technician: { name: 'Team Phoenix' } })
     assert.deepEqual(calls[1].inputData, { request: { technician: { name: 'Team Phoenix' } } })
   })
@@ -110,7 +110,7 @@ describe('SDP adapter – writes (recorded responses)', () => {
 
   test('401 → unauthorized; the message never contains the token', async () => {
     const { adapter } = fakeSdp(r.unauthorized)
-    const err = await adapter.assign('12177', { technician: { name: 'X', email: 'x@firma.ch' } }).catch((e: unknown) => e)
+    const err = await adapter.assign('12177', { technician: { name: 'X', email: 'x@firma.example' } }).catch((e: unknown) => e)
     assert.ok(err instanceof AdapterError)
     assert.equal(err.code, 'unauthorized')
     assertNoToken(err)
@@ -135,7 +135,7 @@ describe('SDP adapter – writes (recorded responses)', () => {
   test('post-check data: the recorded GET after a return normalises to technician, group, field', async () => {
     const { adapter } = fakeSdp(r.getAfterReturn)
     const req = await adapter.getRequest('12177')
-    assert.equal(req.technician?.email, 'nina.weber@firma.ch')
+    assert.equal(req.technician?.email, 'nina.weber@firma.example')
     assert.equal(req.groupName, '1st Level Support')
     assert.equal(req.fields.udf_sline_1234, '12.2.6')
     assert.equal(req.updatedAt, new Date(1795771860000).toISOString())

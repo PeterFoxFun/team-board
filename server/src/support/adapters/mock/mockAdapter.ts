@@ -258,8 +258,8 @@ export const SIMULATION_SCENARIOS = [
   'write_fault:<setStatus|assign|setField>:<fail|ignore|off>',
 ]
 
-const DEV_ADDRESS = { name: 'Entwicklung Team Phoenix', email_id: 'entwicklung-phoenix@firma.ch' }
-const SERVICEDESK = { name: 'ServiceDesk', email_id: 'support@firma.ch' }
+const DEV_ADDRESS = { name: 'Entwicklung Team Phoenix', email_id: 'entwicklung-phoenix@firma.example' }
+const SERVICEDESK = { name: 'ServiceDesk', email_id: 'support@firma.example' }
 
 const timeObj = (ms: number) => ({ display_value: new Date(ms).toISOString(), value: String(ms) })
 
@@ -361,7 +361,7 @@ export function simulate(state: MockState, scenario: string, now = Date.now()): 
       const r = byDisplay(arg)
       if (!r) return { ok: false, message: `Unknown request ${arg}` }
       r.group = { id: '101', name: '1st Level Support' }
-      r.technician = { id: '2001', name: 'Nina Weber', email_id: 'nina.weber@firma.ch' }
+      r.technician = { id: '2001', name: 'Nina Weber', email_id: 'nina.weber@firma.example' }
       touch(r, now)
       return { ok: true, message: `#${arg} assigned to Nina Weber (1st Level Support)` }
     }

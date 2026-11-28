@@ -17,7 +17,7 @@ export const MEMBERS = [
 ] as const
 
 export type MemberName = (typeof MEMBERS)[number]['name']
-export const emailOf = (name: string) => `${name.split(' ')[0].toLowerCase()}@team.de`
+export const emailOf = (name: string) => `${name.split(' ')[0].toLowerCase()}@team.example`
 
 export interface TestTeam {
   teamId: string

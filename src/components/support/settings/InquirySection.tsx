@@ -57,7 +57,7 @@ export default function InquirySection({ draft, update, isAdmin }: Props) {
           label={t(`${k}.scan`)} hint={t(`${k}.scanHint`)} />
         {scan.enabled && (
           <Field label={t(`${k}.devAddresses`)} hint={t(`${k}.devAddressesHint`)}>
-            <ListInput value={scan.devAddresses} placeholder="entwicklung@firma.ch" onChange={(v) => update((d) => { d.inquiryDetection.conversationScan.devAddresses = v })} />
+            <ListInput value={scan.devAddresses} placeholder="entwicklung@firma.example" onChange={(v) => update((d) => { d.inquiryDetection.conversationScan.devAddresses = v })} />
           </Field>
         )}
       </div>

@@ -85,24 +85,24 @@ export const DEFAULT_SETTINGS: SupportTeamSettings = {
 }
 
 /**
- * Values matching the demo fixtures (fictional "Team Phoenix" at firma.ch).
+ * Values matching the demo fixtures (fictional "Team Phoenix" at firma.example).
  * Applied when an admin chooses "Demo data", so every field is visibly filled and editable.
  */
 export const DEMO_PRESET: DeepPartial<SupportTeamSettings> = {
   connection: { kind: 'mock', baseUrl: '', writeEnabled: false, dryRun: true, mockDataset: 'extended' },
   queue: {
     groupNames: ['Entwicklung Team Phoenix'],
-    teamAccount: { name: 'Team Phoenix', email: 'team-phoenix@firma.ch' },
+    teamAccount: { name: 'Team Phoenix', email: 'team-phoenix@firma.example' },
   },
   fields: { fixedInVersion: 'udf_sline_1234', softwareVersion: 'udf_sline_1201' },
-  returnTargets: { releaseNotes: { groupName: 'Release Notes', technicianEmail: '', mailAddress: 'release-notes@firma.ch' }, firstLevel: { groupName: '1st Level Support' } },
-  inquiryDetection: { conversationScan: { enabled: true, devAddresses: ['entwicklung-phoenix@firma.ch'] } },
+  returnTargets: { releaseNotes: { groupName: 'Release Notes', technicianEmail: '', mailAddress: 'release-notes@firma.example' }, firstLevel: { groupName: '1st Level Support' } },
+  inquiryDetection: { conversationScan: { enabled: true, devAddresses: ['entwicklung-phoenix@firma.example'] } },
   mail: {
-    fromAddress: 'team-phoenix@firma.ch',
+    fromAddress: 'team-phoenix@firma.example',
     fromName: 'Team Phoenix Support',
-    replyTo: 'entwicklung-phoenix@firma.ch',
-    sdpMailbox: 'support@firma.ch',
-    internalDomains: ['firma.ch'],
+    replyTo: 'entwicklung-phoenix@firma.example',
+    sdpMailbox: 'support@firma.example',
+    internalDomains: ['firma.example'],
     signature: 'Team Phoenix Support',
   },
   // Fictional organisation; the .invalid host makes "create bug" links lead nowhere in demo mode
@@ -295,6 +295,14 @@ export function validateBaseUrl(value: string): boolean {
  */
 export function devEndpointsEnabled(cfg: Pick<SupportTeamSettings, 'connection'>): boolean {
   return cfg.connection.kind === 'mock' && process.env.NODE_ENV !== 'production' && process.env.SUPPORT_DEV_ENDPOINTS === 'true'
+}
+
+/**
+ * Demo mode never sends mail (SEC-23): with the mock adapter every cockpit mail (replies, handover,
+ * notifications, morning summary, test mail) is only logged (status 'logged'), even with SMTP_HOST set.
+ */
+export function mailLogOnly(cfg: Pick<SupportTeamSettings, 'connection'>): boolean {
+  return cfg.connection.kind === 'mock'
 }
 
 /** Secrets that are sent to an address from the settings (the mailbox secret is not used yet) */

@@ -2211,7 +2211,7 @@
       "handover": "Handover"
     },
     "banner": {
-      "demo": "Demo mode – fictional tickets, no connection to ServiceDesk Plus and no real mails.",
+      "demo": "Demo mode – fictional tickets, no connection to ServiceDesk Plus and no real mails (only logged).",
       "connectReal": "Set up connection",
       "dryRun": "Test mode – write actions are only logged."
     },
@@ -2508,6 +2508,7 @@
         }
       },
       "notifications": {
+        "demoTransport": "Demo mode: no mails are sent, even with SMTP set up – they are only logged in the server console.",
         "devTransport": "Test mode: no SMTP set up – mails are only logged in the server console.",
         "noTransport": "No SMTP set up – no mails are sent (SMTP_HOST, see OPERATIONS.md).",
         "enabled": "Send notifications",
@@ -3031,7 +3032,7 @@
       },
       "addColleague": "Add colleague",
       "addAddress": "Add address",
-      "addressPlaceholder": "name@company.com",
+      "addressPlaceholder": "name@company.example",
       "removeAddress": "Remove address",
       "externalWarning": "This mail goes to an external address. Please check recipients and content.",
       "externalConfirm": "I checked recipients and content and want to send to {{list}}.",

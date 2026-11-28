@@ -726,7 +726,8 @@ export function listOutbox(teamId: string, caseId: string): OutboxRow[] {
 // ─── Notification queue (bundling) ───────────────────────────────────────────
 
 export type NotificationPriority = 'normal' | 'acute' | 'summary'
-export type NotificationStatus = 'queued' | 'sent' | 'failed' | 'skipped'
+/** logged = demo mode or dev fallback, the mail never left the server (SEC-23) */
+export type NotificationStatus = 'queued' | 'sent' | 'logged' | 'failed' | 'skipped'
 
 export interface NotificationRow {
   id: string

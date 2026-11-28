@@ -45,8 +45,11 @@ export type MailTransportMode = 'smtp' | 'json'
 /**
  * SMTP transport from SMTP_*; without SMTP_HOST outside production a jsonTransport (nothing leaves
  * the machine, the mail is only logged). In production without SMTP_HOST: null (mail disabled).
+ * logOnly (support demo mode, SEC-23): always the jsonTransport – even with SMTP_HOST and in production,
+ * so fictional demo addresses never receive a real mail.
  */
-export function getTransporter(): { transporter: nodemailer.Transporter; mode: MailTransportMode } | null {
+export function getTransporter(opts: { logOnly?: boolean } = {}): { transporter: nodemailer.Transporter; mode: MailTransportMode } | null {
+  if (opts.logOnly) return { transporter: nodemailer.createTransport({ jsonTransport: true }), mode: 'json' }
   const smtp = buildTransporter()
   if (smtp) return { transporter: smtp, mode: 'smtp' }
   if (process.env.NODE_ENV === 'production') return null
@@ -61,9 +64,11 @@ export interface SendMailOptions {
   subject: string
   text: string
   html?: string
+  /** Never hand the mail to SMTP, only log it (support demo mode, see getTransporter) */
+  logOnly?: boolean
 }
 
-/** 'sent' = handed to SMTP, 'logged' = dev fallback (console only), 'skipped' = no mail configured */
+/** 'sent' = handed to SMTP, 'logged' = dev fallback or demo mode (console only), 'skipped' = no mail configured */
 export type SendMailResult = { status: 'sent' | 'logged' | 'skipped'; messageId?: string }
 
 export function defaultFrom(): string {
@@ -71,7 +76,7 @@ export function defaultFrom(): string {
 }
 
 export async function sendMail(opts: SendMailOptions): Promise<SendMailResult> {
-  const t = getTransporter()
+  const t = getTransporter({ logOnly: opts.logOnly })
   if (!t) return { status: 'skipped' }
   const info = await t.transporter.sendMail({
     from: opts.from || defaultFrom(),
@@ -86,7 +91,7 @@ export async function sendMail(opts: SendMailOptions): Promise<SendMailResult> {
     // Dev fallback: only the number of recipients (SEC-21) – no addresses, no subject (it carries the
     // ticket number and the customer's subject), no body. The outbox row holds the details.
     if (process.env.SUPPORT_MAIL_LOG !== 'false') {
-      console.log(`[email] (dev, not sent) recipients=${opts.to.length + (opts.cc?.length ?? 0)}`)
+      console.log(`[email] (${opts.logOnly ? 'demo' : 'dev'}, not sent) recipients=${opts.to.length + (opts.cc?.length ?? 0)}`)
     }
     return { status: 'logged', messageId: info.messageId }
   }

@@ -27,7 +27,7 @@ function setupTeam(dataset: 'spec' | 'extended') {
     const id = uid()
     members[name] = id
     dbRun('INSERT INTO members (id, name, email, role, avatarColor, joinedAt, isActive, teamId) VALUES (?, ?, ?, ?, ?, ?, 1, ?)',
-      [id, name, `${name.split(' ')[0].toLowerCase()}@team.de`, '["Developer"]', '#6366f1', '2023-01-01', teamId])
+      [id, name, `${name.split(' ')[0].toLowerCase()}@team.example`, '["Developer"]', '#6366f1', '2023-01-01', teamId])
   }
   const today = localDateISO()
   const add = (memberId: string, start: string, end: string) => dbRun(

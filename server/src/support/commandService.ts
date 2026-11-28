@@ -288,7 +288,7 @@ export async function executeCommand(
         results.push({ key: step.key, ok: true, status: 'manual_confirmed' })
         continue
       }
-      const d = await deliver(m)
+      const d = await deliver(m, cfg)
       if (d.status === 'failed') {
         insertOutbox(teamId, { ...outboxBase, status: 'failed', stepKey: step.key, error: d.error, payload: { channel, templateKey: tpl.key, subject: m.subject } }, now)
         results.push({ key: step.key, ok: false, error: d.error })

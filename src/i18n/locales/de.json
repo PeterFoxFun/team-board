@@ -2211,7 +2211,7 @@
       "handover": "Übergabe"
     },
     "banner": {
-      "demo": "Demo-Modus – fiktive Tickets, keine Verbindung zu ServiceDesk Plus und keine echten Mails.",
+      "demo": "Demo-Modus – fiktive Tickets, keine Verbindung zu ServiceDesk Plus und keine echten Mails (werden nur protokolliert).",
       "connectReal": "Verbindung einrichten",
       "dryRun": "Testmodus – Schreibaktionen werden nur protokolliert."
     },
@@ -2508,6 +2508,7 @@
         }
       },
       "notifications": {
+        "demoTransport": "Demo-Modus: Es werden keine Mails verschickt, auch wenn SMTP eingerichtet ist – sie werden nur in der Server-Konsole protokolliert.",
         "devTransport": "Testbetrieb: Kein SMTP eingerichtet – Mails werden nur in der Server-Konsole protokolliert.",
         "noTransport": "Kein SMTP eingerichtet – es werden keine Mails verschickt (SMTP_HOST, siehe OPERATIONS.md).",
         "enabled": "Benachrichtigungen senden",
@@ -3031,7 +3032,7 @@
       },
       "addColleague": "Kollegen hinzufügen",
       "addAddress": "Adresse hinzufügen",
-      "addressPlaceholder": "name@firma.ch",
+      "addressPlaceholder": "name@firma.example",
       "removeAddress": "Adresse entfernen",
       "externalWarning": "Diese Mail geht an eine externe Adresse. Bitte prüfe Empfänger und Inhalt.",
       "externalConfirm": "Ich habe Empfänger und Inhalt geprüft und will an {{list}} senden.",
