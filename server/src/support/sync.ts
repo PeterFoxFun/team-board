@@ -6,6 +6,11 @@
 // Flow per team: lease → team queue (create/update, R1/R8/R9) → conversation metadata of changed
 // tickets (R3) → inquiry scan + marker (R2) → [first run in demo mode: demo seed] → Azure (R5).
 // Rules are pure functions (rules.ts); this file only fetches, compares and persists.
+//
+// Lease (SEC-22): TTL 120 s, renewed by a heartbeat every 30 s while the run lasts. A fixed TTL cannot
+// cover the longest run (initial import or conversation scan at ~2 requests/s can take many minutes), the
+// heartbeat can – and a crashed process still frees the team after at most 120 s. If a renewal fails (the
+// lease expired and another process took it), the run stops at the next phase boundary.
 import crypto from 'crypto'
 import { AdapterError, type ExternalConversation, type ExternalRequestDetail, type ExternalRequestSummary, type SupportSystemAdapter } from './adapters/adapter'
 import { createAdapter } from './adapters/registry'
@@ -13,7 +18,7 @@ import { azureProviderFor, type AzureProvider, type AzureWorkItem } from './azur
 import { applyDemoSeed } from './demoSeed'
 import {
   acquireLease, countCases, findCaseByExternal, getCase, getSyncState, insertCase, insertEvents, linksForTeam,
-  listCases, loadTeamSettings, markEventsInitial, maskedSecrets, readSecret, recordSignal, releaseLease,
+  listCases, loadTeamSettings, markEventsInitial, maskedSecrets, readSecret, recordSignal, releaseLease, renewLease,
   setSyncState, teamsWithSettings, updateCase, upsertLink,
 } from './repo'
 import {
@@ -297,6 +302,25 @@ async function syncAzure(teamId: string, cfg: SupportTeamSettings, system: strin
 
 const running = new Map<string, Promise<SyncOutcome>>()
 
+export const LEASE_TTL_MS = 120_000
+const LEASE_HEARTBEAT_MS = 30_000
+
+export interface LeaseHeartbeat { stop(): void; readonly lost: boolean }
+
+/** Renews the lease every `intervalMs` until stopped; `clock` gives the current (possibly simulated) time */
+export function startLeaseHeartbeat(teamId: string, owner: string, clock: () => Date, intervalMs = LEASE_HEARTBEAT_MS): LeaseHeartbeat {
+  let lost = false
+  const timer = setInterval(() => {
+    if (lost) return
+    if (!renewLease(teamId, owner, clock(), LEASE_TTL_MS)) {
+      lost = true
+      console.warn(`[support] sync lease of team ${teamId} lost – the run stops at the next step`)
+    }
+  }, intervalMs)
+  timer.unref()
+  return { stop: () => clearInterval(timer), get lost() { return lost } }
+}
+
 export interface RunOptions { reason?: string; forceAzure?: boolean; reconcile?: boolean; now?: Date }
 
 /** One synchronisation of a team. Parallel calls for the same team share the running promise. */
@@ -315,7 +339,10 @@ async function runTeamInner(teamId: string, opts: RunOptions): Promise<SyncOutco
   if (!isConfigured(record.stored, cfg, secrets.sdpToken.set && !secrets.sdpToken.unreadable)) return { ran: false, ok: true }
 
   const nowDate = opts.now ?? new Date()
-  if (!acquireLease(teamId, OWNER, nowDate)) return { ran: false, ok: true }
+  if (!acquireLease(teamId, OWNER, nowDate, LEASE_TTL_MS)) return { ran: false, ok: true }
+  const startedAt = Date.now()
+  const heartbeat = startLeaseHeartbeat(teamId, OWNER, () => new Date(nowDate.getTime() + Date.now() - startedAt))
+  const keepLease = () => { if (heartbeat.lost) throw new AdapterError('error', 'Sync lease lost') }
   const ctx: RuleContext = { cfg, now: nowDate.toISOString() }
   const stats: Stats = { created: 0, updated: 0, createdIds: [] }
   const all = getSyncState(teamId, 'all')
@@ -323,8 +350,11 @@ async function runTeamInner(teamId: string, opts: RunOptions): Promise<SyncOutco
     const adapter = createAdapter(teamId, cfg, { sdpToken: readSecret(teamId, 'sdpToken') })
     const initial = countCases(teamId, adapter.system) === 0
     await syncQueue(teamId, adapter, ctx, stats, { initial, reconcile: !!opts.reconcile })
+    keepLease()
     await syncInquiries(teamId, adapter, ctx, stats, initial)
+    keepLease()
     await syncMarker(teamId, adapter, ctx, stats)
+    keepLease()
     if (initial && adapter.kind === 'mock' && stats.created > 0) applyDemoSeed(teamId, cfg, nowDate)
     await syncAzure(teamId, cfg, adapter.system, ctx, initial || !!opts.forceAzure)
     if (initial) finishInitialImport(teamId, adapter.system, stats.createdIds)
@@ -343,6 +373,7 @@ async function runTeamInner(teamId: string, opts: RunOptions): Promise<SyncOutco
     console.error(`[support] sync of team ${teamId} failed: ${message}`)
     return { ran: true, ok: false, error: message }
   } finally {
+    heartbeat.stop()
     releaseLease(teamId, OWNER)
   }
 }

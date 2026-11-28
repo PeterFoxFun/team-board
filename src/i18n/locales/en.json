@@ -3087,7 +3087,8 @@
       "reason": {
         "write_disabled": "Write actions in the support system are off. Do the steps there and tick them off here.",
         "not_supported": "The support system cannot do these steps automatically yet. Do them there and tick them off here.",
-        "no_permission": "You may not write to the support system. Do the steps there and tick them off here."
+        "no_permission": "You may not write to the support system. Do the steps there and tick them off here.",
+        "no_timestamp": "The support system returns no last-changed time for this ticket. Without it, parallel changes cannot be detected, so the board does not write automatically here. Do the steps there and tick them off here."
       },
       "stale": "The support system was not reachable – the last known state is shown.",
       "unmet": {

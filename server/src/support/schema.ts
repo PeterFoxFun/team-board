@@ -185,6 +185,14 @@ export function ensureSupportSchema(): void {
     createdAt      TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_support_notif_due ON support_notifications (status, dueAt);
+
+  -- Rate limit history (SEC-22), at = epoch ms; rows older than the window are deleted when a slot is taken
+  CREATE TABLE IF NOT EXISTS support_rate_events (
+    userId  TEXT NOT NULL,
+    kind    TEXT NOT NULL,
+    at      INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_support_rate_events ON support_rate_events (userId, kind, at);
   `)
 
   // ─── Migration of an existing table: deputy per duty assignment (NULL = predecessor rule) ───

@@ -3087,7 +3087,8 @@
       "reason": {
         "write_disabled": "Schreibaktionen im Support-System sind aus. Erledige die Schritte dort und hake sie hier ab.",
         "not_supported": "Das Support-System kann diese Schritte noch nicht automatisch. Erledige sie dort und hake sie hier ab.",
-        "no_permission": "Du hast kein Recht für Schreibaktionen im Support-System. Erledige die Schritte dort und hake sie hier ab."
+        "no_permission": "Du hast kein Recht für Schreibaktionen im Support-System. Erledige die Schritte dort und hake sie hier ab.",
+        "no_timestamp": "Das Support-System liefert für dieses Ticket keinen Änderungszeitpunkt. Ohne ihn lassen sich parallele Änderungen nicht erkennen, deshalb schreibt das Board hier nicht automatisch. Erledige die Schritte dort und hake sie hier ab."
       },
       "stale": "Das Support-System war nicht erreichbar – angezeigt wird der letzte Stand.",
       "unmet": {

@@ -143,7 +143,7 @@ const MAX_ARRAY = 200
 
 /**
  * Value ranges, clamped (not dropped). They bound the load on the support system with the team token
- * and keep a sync run within its lease (SEC-04/SEC-22).
+ * and keep a sync run reasonably short (SEC-04; the lease itself is renewed by a heartbeat, SEC-22).
  */
 const RANGES: Record<string, readonly [number, number]> = {
   'sync.intervalMinutes': [1, 1440],

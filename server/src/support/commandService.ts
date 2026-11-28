@@ -7,8 +7,9 @@
 //
 // API mode (Phase 4 – 04_TECHNIK.md §7, guard rails 05_INTEGRATIONEN.md §2.5):
 //   1. mode check (writeEnabled, adapter capability, permission) – otherwise mode_unavailable
-//   2. rate limit: 30 API commands per user and 10 minutes (in memory, per process)
-//   3. fresh fetch; last_updated_time ≠ the one of the preview → conflict (409), nothing is written
+//   2. rate limit: 30 API commands per user and 10 minutes (history in SQLite, SEC-22)
+//   3. fresh fetch; no last_updated_time → mode_unavailable/no_timestamp (SEC-29);
+//      last_updated_time ≠ the one of the preview → conflict (409); nothing is written in both cases
 //   4. the same checks as guided (preconditions, confirmations of remaining manual steps, mail blockers)
 //   5. steps strictly one after another, the first failure stops the command; dryRun → outbox 'dry_run'
 //      and no call to the support system
@@ -20,13 +21,13 @@
 import { AdapterError, type ExternalRequestDetail, type SupportSystemAdapter } from './adapters/adapter'
 import { createAdapter } from './adapters/registry'
 import {
-  buildCommandPreview, missingConfirmations, rateWindow, recipientIdsFor, sameInstant, verifyWrite,
+  API_COMMAND_LIMIT, buildCommandPreview, missingConfirmations, rateWindow, recipientIdsFor, sameInstant, verifyWrite,
   type CommandDefinition, type CommandOverrides, type CommandPreview, type ManualReason, type PreviewEnv, type WriteTarget,
 } from './commands'
 import { composeMail, deliver, defaultChannel, type MailContext } from './mail'
 import { loadMailContext, recordSentMail, withCommitment, type MailUser } from './mailService'
 import { kickNotifications } from './notifications'
-import { getCase, insertEvents, insertOutbox, markRead, readSecret, setOutboxStatus, updateCase } from './repo'
+import { clearRateEvents, getCase, insertEvents, insertOutbox, markRead, readSecret, setOutboxStatus, takeRateSlot, updateCase } from './repo'
 import { laneChange, markCommitmentCommunicated, type NewEvent } from './rules'
 import { refreshCaseDetailed } from './sync'
 import { resolveTemplate } from './templates'
@@ -96,18 +97,19 @@ export async function previewCommand(
 
 // ─── Rate limit (API mode) ───────────────────────────────────────────────────
 
-const apiRuns = new Map<string, number[]>()
+// History in SQLite (support_rate_events, SEC-22): survives iisnode recycling and holds across several
+// processes. Every API attempt counts, conflicts (409) included.
+const RATE_KIND = 'api_command'
 
 /** Tests only */
 export function resetCommandRateLimit(): void {
-  apiRuns.clear()
+  clearRateEvents(RATE_KIND)
 }
 
 function takeApiSlot(user: MailUser, now = Date.now()): { allowed: boolean; retryAfterSec: number } {
-  const key = user.userId || user.name
-  const w = rateWindow(apiRuns.get(key) ?? [], now)
-  apiRuns.set(key, w.history)
-  return w
+  const slot = takeRateSlot(user.userId || user.name, RATE_KIND, now, API_COMMAND_LIMIT)
+  if (slot.allowed) return { allowed: true, retryAfterSec: 0 }
+  return { allowed: false, retryAfterSec: Math.max(1, rateWindow(slot.recent, now).retryAfterSec) }
 }
 
 // ─── Execute ─────────────────────────────────────────────────────────────────
@@ -176,6 +178,9 @@ export async function executeCommand(
     } catch (err) {
       return { ok: false, code: 'support_unreachable', error: err instanceof AdapterError ? err.code : 'error' }
     }
+    // Without a fresh last_updated_time the conflict check cannot work (SEC-29) → nothing is written.
+    // This also covers expectedExternalUpdatedAt = null: it can only ever match a missing timestamp.
+    if (!fresh.updatedAt) return { ok: false, code: 'mode_unavailable', reason: 'no_timestamp' }
     // Conflict: the ticket changed since the preview → nothing is written, the user reloads
     if (!sameInstant(fresh.updatedAt, body.expectedExternalUpdatedAt)) {
       return { ok: false, code: 'conflict', conflict: { updatedAt: fresh.updatedAt ?? null, status: fresh.status, technicianName: fresh.technician?.name }, case: base }

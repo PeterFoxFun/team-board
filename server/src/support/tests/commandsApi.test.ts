@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { getMockState, MockAdapter, resetMockState, simulate } from '../adapters/mock/mockAdapter'
 import { getCommand, rateWindow, sameInstant, verifyWrite, writeTarget, API_COMMAND_LIMIT } from '../commands'
 import { executeCommand, previewCommand, resetCommandRateLimit, type ExecuteBody } from '../commandService'
-import { findCaseByDisplayId, listCaseEvents, listOutbox } from '../repo'
+import { findCaseByDisplayId, listCaseEvents, listOutbox, takeRateSlot } from '../repo'
 import { DEFAULT_SETTINGS, DEMO_PRESET, deepMerge, mergeSettings } from '../settings'
 import { ensureSupportSchema } from '../schema'
 import { runTeam } from '../sync'
@@ -276,5 +276,48 @@ describe('commands – API mode (mock, acceptance phase 4)', () => {
     const other = await executeCommand(team.teamId, caseOf('12410'), cfg, user('Anna Müller'), def, body, allowed)
     assert.equal(!other.ok && other.code, 'conflict', 'the limit is per user')
     resetCommandRateLimit()
+  })
+
+  test('SEC-22: the history lives in SQLite – after a "restart" (no process state) the 31st attempt is refused', async () => {
+    resetCommandRateLimit()
+    // 30 attempts of an earlier process, 5 minutes ago; this process has no state of its own
+    const fiveMinAgo = Date.now() - 5 * 60_000
+    for (let i = 0; i < API_COMMAND_LIMIT.max; i++) assert.equal(takeRateSlot(team.users['Max Berger'], 'api_command', fiveMinAgo + i, API_COMMAND_LIMIT).allowed, true)
+    const body: ExecuteBody = { mode: 'api', expectedExternalUpdatedAt: '2000-01-01T00:00:00.000Z', confirmedSteps: [], overrides: {} }
+    const out = await executeCommand(team.teamId, caseOf('12410'), cfg, user('Max Berger'), getCommand('mark_waiting_for_dev')!, body, allowed)
+    assert.equal(!out.ok && out.code, 'rate_limited')
+    if (!out.ok && out.code === 'rate_limited') assert.ok(out.retryAfterSec > 290 && out.retryAfterSec <= 300, String(out.retryAfterSec))
+    // Entries outside the window no longer count
+    assert.equal(takeRateSlot(team.users['Max Berger'], 'api_command', fiveMinAgo + API_COMMAND_LIMIT.windowMs, API_COMMAND_LIMIT).allowed, true)
+    resetCommandRateLimit()
+  })
+
+  test('SEC-29: fresh ticket without last_updated_time → guided in the preview, API execute refused, nothing written', async () => {
+    resetCommandRateLimit()
+    const r12410 = raw('12410')
+    const stamp = r12410.last_updated_time
+    delete r12410.last_updated_time
+    try {
+      const overrides = { commitment: { version: '12.3' } }
+      const { p } = await run('12410', 'mark_waiting_for_dev', { overrides })
+      assert.equal(p.mode, 'manual')
+      assert.equal(p.apiAvailable, false)
+      assert.equal(p.reasonIfManual, 'no_timestamp')
+      const before = JSON.stringify(r12410)
+      const outboxBefore = listOutbox(team.teamId, caseOf('12410').id).length
+      const laneBefore = caseOf('12410').lane
+      for (const expected of [null, '2026-11-27T09:00:00.000Z']) {
+        const out = await executeCommand(team.teamId, caseOf('12410'), cfg, user(), getCommand('mark_waiting_for_dev')!, {
+          mode: 'api', expectedExternalUpdatedAt: expected, confirmedSteps: ['mail'], overrides, confirmPlaceholders: true,
+        }, allowed)
+        assert.deepEqual(!out.ok && out.code === 'mode_unavailable' ? out.reason : out, 'no_timestamp', `expected=${expected}`)
+      }
+      assert.equal(JSON.stringify(r12410), before, 'mock ticket untouched')
+      assert.equal(listOutbox(team.teamId, caseOf('12410').id).length, outboxBefore, 'no outbox row')
+      assert.equal(caseOf('12410').lane, laneBefore)
+    } finally {
+      r12410.last_updated_time = stamp
+      resetCommandRateLimit()
+    }
   })
 })

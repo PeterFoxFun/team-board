@@ -473,8 +473,44 @@ export function acquireLease(teamId: string, owner: string, now: Date, ttlMs = 1
   return r.changes === 1
 }
 
+/**
+ * Heartbeat of a running sync (SEC-22): pushes the lease forward, but only for its owner.
+ * false = the lease is gone or belongs to someone else (the run should stop).
+ */
+export function renewLease(teamId: string, owner: string, now: Date, ttlMs = 120_000): boolean {
+  return dbRun(
+    "UPDATE support_sync_state SET leaseUntil = ? WHERE teamId = ? AND source = 'all' AND leaseOwner = ?",
+    [new Date(now.getTime() + ttlMs).toISOString(), teamId, owner],
+  ).changes === 1
+}
+
 export function releaseLease(teamId: string, owner: string): void {
   dbRun("UPDATE support_sync_state SET leaseUntil = NULL, leaseOwner = NULL WHERE teamId = ? AND source = 'all' AND leaseOwner = ?", [teamId, owner])
+}
+
+// ─── Rate limit history (SEC-22: in SQLite, so it survives restarts and holds across processes) ───
+
+/**
+ * Takes one slot of a sliding window: the INSERT only happens while fewer than `max` events of this key
+ * and kind lie inside the window – one statement, so two processes cannot both take the last slot.
+ * Old rows of the kind are cleaned up on the way. `at` = epoch milliseconds.
+ */
+export function takeRateSlot(key: string, kind: string, now: number, limit: { max: number; windowMs: number }): { allowed: boolean; recent: number[] } {
+  const since = now - limit.windowMs
+  dbRun('DELETE FROM support_rate_events WHERE kind = ? AND at <= ?', [kind, since])
+  const inserted = dbRun(
+    `INSERT INTO support_rate_events (userId, kind, at)
+     SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM support_rate_events WHERE userId = ? AND kind = ? AND at > ?) < ?`,
+    [key, kind, now, key, kind, since, limit.max],
+  ).changes === 1
+  if (inserted) return { allowed: true, recent: [] }
+  const recent = dbAll<{ at: number }>('SELECT at FROM support_rate_events WHERE userId = ? AND kind = ? AND at > ? ORDER BY at', [key, kind, since])
+  return { allowed: false, recent: recent.map((r) => Number(r.at)) }
+}
+
+/** Tests only: forget the history of a kind */
+export function clearRateEvents(kind: string): void {
+  dbRun('DELETE FROM support_rate_events WHERE kind = ?', [kind])
 }
 
 /** true = first time this signal is seen (and it is now recorded) */

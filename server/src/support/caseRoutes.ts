@@ -449,6 +449,8 @@ router.post('/:id/commands/:commandId/execute', async (req, res) => {
   if (!def) return res.status(404).json({ error: 'Unknown command', code: 'unknown_command' })
   const mode = parseMode(req.body?.mode ?? 'manual')
   if (!mode) return res.status(400).json({ error: 'Unknown mode', code: 'invalid_mode' })
+  // null is accepted (preview without timestamp), but never leads to a write: a fresh ticket without
+  // last_updated_time aborts with mode_unavailable/no_timestamp, one with a timestamp is a conflict (SEC-29)
   const expected = req.body?.expectedExternalUpdatedAt
   if (mode === 'api' && expected !== null && typeof expected !== 'string') {
     return res.status(400).json({ error: 'expectedExternalUpdatedAt is required in API mode', code: 'expected_missing' })

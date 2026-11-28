@@ -179,7 +179,8 @@ export interface CommandStepPreview {
   }
 }
 
-export type ManualReason = 'write_disabled' | 'not_supported' | 'no_permission'
+/** no_timestamp = the fresh ticket has no last_updated_time, so the conflict check cannot work (SEC-29) */
+export type ManualReason = 'write_disabled' | 'not_supported' | 'no_permission' | 'no_timestamp'
 
 export interface CommandPreview {
   commandId: string
@@ -313,7 +314,10 @@ export function buildCommandPreview(def: CommandDefinition, ctx: MailContext, en
     support.set(key, !env.write?.[effect.kind] ? 'not_supported' : target ? true : 'not_configured')
   }
   const apiCapable = [...support.values()].some((s) => s === true)
-  const apiAvailable = env.writeEnabled && env.canWrite && apiCapable
+  // Fresh ticket without last_updated_time: no conflict check possible → API mode off (SEC-29).
+  // Without a fresh ticket (not reachable) execution fetches again and decides there.
+  const noTimestamp = !!fresh && !fresh.updatedAt
+  const apiAvailable = env.writeEnabled && env.canWrite && apiCapable && !noTimestamp
   const mode: CommandPreview['mode'] = apiAvailable && env.requestedMode !== 'manual' ? 'api' : 'manual'
   const dryRun = mode === 'api' && env.dryRun !== false
 
@@ -386,7 +390,8 @@ export function buildCommandPreview(def: CommandDefinition, ctx: MailContext, en
     : !env.writeEnabled ? 'write_disabled'
       : !env.canWrite ? 'no_permission'
         : !apiCapable ? 'not_supported'
-          : undefined
+          : noTimestamp ? 'no_timestamp'
+            : undefined
   return {
     commandId: def.id,
     mode,

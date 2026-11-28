@@ -550,7 +550,7 @@ export interface SupportCommandStep {
 export interface SupportCommandPreview {
   commandId: SupportCommandId
   mode: 'api' | 'manual'
-  reasonIfManual?: 'write_disabled' | 'not_supported' | 'no_permission'
+  reasonIfManual?: 'write_disabled' | 'not_supported' | 'no_permission' | 'no_timestamp'
   /** The user may switch between automatic and guided */
   apiAvailable: boolean
   /** API mode in test mode: support-system steps are only logged */
