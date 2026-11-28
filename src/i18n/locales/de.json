@@ -2356,7 +2356,7 @@
       },
       "errors": {
         "adminOnly": "Nur Admins können die Einstellungen ändern.",
-        "invalidBaseUrl": "Die Basis-URL ist ungültig (https://…, ohne Benutzer, Parameter oder #)."
+        "invalidBaseUrl": "Die Basis-URL ist ungültig. Erlaubt ist nur https://… ohne Benutzer, Parameter oder # (http:// nur für localhost in Test-Umgebungen), damit das Authtoken verschlüsselt übertragen wird."
       },
       "connection": {
         "adminOnly": "Die Verbindung zum Support-System ändern nur Admins, weil sie bestimmt, wohin der Zugangsschlüssel geschickt wird.",
@@ -2372,9 +2372,11 @@
         },
         "demoApplied": "Demo-Werte wurden in alle Abschnitte eingetragen.",
         "baseUrl": "Basis-URL",
-        "baseUrlHint": "Adresse der ServiceDesk-Plus-Instanz, z. B. https://servicedesk.firma.local",
+        "baseUrlHint": "Adresse der ServiceDesk-Plus-Instanz, nur https://, z. B. https://servicedesk.firma.local",
         "token": "Authtoken des Team-Accounts",
         "tokenHint": "Wird verschlüsselt gespeichert und nie angezeigt.",
+        "tokenWillReset": "Die Adresse wurde geändert. Beim Speichern wird das hinterlegte Authtoken gelöscht, damit es nie an eine andere Adresse geht. Bitte erst speichern und das Token danach neu eingeben.",
+        "tokenCleared": "Die Adresse hat sich geändert, das Authtoken wurde gelöscht. Bitte neu eingeben.",
         "urlPattern": "Link-Muster für Tickets",
         "urlPatternHint": "Platzhalter {baseUrl} und {id}. Wird für „In SDP öffnen“ verwendet.",
         "write": {
@@ -2415,6 +2417,7 @@
         "tls": "Das Zertifikat des Servers wird nicht vertraut. Interne CA über NODE_EXTRA_CA_CERTS einrichten (OPERATIONS.md).",
         "timeout": "ServiceDesk Plus hat nicht rechtzeitig geantwortet.",
         "error": "Der Test ist fehlgeschlagen.",
+        "token_reentry": "Die Adresse weicht von der gespeicherten ab. Das hinterlegte Authtoken wird dorthin nicht geschickt: bitte erst speichern und das Token danach neu eingeben.",
         "throttled": "Bitte einen Moment warten, bevor du erneut testest.",
         "showSample_one": "{{count}} Beispiel anzeigen",
         "showSample_other": "{{count}} Beispiele anzeigen"

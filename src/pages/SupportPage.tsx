@@ -120,8 +120,9 @@ export default function SupportPage() {
   async function startDemo() {
     setDemoLoading(true)
     try {
-      await applyDemo()
+      const saved = await applyDemo()
       toast.success(t('support.setup.demoApplied'))
+      if (saved.secretsCleared?.includes('sdpToken')) toast.warning(t('support.settings.connection.tokenCleared'))
     } catch {
       toast.error(t('common.saveError'))
     } finally {

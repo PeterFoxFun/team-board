@@ -83,7 +83,8 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 class AzureRestProvider implements AzureProvider {
   readonly kind = 'azure'
-  private http = axios.create({ timeout: 20_000 })
+  // No redirects (SEC-08): the PAT must only go to the configured host. A 3xx is an error, not retried.
+  private http = axios.create({ timeout: 20_000, maxRedirects: 0 })
 
   constructor(private readonly cfg: SupportTeamSettings, readonly organization: string, readonly project: string, private readonly pat: string) {}
 
@@ -104,6 +105,7 @@ class AzureRestProvider implements AzureProvider {
         return res.data
       } catch (err) {
         const status = (err as AxiosError).response?.status
+        if (status && status >= 300 && status < 400) throw new Error(`Azure DevOps unexpected redirect (HTTP ${status})`)
         const retryable = !status || status === 429 || status >= 500
         // Never pass the axios error on: its config contains the Authorization header
         if (!retryable || attempt >= 3) throw new Error(status ? `Azure DevOps HTTP ${status}` : 'Azure DevOps not reachable')

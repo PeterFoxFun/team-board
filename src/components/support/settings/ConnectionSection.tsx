@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Lock, Plug, FlaskConical, ShieldCheck } from 'lucide-react'
+import { Lock, Plug, FlaskConical, ShieldCheck, AlertTriangle } from 'lucide-react'
 import Field from '@/components/ui/Field'
 import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
@@ -21,6 +21,12 @@ interface ConnectionSectionProps {
   onSecretStored: () => void
 }
 
+/** Where the token is sent – same rule as secretTarget() on the server ('' = nowhere yet) */
+function tokenTarget(c: SupportTeamSettings['connection']): string {
+  const url = c.baseUrl.replace(/\/+$/, '')
+  return c.kind === 'mock' || !url ? '' : `${c.kind}|${url}`
+}
+
 /**
  * System, base URL, token, "test connection" and the write switches.
  * Only admins may change this section: the base URL decides where the authtoken is sent.
@@ -31,6 +37,9 @@ export default function ConnectionSection({ draft, update, applyPartial, setting
   const [result, setResult] = useState<SupportConnectionTestResult | null>(null)
   const isAdmin = settings.isAdmin
   const c = draft.connection
+  // The stored token is bound to the saved address: changing it removes the token on save (SEC-08)
+  const savedTarget = tokenTarget(settings.config.connection)
+  const tokenWillReset = settings.secrets.sdpToken.set && savedTarget !== '' && savedTarget !== tokenTarget(c)
 
   function changeKind(kind: SupportTeamSettings['connection']['kind']) {
     setResult(null)
@@ -72,6 +81,13 @@ export default function ConnectionSection({ draft, update, applyPartial, setting
         </Select>
       </Field>
 
+      {tokenWillReset && (
+        <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          {t('support.settings.connection.tokenWillReset')}
+        </p>
+      )}
+
       {c.kind === 'mock' ? (
         <>
           <p className="flex items-start gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600 dark:bg-slate-800/70 dark:text-slate-300">
@@ -93,7 +109,7 @@ export default function ConnectionSection({ draft, update, applyPartial, setting
               onChange={(e) => update((d) => { d.connection.baseUrl = e.target.value.trim() })} />
           </Field>
           <Field label={t('support.settings.connection.token')} hint={t('support.settings.connection.tokenHint')}>
-            <SecretField kind="sdpToken" secret={settings.secrets.sdpToken} isAdmin={isAdmin} keyConfigured={settings.secretKeyConfigured} onStored={onSecretStored} />
+            <SecretField kind="sdpToken" secret={settings.secrets.sdpToken} isAdmin={isAdmin} keyConfigured={settings.secretKeyConfigured} onStored={onSecretStored} locked={tokenWillReset} />
           </Field>
           <Field label={t('support.settings.connection.urlPattern')} htmlFor="sc-pattern" hint={t('support.settings.connection.urlPatternHint')}>
             <input id="sc-pattern" className="form-input font-mono text-xs" disabled={!isAdmin} value={c.requestUrlPattern}

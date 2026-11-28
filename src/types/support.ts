@@ -445,6 +445,8 @@ export interface SupportSettingsResponse {
   updatedBy: string | null
   /** smtp = real mails, json = dev fallback (only logged), none = mails off */
   mailTransport: 'smtp' | 'json' | 'none'
+  /** Secrets removed by this save because their address changed – enter them again */
+  secretsCleared?: Array<'sdpToken' | 'azurePat'>
 }
 
 // ─── Phase 2: mails, commands, templates, diagnosis, find support ───────────
@@ -629,7 +631,7 @@ export interface SupportFindSupportResponse { skills: Array<{ id: string; name: 
 
 export type SupportTestCode =
   | 'connected' | 'connected_no_group' | 'missing_base_url' | 'missing_token' | 'unauthorized'
-  | 'not_found' | 'unreachable' | 'tls' | 'timeout' | 'error'
+  | 'not_found' | 'unreachable' | 'tls' | 'timeout' | 'error' | 'token_reentry'
 
 export interface SupportConnectionTestResult {
   ok: boolean

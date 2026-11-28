@@ -267,13 +267,47 @@ export function isConfigured(stored: boolean, cfg: SupportTeamSettings, hasSdpTo
   return !!cfg.connection.baseUrl && hasSdpToken
 }
 
-/** Basic check of a base URL: http(s), no credentials, no query/fragment */
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
+
+/**
+ * Check of a base URL that a secret is sent to (SEC-08): https only, no credentials, no query/fragment.
+ * http:// is only accepted for localhost/127.0.0.1/[::1] outside production (tests, local fake SDP),
+ * because the token would otherwise travel readable through the network. Empty = not configured.
+ */
 export function validateBaseUrl(value: string): boolean {
   if (!value) return true
   try {
     const u = new URL(value)
-    return (u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password && !u.search && !u.hash
+    if (u.username || u.password || u.search || u.hash) return false
+    if (u.protocol === 'https:') return true
+    return u.protocol === 'http:' && LOOPBACK_HOSTS.has(u.hostname) && process.env.NODE_ENV !== 'production'
   } catch {
     return false
   }
+}
+
+/** Secrets that are sent to an address from the settings (the mailbox secret is not used yet) */
+export type TargetedSecret = 'sdpToken' | 'azurePat'
+
+/** Where a stored secret is sent; '' = nowhere (demo data or no address yet) */
+export function secretTarget(cfg: SupportTeamSettings, kind: TargetedSecret): string {
+  if (kind === 'sdpToken') {
+    const url = cfg.connection.baseUrl.replace(/\/+$/, '')
+    return cfg.connection.kind === 'mock' || !url ? '' : `${cfg.connection.kind}|${url}`
+  }
+  const url = cfg.azure.baseUrl.replace(/\/+$/, '')
+  return cfg.azure.mock || !url ? '' : url
+}
+
+/**
+ * Secrets that must be entered again because their address changed (SEC-08): a stored secret is
+ * bound to the address it was used with, so an admin cannot redirect it to another host just by
+ * changing the base URL (or the system). A first address (from '' to a value) keeps the secret,
+ * so the token can be stored before the URL is saved during the first setup.
+ */
+export function secretsToReset(current: SupportTeamSettings, next: SupportTeamSettings): TargetedSecret[] {
+  return (['sdpToken', 'azurePat'] as const).filter((kind) => {
+    const before = secretTarget(current, kind)
+    return before !== '' && before !== secretTarget(next, kind)
+  })
 }

@@ -2356,7 +2356,7 @@
       },
       "errors": {
         "adminOnly": "Only admins can change the settings.",
-        "invalidBaseUrl": "The base URL is invalid (https://…, without user, parameters or #)."
+        "invalidBaseUrl": "The base URL is invalid. Only https://… without user, parameters or # is allowed (http:// only for localhost in test environments), so the authtoken is sent encrypted."
       },
       "connection": {
         "adminOnly": "Only admins change the connection to the support system, because it decides where the access key is sent.",
@@ -2372,9 +2372,11 @@
         },
         "demoApplied": "Demo values were filled into all sections.",
         "baseUrl": "Base URL",
-        "baseUrlHint": "Address of the ServiceDesk Plus instance, e.g. https://servicedesk.company.local",
+        "baseUrlHint": "Address of the ServiceDesk Plus instance, https:// only, e.g. https://servicedesk.company.local",
         "token": "Authtoken of the team account",
         "tokenHint": "Stored encrypted and never shown.",
+        "tokenWillReset": "The address was changed. Saving removes the stored authtoken, so it is never sent to another address. Please save first and then enter the token again.",
+        "tokenCleared": "The address changed, the authtoken was removed. Please enter it again.",
         "urlPattern": "Link pattern for tickets",
         "urlPatternHint": "Placeholders {baseUrl} and {id}. Used for \"Open in SDP\".",
         "write": {
@@ -2415,6 +2417,7 @@
         "tls": "The server certificate is not trusted. Configure the internal CA via NODE_EXTRA_CA_CERTS (OPERATIONS.md).",
         "timeout": "ServiceDesk Plus did not answer in time.",
         "error": "The test failed.",
+        "token_reentry": "The address differs from the saved one. The stored authtoken is not sent there: please save first and then enter the token again.",
         "throttled": "Please wait a moment before testing again.",
         "showSample_one": "Show {{count}} example",
         "showSample_other": "Show {{count}} examples"

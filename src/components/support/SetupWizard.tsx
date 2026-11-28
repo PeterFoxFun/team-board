@@ -40,6 +40,7 @@ export default function SetupWizard({ isOpen, onClose, settings }: SetupWizardPr
       const saved = await saveSettings(draft)
       if (saved.configured) toast.success(t('support.setup.done'))
       else toast.warning(t('support.setup.savedIncomplete'))
+      if (saved.secretsCleared?.includes('sdpToken')) toast.warning(t('support.settings.connection.tokenCleared'))
       onClose()
     } catch (err) {
       const code = err instanceof ApiError ? err.code : undefined

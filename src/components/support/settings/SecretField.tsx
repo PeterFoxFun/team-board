@@ -15,13 +15,15 @@ interface SecretFieldProps {
   keyConfigured: boolean
   /** Called after a successful store, so the parent can reload the masked state */
   onStored: () => void
+  /** Storing is blocked for now (e.g. unsaved address change that will remove the token) */
+  locked?: boolean
 }
 
 /**
  * A secret is never shown or sent back – only "stored · •••• 1234".
  * Storing happens immediately (own endpoint), independent of the settings form.
  */
-export default function SecretField({ kind, secret, isAdmin, keyConfigured, onStored }: SecretFieldProps) {
+export default function SecretField({ kind, secret, isAdmin, keyConfigured, onStored, locked = false }: SecretFieldProps) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState('')
@@ -62,7 +64,7 @@ export default function SecretField({ kind, secret, isAdmin, keyConfigured, onSt
     )
   }
 
-  if (!editing) {
+  if (!editing || locked) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
@@ -73,7 +75,7 @@ export default function SecretField({ kind, secret, isAdmin, keyConfigured, onSt
               ? <span className="font-mono">{t('support.settings.secret.storedMasked', { last4: secret.last4 ?? '••••' })}</span>
               : t('support.settings.secret.notSet')}
         </span>
-        <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
+        <Button size="sm" variant="secondary" disabled={locked} onClick={() => setEditing(true)}>
           {secret.set ? t('support.settings.secret.replace') : t('support.settings.secret.set')}
         </Button>
       </div>

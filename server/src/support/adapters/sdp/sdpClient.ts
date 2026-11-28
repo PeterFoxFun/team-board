@@ -6,6 +6,8 @@
 //   (429, connection refused, DNS) – a retried write after a timeout or 5xx could apply twice.
 // - Errors are converted into AdapterError with a safe message: axios errors carry the request config
 //   including the authtoken header, so they are never logged or passed on as they are.
+// - Redirects are never followed (SEC-08): follow-redirects only strips Authorization/Cookie on a host
+//   change, not the custom authtoken header. A 3xx becomes an AdapterError and is not retried.
 import axios, { type AxiosAdapter, type AxiosError, type AxiosInstance } from 'axios'
 import { AdapterError } from '../adapter'
 
@@ -55,6 +57,7 @@ export class SdpClient {
         authtoken: opts.token,
         Accept: 'application/vnd.manageengine.sdp.v3+json',
       },
+      maxRedirects: 0,
       ...(opts.transport ? { adapter: opts.transport } : {}),
     })
   }
@@ -91,6 +94,7 @@ export class SdpClient {
           : await this.http.get<T>(path, {
               params: inputData !== undefined ? { input_data: JSON.stringify(inputData) } : undefined,
             })
+        if (res.status >= 300 && res.status < 400) throw redirectError(res.status)
         // TODO(verify): some builds answer HTTP 200 with status_code ≠ 2000 in response_status
         const { statusCode, message } = responseMessage(res.data)
         if (statusCode !== undefined && statusCode !== 2000) {
@@ -101,6 +105,7 @@ export class SdpClient {
         if (err instanceof AdapterError) throw err
         const e = err as AxiosError
         const status = e.response?.status
+        if (status && status >= 300 && status < 400) throw redirectError(status)
         // Network errors are retried only when they can be transient (not DNS or certificate problems);
         // writes only when the server certainly did not process them
         const retryable = write
@@ -112,6 +117,11 @@ export class SdpClient {
       }
     }
   }
+}
+
+/** A redirect could send the authtoken to another host – never followed, never retried */
+function redirectError(status: number): AdapterError {
+  return new AdapterError('error', `Unexpected redirect (HTTP ${status})`, status)
 }
 
 /** Translates an axios error into a safe AdapterError (no headers, no URLs with tokens, no bodies) */

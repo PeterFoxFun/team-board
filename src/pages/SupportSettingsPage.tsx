@@ -55,8 +55,9 @@ export default function SupportSettingsPage() {
     if (!draft) return
     setSaving(true)
     try {
-      await saveSettings(draft)
+      const saved = await saveSettings(draft)
       toast.success(t('common.saved'))
+      if (saved.secretsCleared?.includes('sdpToken')) toast.warning(t('support.settings.connection.tokenCleared'))
     } catch (err) {
       const code = err instanceof ApiError ? err.code : undefined
       toast.error(

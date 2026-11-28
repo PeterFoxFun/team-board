@@ -7,7 +7,8 @@ import { createAdapter } from './adapters/registry'
 import { getSecretKey, SecretKeyError } from './crypto'
 import { loadTeamSettings, maskedSecrets, readSecret, saveTeamSettings, storeSecret } from './repo'
 import {
-  DEMO_PRESET, TEAM_EDITABLE_PATHS, changedAdminPaths, deepMerge, isConfigured, mergeSettings, sanitizeSettings, validateBaseUrl,
+  DEMO_PRESET, TEAM_EDITABLE_PATHS, changedAdminPaths, deepMerge, isConfigured, mergeSettings, sanitizeSettings, secretsToReset, validateBaseUrl,
+  type TargetedSecret,
 } from './settings'
 import { SECRET_KINDS, type SecretKind, type SupportTeamSettings } from './types'
 import { getTransporter, sendMail } from '../email'
@@ -54,7 +55,7 @@ router.use(supportAccessGuard)
 
 const userName = (req: Request) => req.user?.displayName ?? req.user?.username ?? ''
 
-function settingsResponse(req: Request) {
+function settingsResponse(req: Request, secretsCleared: TargetedSecret[] = []) {
   const teamId = req.teamId!
   const record = loadTeamSettings(teamId)
   const secrets = maskedSecrets(teamId)
@@ -73,7 +74,22 @@ function settingsResponse(req: Request) {
     mailTransport: getTransporter()?.mode ?? 'none',
     updatedAt: record.updatedAt ?? null,
     updatedBy: record.updatedBy ?? null,
+    /** Secrets removed by this save because their address changed (SEC-08) – the UI asks to re-enter them */
+    secretsCleared,
   }
+}
+
+/**
+ * Saves the settings and removes every stored secret whose address changed (SEC-08): a token is only
+ * ever sent to the address it was entered for. Only reachable for admins (connection/azure are admin-only).
+ */
+function saveWithSecretReset(req: Request, current: SupportTeamSettings, next: SupportTeamSettings): TargetedSecret[] {
+  const teamId = req.teamId!
+  saveTeamSettings(teamId, next, userName(req))
+  const cleared = secretsToReset(current, next).filter((kind) => maskedSecrets(teamId)[kind].set)
+  for (const kind of cleared) storeSecret(teamId, kind, '', userName(req))
+  if (cleared.length > 0) console.log(`[support] team ${teamId}: address changed, stored ${cleared.join(', ')} removed`)
+  return cleared
 }
 
 /** Applies a partial config to the stored one; returns the complete result or an error response */
@@ -86,7 +102,7 @@ function applyDraft(req: Request, draft: unknown): { ok: true; next: SupportTeam
   if (adminPaths.length > 0 && !isAdmin(req)) {
     return { ok: false, status: 403, body: { error: 'Only admins can change the support settings', code: 'admin_only', paths: adminPaths } }
   }
-  if (!validateBaseUrl(next.connection.baseUrl)) {
+  if (!validateBaseUrl(next.connection.baseUrl) || !validateBaseUrl(next.azure.baseUrl)) {
     return { ok: false, status: 422, body: { error: 'Invalid base URL', code: 'invalid_base_url' } }
   }
   return { ok: true, next, current }
@@ -101,16 +117,16 @@ router.get('/settings', (req, res) => {
 router.put('/settings', (req, res) => {
   const result = applyDraft(req, req.body?.config)
   if (!result.ok) return res.status(result.status).json(result.body)
-  saveTeamSettings(req.teamId!, result.next, userName(req))
-  res.json(settingsResponse(req))
+  const cleared = saveWithSecretReset(req, result.current, result.next)
+  res.json(settingsResponse(req, cleared))
 })
 
 /** Fills every field with the values of the fictional demo team (admin, because it changes the connection) */
 router.post('/settings/apply-demo', (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: 'Only admins can change the connection settings', code: 'admin_only' })
   const current = loadTeamSettings(req.teamId!).config
-  saveTeamSettings(req.teamId!, mergeSettings(deepMerge(current, DEMO_PRESET)), userName(req))
-  res.json(settingsResponse(req))
+  const cleared = saveWithSecretReset(req, current, mergeSettings(deepMerge(current, DEMO_PRESET)))
+  res.json(settingsResponse(req, cleared))
 })
 
 router.put('/settings/secret', (req, res) => {
@@ -142,13 +158,19 @@ router.post('/settings/test', async (req, res) => {
   const draft = applyDraft(req, req.body?.config ?? {})
   if (!draft.ok) return res.status(draft.status).json(draft.body)
   const cfg = draft.next
+  // A draft with another address never gets the stored token (SEC-08): save first, then enter it again
+  const tokenBound = secretsToReset(draft.current, cfg).includes('sdpToken')
+  const sdpToken = tokenBound ? undefined : readSecret(teamId, 'sdpToken')
+  if (tokenBound && readSecret(teamId, 'sdpToken')) {
+    return res.json({ ok: false, code: 'token_reentry', message: 'The address differs from the saved one – save it and enter the authtoken again' })
+  }
   const q = {
     groupNames: cfg.queue.groupNames,
     teamAccount: cfg.queue.teamAccount.email ? cfg.queue.teamAccount : undefined,
     closedStatuses: cfg.queue.closedStatuses,
   }
   try {
-    const adapter = createAdapter(teamId, cfg, { sdpToken: readSecret(teamId, 'sdpToken') })
+    const adapter = createAdapter(teamId, cfg, { sdpToken })
     if (adapter.kind !== 'mock') {
       const now = Date.now()
       if (now - (lastTest.get(teamId) ?? 0) < TEST_THROTTLE_MS) {
