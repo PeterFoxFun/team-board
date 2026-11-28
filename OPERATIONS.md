@@ -258,9 +258,10 @@ iisreset /noforce
 | `SUPPORT_TICK_SECRET` | (empty) | Support cockpit: shared secret for `POST /api/public/support/tick` (external clock, see below). Without it the route answers 404 |
 | `SUPPORT_SYNC_ENABLED` | `true` | Support cockpit: `false` switches the built-in 60-s sync scheduler off (e.g. on a second instance) |
 | `TZ` | system | Time zone of the server process, e.g. `Europe/Zurich`. The support cockpit uses server-local time for "today", the duty period and the meeting time |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | (empty) | Mail server (mentions, support cockpit replies and notifications). Without `SMTP_HOST` and outside production, mails go to a development transport that only logs recipients and subject in the console (outbox status `logged`); in production without `SMTP_HOST` no mails are sent |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | (empty) | Mail server (mentions, support cockpit replies and notifications). Without `SMTP_HOST` and outside production, mails go to a development transport that only logs the number of recipients in the console – no addresses, no subject (outbox status `logged`); in production without `SMTP_HOST` no mails are sent |
 | `APP_PUBLIC_URL` | `http://localhost:5173` | Absolute URL of the board, used for links in support cockpit mails, e.g. `https://intranet-server/board` (without `/#` – links are built as `<url>/#/support/...` because the app uses hash routing) |
 | `SUPPORT_MAIL_LOG` | `true` | `false` silences the console line of the development mail transport |
+| `SUPPORT_DEV_ENDPOINTS` | (empty) | Support cockpit, development only: `true` enables the demo endpoints `POST /api/support/dev/simulate` (users with `support` write) and `/dev/reset-demo` (admins) plus the "Custom event" menu in the demo banner. Only with demo data and only when `NODE_ENV` is not `production`; otherwise they answer 404. Never set it on a production server |
 
 Set via `web.config` `<appSettings>` (IIS) or a `server/.env` file (PM2 / standalone).
 
@@ -276,7 +277,8 @@ Set via `web.config` `<appSettings>` (IIS) or a `server/.env` file (PM2 / standa
 
   Stored credentials have the format `v1:<iv>:<authTag>:<ciphertext>`. When the key changes, enter the credentials again in the settings (no automatic re-encryption). The API only ever returns "set" and the last four characters.
 - **Permissions:** grant `support` (read/write) and, for automatic commands, `support-sdp-write` in the permission groups – both are `none` by default.
-- **Demo mode:** an admin can choose "Demo data" in the setup assistant or under Support duty → Settings. It uses fictional tickets bundled with the server and never contacts ServiceDesk Plus.
+- **Demo mode:** an admin can choose "Demo data" in the setup assistant or under Support duty → Settings. It uses fictional tickets bundled with the server and never contacts ServiceDesk Plus. Simulated events and the demo reset need `SUPPORT_DEV_ENDPOINTS=true` (development only, see the table above).
+- **Personal data in logs:** support cockpit log lines contain only team IDs, counts and error codes – no mail addresses, subjects or texts from ServiceDesk Plus. A reply without display name is stored with a masked sender (`p…@customer.example`).
 - **Connection settings** (system, base URL, token, write switches) can only be changed by admins, because the base URL decides where the token is sent.
 - **Base URL and token binding:** only `https://` base URLs are accepted (ServiceDesk Plus and Azure DevOps); `http://` only for `localhost`/`127.0.0.1`/`[::1]` and only when `NODE_ENV` is not `production` (tests, local fake server). HTTP redirects are never followed – a 3xx answer is reported as an error. Changing the base URL (or the system) removes the stored token; enter it again afterwards. The same applies to the team's own Azure DevOps PAT when `azure.baseUrl` changes.
 - **Tests:** `cd server && npm test` runs the support cockpit tests (no database, no network).

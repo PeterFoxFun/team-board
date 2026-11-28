@@ -83,9 +83,10 @@ export async function sendMail(opts: SendMailOptions): Promise<SendMailResult> {
     html: opts.html,
   })
   if (t.mode === 'json') {
-    // Dev fallback: show what would have been sent (addresses and subject only, no body)
+    // Dev fallback: only the number of recipients (SEC-21) – no addresses, no subject (it carries the
+    // ticket number and the customer's subject), no body. The outbox row holds the details.
     if (process.env.SUPPORT_MAIL_LOG !== 'false') {
-      console.log(`[email] (dev, not sent) to=${opts.to.join(', ')}${opts.cc?.length ? ` cc=${opts.cc.join(', ')}` : ''} subject="${opts.subject}"`)
+      console.log(`[email] (dev, not sent) recipients=${opts.to.length + (opts.cc?.length ?? 0)}`)
     }
     return { status: 'logged', messageId: info.messageId }
   }

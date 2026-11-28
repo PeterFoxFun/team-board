@@ -182,6 +182,20 @@ export function classifyConversation(conv: Pick<ExternalConversation, 'direction
   return internal.includes(domain) ? 'support' : 'customer'
 }
 
+/**
+ * Who wrote an inbound mail, as stored in the DB (case + event) – SEC-21 / 06 §4: never the full
+ * address of the requester. The display name if there is one, otherwise the address with the local
+ * part masked ("p…@customer.example"), otherwise nothing.
+ */
+export function senderLabel(from?: ExternalPerson): string | undefined {
+  const name = from?.name?.trim()
+  if (name) return name
+  const email = from?.email?.trim() ?? ''
+  const at = email.lastIndexOf('@')
+  if (at < 1 || at === email.length - 1) return undefined
+  return `${email[0]}…@${email.slice(at + 1)}`
+}
+
 /** Marks the new answer; waiting_external/done → us ("reopened") */
 export function applyInboundMail(
   c: Pick<SupportCase, 'lane'>,
@@ -189,8 +203,8 @@ export function applyInboundMail(
   ctx: RuleContext,
 ): RuleResult {
   const base: RuleResult = {
-    patch: { lastInboundAt: mail.at, lastInboundFrom: mail.from?.name ?? mail.from?.email },
-    events: [{ kind: 'inbound_mail', actorType: 'external', actorName: mail.from?.name, data: { from: mail.from?.name ?? mail.from?.email, fromRole: mail.role, at: mail.at, conversationId: mail.conversationId } }],
+    patch: { lastInboundAt: mail.at, lastInboundFrom: senderLabel(mail.from) },
+    events: [{ kind: 'inbound_mail', actorType: 'external', actorName: mail.from?.name?.trim() || undefined, data: { from: senderLabel(mail.from), fromRole: mail.role, at: mail.at, conversationId: mail.conversationId } }],
   }
   if (c.lane !== 'waiting_external' && c.lane !== 'done') return base
   const reopened: RuleResult = { patch: { closedAt: undefined }, events: [system('reopened', { fromLane: c.lane })] }

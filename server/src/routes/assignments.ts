@@ -16,6 +16,18 @@ function toAssignment(row: Row) {
   }
 }
 
+/**
+ * deputyMemberId (support duty deputy) from the request body: undefined = not sent, null = automatic
+ * predecessor rule, otherwise the id of a member of THIS team. 'invalid' → 400 (SEC-12, cockpit part).
+ */
+function parseDeputy(value: unknown, teamId: string | undefined): string | null | undefined | 'invalid' {
+  if (value === undefined) return undefined
+  if (value === null || value === '') return null
+  if (typeof value !== 'string') return 'invalid'
+  return dbGet('SELECT id FROM members WHERE id = ? AND teamId = ?', [value, teamId]) ? value : 'invalid'
+}
+const DEPUTY_ERROR = { error: 'deputyMemberId must be a member of this team.', code: 'invalid_deputy' }
+
 // GET /api/assignments/suggest/:type  — must be BEFORE /:id to avoid param conflict
 // Archived entries are INTENTIONALLY included – they count for the fairness algorithm.
 router.get('/suggest/:type', (req, res) => {
@@ -95,10 +107,12 @@ router.post('/', (req, res) => {
   if (!type || !memberId || !startDate || !endDate) {
     return res.status(400).json({ error: 'type, memberId, startDate and endDate are required.' })
   }
+  const deputy = parseDeputy(deputyMemberId, teamId)
+  if (deputy === 'invalid') return res.status(400).json(DEPUTY_ERROR)
   const id = uid()
   dbRun(
     'INSERT INTO assignments (id, type, memberId, sprintId, startDate, endDate, notes, isAutoSuggested, isSynthetic, isArchived, teamId, deputyMemberId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)',
-    [id, type, memberId, sprintId ?? null, startDate, endDate, notes, isAutoSuggested ? 1 : 0, teamId, typeof deputyMemberId === 'string' && deputyMemberId ? deputyMemberId : null],
+    [id, type, memberId, sprintId ?? null, startDate, endDate, notes, isAutoSuggested ? 1 : 0, teamId, deputy ?? null],
   )
   res.status(201).json(toAssignment(dbGet<Row>('SELECT * FROM assignments WHERE id = ?', [id])!))
 })
@@ -109,11 +123,12 @@ router.patch('/:id', (req, res) => {
   if (!dbGet('SELECT id FROM assignments WHERE id = ? AND teamId = ?', [id, req.teamId])) {
     return res.status(404).json({ error: 'Assignment not found.' })
   }
+  if (parseDeputy(req.body.deputyMemberId, req.teamId) === 'invalid') return res.status(400).json(DEPUTY_ERROR)
   const updates: string[] = []
   const values: unknown[] = []
   // deputyMemberId: deputy of a support duty assignment (null = automatic predecessor rule)
   for (const f of ['type', 'memberId', 'sprintId', 'startDate', 'endDate', 'notes', 'deputyMemberId']) {
-    if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(req.body[f] ?? null) }
+    if (req.body[f] !== undefined) { updates.push(`${f} = ?`); values.push(f === 'deputyMemberId' ? req.body[f] || null : req.body[f] ?? null) }
   }
   if (req.body.isAutoSuggested !== undefined) {
     updates.push('isAutoSuggested = ?'); values.push(req.body.isAutoSuggested ? 1 : 0)

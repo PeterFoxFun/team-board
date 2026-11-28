@@ -225,6 +225,7 @@ export interface SupportSyncInfo {
 export interface SupportSummary {
   configured: true
   system: 'mock' | 'sdp'
+  /** Demo events/reset available (mock + SUPPORT_DEV_ENDPOINTS=true + not production) */
   simulationAvailable: boolean
   dutyTypeName: string
   duty: SupportDutyInfo
@@ -449,6 +450,8 @@ export interface SupportSettingsResponse {
   secretsCleared?: Array<'sdpToken' | 'azurePat'>
   /** Last daily retention run: when, and how many done cases it deleted; null = never ran */
   retentionRun?: { lastRunAt: string; day: string; deleted: number } | null
+  /** Demo endpoints (simulate/reset) reachable: mock + SUPPORT_DEV_ENDPOINTS=true + not production */
+  devEndpoints?: boolean
 }
 
 // ─── Phase 2: mails, commands, templates, diagnosis, find support ───────────

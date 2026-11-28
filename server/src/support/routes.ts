@@ -7,7 +7,7 @@ import { createAdapter } from './adapters/registry'
 import { getSecretKey, SecretKeyError } from './crypto'
 import { loadTeamSettings, maskedSecrets, readSecret, saveTeamSettings, storeSecret } from './repo'
 import {
-  DEMO_PRESET, TEAM_EDITABLE_PATHS, changedAdminPaths, deepMerge, isConfigured, mergeSettings, sanitizeSettings, secretsToReset, validateBaseUrl,
+  DEMO_PRESET, TEAM_EDITABLE_PATHS, changedAdminPaths, deepMerge, devEndpointsEnabled, isConfigured, mergeSettings, sanitizeSettings, secretsToReset, validateBaseUrl,
   type TargetedSecret,
 } from './settings'
 import { SECRET_KINDS, type SecretKind, type SupportTeamSettings } from './types'
@@ -79,6 +79,8 @@ function settingsResponse(req: Request, secretsCleared: TargetedSecret[] = []) {
     secretsCleared,
     /** Last daily retention run (SEC-15): when, and how many done cases it deleted; null = never ran */
     retentionRun: lastRetentionRun(teamId),
+    /** Demo endpoints /dev/* reachable (mock + SUPPORT_DEV_ENDPOINTS=true + not production, SEC-11) */
+    devEndpoints: devEndpointsEnabled(record.config),
   }
 }
 

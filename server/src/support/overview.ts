@@ -7,6 +7,7 @@ import {
   getSyncState, linksForTeam, listCases, teamEventsByKinds, teamEventsSince, unreadByCase, unreadEvents,
 } from './repo'
 import { isTeamOwned } from './rules'
+import { devEndpointsEnabled } from './settings'
 import { getDutyInfo } from './dutyService'
 import { isRunning } from './sync'
 import { addDaysISO, localDateISO } from './time'
@@ -76,7 +77,7 @@ export function buildSummary(teamId: string, cfg: SupportTeamSettings, userId: s
   return {
     configured: true,
     system: systemOf(cfg),
-    simulationAvailable: cfg.connection.kind === 'mock' && process.env.NODE_ENV !== 'production',
+    simulationAvailable: devEndpointsEnabled(cfg),
     dutyTypeName: cfg.dutyResponsibilityTypeName,
     duty: getDutyInfo(teamId, cfg, now),
     counts: {

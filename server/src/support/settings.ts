@@ -288,6 +288,15 @@ export function validateBaseUrl(value: string): boolean {
   }
 }
 
+/**
+ * Demo-only endpoints (/dev/simulate, /dev/reset-demo) and the "custom event" menu (SEC-11): only with
+ * the mock adapter, outside production AND with SUPPORT_DEV_ENDPOINTS=true set explicitly. Read at
+ * runtime, so tests can switch it.
+ */
+export function devEndpointsEnabled(cfg: Pick<SupportTeamSettings, 'connection'>): boolean {
+  return cfg.connection.kind === 'mock' && process.env.NODE_ENV !== 'production' && process.env.SUPPORT_DEV_ENDPOINTS === 'true'
+}
+
 /** Secrets that are sent to an address from the settings (the mailbox secret is not used yet) */
 export type TargetedSecret = 'sdpToken' | 'azurePat'
 

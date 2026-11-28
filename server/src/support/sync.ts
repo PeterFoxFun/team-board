@@ -23,7 +23,7 @@ import {
   setSyncState, teamsWithSettings, updateCase, upsertLink,
 } from './repo'
 import {
-  applyAzureState, applyExternalUpdate, applyInboundMail, applyInquirySignal, caseFromInquiry, caseFromQueueItem, classifyConversation, isTeamOwned,
+  applyAzureState, applyExternalUpdate, applyInboundMail, applyInquirySignal, caseFromInquiry, caseFromQueueItem, classifyConversation, isTeamOwned, senderLabel,
   type NewEvent, type RuleContext, type RuleResult,
 } from './rules'
 import { notificationTick, notificationTickAll } from './notifications'
@@ -85,7 +85,7 @@ async function seedConversations(teamId: string, c: SupportCase, adapter: Suppor
   return updateCase(teamId, c.id, {
     conversationCount: convs.length,
     lastConversationAt: lastAt,
-    ...(lastInbound ? { lastInboundAt: lastInbound.sentAt, lastInboundFrom: lastInbound.from?.name ?? lastInbound.from?.email } : {}),
+    ...(lastInbound ? { lastInboundAt: lastInbound.sentAt, lastInboundFrom: senderLabel(lastInbound.from) } : {}),
   }, now) ?? c
 }
 
@@ -372,7 +372,9 @@ async function runTeamInner(teamId: string, opts: RunOptions): Promise<SyncOutco
     if (Date.parse(ctx.now) - Date.parse(errorSince) > 30 * MIN && recordSignal(teamId, 'sync_failed', errorSince, null, ctx.now)) {
       insertEvents(teamId, null, [{ kind: 'sync_failed', actorType: 'system', data: { since: errorSince, message } }], ctx.now)
     }
-    console.error(`[support] sync of team ${teamId} failed: ${message}`)
+    // Log only team and error code (SEC-21, 06 §4): the message text comes from the support system
+    // and may contain ticket or person data. The text stays in support_sync_state for the admin view.
+    console.error(`[support] sync of team ${teamId} failed: ${err instanceof AdapterError ? err.code : 'unexpected'}`)
     return { ran: true, ok: false, error: message }
   } finally {
     heartbeat.stop()

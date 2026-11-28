@@ -6,7 +6,7 @@ import { parseMailRequest } from './mailService'
 import { buildOverview, buildSummary, loadDecorated } from './overview'
 import { deleteTeamCases, getSyncState, listSyncStates, loadTeamSettings, maskedSecrets, setDutyState } from './repo'
 import { handover, handoverMailOptions, handoverMailPreview, meetingStatus, sendHandoverMail } from './reportService'
-import { isConfigured } from './settings'
+import { devEndpointsEnabled, isConfigured } from './settings'
 import { runTeam, syncIfStale } from './sync'
 
 const router = Router()
@@ -124,11 +124,13 @@ router.post('/handover/mail/send', async (req, res) => {
   res.status(r.error === 'mail_not_configured' ? 503 : 502).json({ error: 'Mail could not be sent', code: r.error, outboxId: r.outboxId })
 })
 
-// ─── Demo only: simulation and reset (mock adapter, never in production) ─────
+// ─── Demo only: simulation and reset (mock adapter, SUPPORT_DEV_ENDPOINTS=true, never in production) ─
+// Otherwise 404 for everyone, admins included (SEC-11). Simulate: support write (router guard);
+// reset: admins only.
 
 const devAllowed = (req: Request) => {
   const cfg = configured(req)
-  return cfg && cfg.connection.kind === 'mock' && process.env.NODE_ENV !== 'production' ? cfg : null
+  return cfg && devEndpointsEnabled(cfg) ? cfg : null
 }
 
 router.post('/dev/simulate', async (req, res) => {
