@@ -2461,7 +2461,7 @@
         "supportTeamAddress": "Support-Verteiler",
         "supportTeamAddressHint": "Für die optionale Info beim Dienstwechsel.",
         "signature": "Signatur",
-        "signatureHint": "Erscheint nach dem Vornamen, z. B. „Dean – Team Phoenix Support“.",
+        "signatureHint": "Erscheint nach dem Vornamen, z. B. „Anna – Team Phoenix Support“.",
         "ccTechnician": "Supporter bei „wie aus Outlook“ in Kopie setzen",
         "ccTechnicianHint": "Normalerweise nicht nötig – SDP benachrichtigt den Supporter selbst.",
         "advanced": "Erweitert: Betreff und Ticket-Erkennung",

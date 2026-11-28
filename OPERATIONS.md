@@ -265,17 +265,35 @@ iisreset /noforce
 
 Set via `web.config` `<appSettings>` (IIS) or a `server/.env` file (PM2 / standalone).
 
+> ⚠️ **Never commit secrets.** The `web.config` in the repository root is tracked by git (the repository is public) and is copied into `release/` and `update/` by `npm run build:deploy`. Do **not** put `SUPPORT_SECRET_KEY`, `SUPPORT_TICK_SECRET`, `JWT_SECRET`, `SMTP_PASS` or any other secret into it. On IIS set them on the server only – see [Secrets on IIS](#secrets-on-iis) below.
+
+#### Secrets on IIS
+
+Recommended: **environment variables of the application pool** (IIS 10 or newer). They are stored in the server's `applicationHost.config`, outside the deployment folder and outside the repository, and iisnode passes them to the Node process.
+
+- **IIS Manager:** select the server node → *Configuration Editor* → section `system.applicationHost/applicationPools` → open the collection, select the pool (e.g. `board`) → `environmentVariables` → *Add* `name` / `value`. Click *Apply*.
+- **Command line** (elevated PowerShell, one call per variable; replace the value placeholder locally, do not save the command in a script that is checked in):
+
+  ```powershell
+  & "$env:windir\system32\inetsrv\appcmd.exe" set config -section:system.applicationHost/applicationPools `
+    /+"[name='board'].environmentVariables.[name='SUPPORT_SECRET_KEY',value='<base64 key>']" /commit:apphost
+  ```
+
+- Recycle the application pool afterwards (`iisreset /noforce`).
+
+Alternative: add the `<add key="…" value="…" />` lines only to the **copied** `web.config` in the target folder on the server (e.g. `C:\inetpub\wwwroot\board\web.config`), never to the one in the repository. Restrict read access to that file to administrators and the app pool identity, and do not overwrite it with `release\web.config` / `update\web.config` on a redeployment (the `xcopy` commands in section 5 leave it alone).
+
 ---
 
 ### Support cockpit
 
-- **Secret key:** generate once and set as `SUPPORT_SECRET_KEY` (IIS: `<add key="SUPPORT_SECRET_KEY" value="…" />` in `web.config`):
+- **Secret key:** generate once and set as `SUPPORT_SECRET_KEY` – on IIS as an application pool environment variable (see [Secrets on IIS](#secrets-on-iis)), **never in the `web.config` of the repository** (it is tracked; whoever has the key can decrypt every stored credential, also in database backups):
 
   ```bash
   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
   ```
 
-  Stored credentials have the format `v1:<iv>:<authTag>:<ciphertext>`. When the key changes, enter the credentials again in the settings (no automatic re-encryption). The API only ever returns "set" and the last four characters.
+  Stored credentials have the format `v2:<iv>:<authTag>:<ciphertext>` (AES-256-GCM, 12-byte IV, 16-byte tag; team and credential type are authenticated, so a value copied to another team does not decrypt). Values from older versions (`v1:…`) stay readable and are written as `v2` the next time they are replaced. When the key changes, enter the credentials again in the settings (no automatic re-encryption). The API only ever returns "set" and the last four characters.
 - **Permissions:** grant `support` (read/write) and, for automatic commands, `support-sdp-write` in the permission groups – both are `none` by default.
 - **Demo mode:** an admin can choose "Demo data" in the setup assistant or under Support duty → Settings. It uses fictional tickets bundled with the server and never contacts ServiceDesk Plus. Simulated events and the demo reset need `SUPPORT_DEV_ENDPOINTS=true` (development only, see the table above).
 - **Personal data in logs:** support cockpit log lines contain only team IDs, counts and error codes – no mail addresses, subjects or texts from ServiceDesk Plus. A reply without display name is stored with a masked sender (`p…@customer.example`).
@@ -302,7 +320,7 @@ Under iisnode the Node process only starts with the first request and may be sto
 
 **B – External clock via Windows Task Scheduler**
 
-Set `SUPPORT_TICK_SECRET` in `web.config` and create a task that runs every 5 minutes (e.g. Mon–Fri 06:30–19:30):
+Set `SUPPORT_TICK_SECRET` as an application pool environment variable (see [Secrets on IIS](#secrets-on-iis) – not in the `web.config` of the repository) and create a task that runs every 5 minutes (e.g. Mon–Fri 06:30–19:30):
 
 ```powershell
 $h = @{ 'X-Support-Tick' = $env:SUPPORT_TICK_SECRET }

@@ -24,10 +24,10 @@ describe('playbook evaluation', () => {
   })
 
   test('manual ticks count and move the current step', () => {
-    const r = evaluateChecklist({ ...base, checklist: { read: { done: true, by: 'Dean', at: '2026-11-26T09:00:00Z' } } }, ctx)
+    const r = evaluateChecklist({ ...base, checklist: { read: { done: true, by: 'Anna', at: '2026-11-26T09:00:00Z' } } }, ctx)
     assert.equal(r.progress.done, 1)
     assert.equal(r.currentStepKey, 'prerequisites')
-    assert.equal(r.steps[0].by, 'Dean')
+    assert.equal(r.steps[0].by, 'Anna')
   })
 
   test('all sub-checks ticked → prerequisites done', () => {

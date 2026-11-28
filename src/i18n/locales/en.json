@@ -2461,7 +2461,7 @@
         "supportTeamAddress": "Support distribution list",
         "supportTeamAddressHint": "For the optional info when the duty changes.",
         "signature": "Signature",
-        "signatureHint": "Appears after the first name, e.g. \"Dean – Team Phoenix Support\".",
+        "signatureHint": "Appears after the first name, e.g. \"Anna – Team Phoenix Support\".",
         "ccTechnician": "Copy the supporter on \"as from Outlook\"",
         "ccTechnicianHint": "Usually not needed – SDP notifies the supporter itself.",
         "advanced": "Advanced: subject and ticket detection",

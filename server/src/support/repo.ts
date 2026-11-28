@@ -62,7 +62,7 @@ function loadSecretsEnc(teamId: string): StoredSecrets {
 /** Encrypts and stores a secret; an empty value removes it. Throws SecretKeyError without a valid key. */
 export function storeSecret(teamId: string, kind: SecretKind, value: string, userName: string): void {
   const secrets = loadSecretsEnc(teamId)
-  if (value) secrets[kind] = encryptSecret(value)
+  if (value) secrets[kind] = encryptSecret(value, { teamId, kind })
   else delete secrets[kind]
   const now = new Date().toISOString()
   // A secret can be stored before the rest of the settings – the row then holds the default config
@@ -78,7 +78,7 @@ export function readSecret(teamId: string, kind: SecretKind): string | undefined
   const stored = loadSecretsEnc(teamId)[kind]
   if (!stored) return undefined
   try {
-    return decryptSecret(stored)
+    return decryptSecret(stored, { teamId, kind })
   } catch {
     return undefined // key changed or missing → treated like "not set", the UI asks to re-enter it
   }
@@ -92,7 +92,7 @@ export function maskedSecrets(teamId: string): Record<SecretKind, MaskedSecret> 
     const enc = stored[kind]
     if (!enc) { out[kind] = { set: false }; continue }
     try {
-      const plain = decryptSecret(enc)
+      const plain = decryptSecret(enc, { teamId, kind })
       out[kind] = { set: true, last4: plain.length >= 8 ? plain.slice(-4) : undefined }
     } catch {
       out[kind] = { set: true, unreadable: true }

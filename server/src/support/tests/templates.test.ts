@@ -36,8 +36,8 @@ describe('templates', () => {
 
   test('inquiry_answer matches the spec text', () => {
     const tpl = resolveTemplate('inquiry_answer', 'de')!
-    const r = renderTemplate(tpl, { technician: { firstName: 'Nina' }, ticket: { id: '12401' }, me: { firstName: 'Dean' }, team: { signature: 'Team Phoenix Support' } })
-    assert.equal(r.body, 'Hallo Nina\n\nzu deiner Frage zu #12401:\n\n{{answer}}\n\nDas Ticket bleibt bei dir. Melde dich gern, falls noch etwas offen ist.\n\nDanke und VG\nDean – Team Phoenix Support')
+    const r = renderTemplate(tpl, { technician: { firstName: 'Nina' }, ticket: { id: '12401' }, me: { firstName: 'Anna' }, team: { signature: 'Team Phoenix Support' } })
+    assert.equal(r.body, 'Hallo Nina\n\nzu deiner Frage zu #12401:\n\n{{answer}}\n\nDas Ticket bleibt bei dir. Melde dich gern, falls noch etwas offen ist.\n\nDanke und VG\nAnna – Team Phoenix Support')
     assert.deepEqual(r.missing, ['answer'])
     assert.equal(tpl.channel, 'outlook')
     assert.equal(tpl.laneAfter, 'done')
