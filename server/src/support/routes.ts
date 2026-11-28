@@ -1,6 +1,6 @@
 // Express router /api/support/* (mounted behind teamGuard → req.teamId, requirePageAccess for 'support').
-// requirePageAccess already enforces read (GET) vs. write (everything else); admin-only and
-// sub-permission checks happen here, because requirePageAccess lets admins through unconditionally.
+// supportAccessGuard (below) enforces read (GET) vs. write (everything else) on its own, independent
+// of requirePageAccess; admin-only and sub-permission checks happen in the routes.
 import { Router, type Request, type Response, type NextFunction } from 'express'
 import { AdapterError } from './adapters/adapter'
 import { createAdapter } from './adapters/registry'
@@ -25,12 +25,32 @@ const isAdmin = (req: Request) => req.user?.role === 'admin'
 export const canWriteSdp = (req: Request) =>
   isAdmin(req) || (req.user?.pagePermissions?.['support-sdp-write'] ?? 'none') !== 'none'
 
-// Tokens issued before the cockpit existed have no 'support' key; requirePageAccess would treat that as
-// 'write'. For this page the default is 'none', so such sessions have to sign in again.
-router.use((req: Request, res: Response, next: NextFunction) => {
-  if (isAdmin(req) || (req.user?.pagePermissions && 'support' in req.user.pagePermissions)) return next()
-  res.status(403).json({ error: 'No access to section "support" – please sign in again', code: 'no_access' })
-})
+const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+
+// The router enforces the value of the 'support' permission itself (SEC-01) instead of relying on
+// requirePageAccess, whose prefix match is case-sensitive while express routing is not
+// (/API/SUPPORT/... reached this router unchecked). Admins pass; otherwise:
+// - no 'support' key (tokens issued before the cockpit existed; requirePageAccess would treat that
+//   as 'write', but for this page the default is 'none') → 403 no_access, sign in again
+// - 'none' → 403 no_access
+// - write methods need exactly 'write' ('read' and anything else → 403 read_only)
+// The personal read state (readStateRoutes.ts) is mounted before this router and only needs read.
+export function supportAccessGuard(req: Request, res: Response, next: NextFunction) {
+  if (isAdmin(req)) return next()
+  const perm = req.user?.pagePermissions?.support
+  if (perm === undefined) {
+    return res.status(403).json({ error: 'No access to section "support" – please sign in again', code: 'no_access' })
+  }
+  if (perm === 'none') {
+    return res.status(403).json({ error: 'No access to section "support"', code: 'no_access' })
+  }
+  if (WRITE_METHODS.has(req.method.toUpperCase()) && perm !== 'write') {
+    return res.status(403).json({ error: 'Read-only access to section "support"', code: 'read_only' })
+  }
+  next()
+}
+
+router.use(supportAccessGuard)
 
 const userName = (req: Request) => req.user?.displayName ?? req.user?.username ?? ''
 
